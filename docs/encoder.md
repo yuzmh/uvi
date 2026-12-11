@@ -25,6 +25,12 @@ one-bit transition moves the position by one quarter step; a two-bit jump is
 ignored because it means a sample was lost. The position therefore cannot drift
 when the main loop misses a sample.
 
+Typical uses:
+
+- a rotary knob for a menu, a setpoint, or a value in a settings screen;
+- the shaft of a motor, for position or speed feedback;
+- a wheel, for odometry.
+
 The decoder owns no pins: pass the two levels to `update`. This works with GPIO,
 port expanders, or an interrupt service routine.
 
@@ -37,11 +43,13 @@ The module is enabled by the optional `encoder` feature and works on the host.
 | `Encoder::new()`     | Starts at position zero.    |
 | `update(a, b) -> i8` | Returns `1`, `-1`, or `0`.  |
 | `position() -> i32`  | Position in quarter steps.  |
+| `detents() -> i32`   | Position in full cycles.    |
 | `reset()`            | Sets the position to zero.  |
 | `set_reverse(bool)`  | Inverts the reported delta. |
 
-Divide the position by four to obtain the number of detents on a typical
-mechanical encoder. The delta is already signed and can drive a menu directly.
+Four quarter steps make one full quadrature cycle. That is one detent on a
+standard mechanical knob, so `detents()` is usually the value a menu wants.
+`position()` keeps the finer resolution for motor control.
 
 ## Example
 

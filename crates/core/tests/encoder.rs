@@ -11,6 +11,7 @@ fn forward_quadrature_sequence_counts_four_quarter_steps() {
     assert_eq!(encoder.update(true, false), 1);
     assert_eq!(encoder.update(false, false), 1);
     assert_eq!(encoder.position(), 4);
+    assert_eq!(encoder.detents(), 1);
 }
 
 #[test]

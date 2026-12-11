@@ -176,13 +176,22 @@ impl StepDir {
         self.position
     }
 
-    /// Emits one step pulse without waiting between steps.
+    /// Emits one step pulse and advances the position.
     ///
     /// The pulse is two microseconds wide, the usual minimum for a step/dir
     /// driver.
     #[inline]
     pub fn step(&mut self, forward: bool) {
-        self.pulse(forward);
+        self.direction.write(forward);
+        self.step.high();
+        delay::delay(Time::from_us(2));
+        self.step.low();
+
+        self.position = if forward {
+            self.position.saturating_add(1)
+        } else {
+            self.position.saturating_sub(1)
+        };
     }
 
     /// Takes `steps` steps at one step per `period`.
@@ -194,22 +203,8 @@ impl StepDir {
         let wait = period.as_us().saturating_sub(2);
 
         for _ in 0..steps.unsigned_abs() {
-            self.pulse(forward);
+            self.step(forward);
             delay::delay(Time::from_us(wait));
         }
-    }
-
-    /// Emits one pulse and advances the position.
-    fn pulse(&mut self, forward: bool) {
-        self.direction.write(forward);
-        self.step.high();
-        delay::delay(Time::from_us(2));
-        self.step.low();
-
-        self.position = if forward {
-            self.position.saturating_add(1)
-        } else {
-            self.position.saturating_sub(1)
-        };
     }
 }

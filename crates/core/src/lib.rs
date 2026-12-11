@@ -72,6 +72,9 @@ pub mod timer;
 pub mod uart;
 
 #[cfg(all(feature = "uart", target_arch = "avr"))]
+mod uart_format;
+
+#[cfg(all(feature = "uart", target_arch = "avr"))]
 mod uart_isr;
 
 #[cfg(all(feature = "spi", target_arch = "avr"))]

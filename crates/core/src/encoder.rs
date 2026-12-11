@@ -1,8 +1,12 @@
 //! Quadrature encoders.
 //!
-//! [`Encoder`] decodes the two-channel quadrature signal with a lookup table,
-//! so a missed or repeated sample cannot make the position drift. It is a pure
-//! state machine: pass the two pin levels to [`Encoder::update`].
+//! [`Encoder`] decodes the two-channel quadrature signal of a rotary knob or a
+//! motor shaft encoder with a lookup table, so a missed or repeated sample
+//! cannot make the position drift. It is a pure state machine: pass the two pin
+//! levels to [`Encoder::update`].
+//!
+//! Four quarter steps make one full quadrature cycle, which is one detent on a
+//! standard mechanical knob and one count on most motor encoders.
 
 /// Transition table indexed by `(previous << 2) | current`.
 ///
@@ -67,6 +71,15 @@ impl Encoder {
     #[must_use]
     pub const fn position(&self) -> i32 {
         self.position
+    }
+
+    /// Returns the position in full quadrature cycles.
+    ///
+    /// This is one detent on a standard mechanical knob.
+    #[inline]
+    #[must_use]
+    pub const fn detents(&self) -> i32 {
+        self.position / 4
     }
 
     /// Resets the position to zero.

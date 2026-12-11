@@ -17,23 +17,7 @@ pub fn div(numerator: i32, denominator: i32) -> i32 {
     }
 
     let negative = (numerator < 0) != (denominator < 0);
-    let numerator = numerator.unsigned_abs();
-    let denominator = denominator.unsigned_abs();
-    let mut quotient = 0_u32;
-    let mut remainder = 0_u32;
-    let mut mask = 1_u32 << 31;
-
-    while mask != 0 {
-        remainder = (remainder << 1) | u32::from(numerator & mask != 0);
-
-        if remainder >= denominator {
-            remainder -= denominator;
-            quotient |= mask;
-        }
-
-        mask >>= 1;
-    }
-
+    let (quotient, _) = divmod_u32(numerator.unsigned_abs(), denominator.unsigned_abs());
     let value = i32::try_from(quotient).unwrap_or(i32::MAX);
 
     if negative {
@@ -46,14 +30,18 @@ pub fn div(numerator: i32, denominator: i32) -> i32 {
 /// Divides two unsigned 32-bit integers and returns the quotient and remainder.
 ///
 /// A zero divisor returns `(0, numerator)`.
-#[cfg(all(
-    target_arch = "avr",
-    any(
-        feature = "tone",
-        feature = "pwm",
-        feature = "uart",
-        feature = "spi",
-        feature = "i2c"
+#[cfg(any(
+    feature = "pid",
+    feature = "filter",
+    all(
+        target_arch = "avr",
+        any(
+            feature = "tone",
+            feature = "pwm",
+            feature = "uart",
+            feature = "spi",
+            feature = "i2c"
+        )
     )
 ))]
 #[inline]

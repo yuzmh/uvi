@@ -14,25 +14,23 @@
 use una_hal::irq;
 use una_hal::uart as hal;
 
-use crate::arith::divmod_u32;
 use crate::gpio::{Mode, Pin};
+use crate::uart_format::{frame_result, ubrr_value};
 use crate::{Baud, Error, Result};
 
-/// Capacity of each receive ring buffer in bytes.
+/// Ring-buffer capacity selectable at compile time.
 #[cfg(feature = "uart-buffers-32")]
-pub const RX_CAPACITY: usize = 32;
+const CAPACITY: usize = 32;
+
+/// Ring-buffer capacity selectable at compile time.
+#[cfg(not(feature = "uart-buffers-32"))]
+const CAPACITY: usize = 16;
 
 /// Capacity of each receive ring buffer in bytes.
-#[cfg(not(feature = "uart-buffers-32"))]
-pub const RX_CAPACITY: usize = 16;
+pub const RX_CAPACITY: usize = CAPACITY;
 
 /// Capacity of each transmit ring buffer in bytes.
-#[cfg(feature = "uart-buffers-32")]
-pub const TX_CAPACITY: usize = 32;
-
-/// Capacity of each transmit ring buffer in bytes.
-#[cfg(not(feature = "uart-buffers-32"))]
-pub const TX_CAPACITY: usize = 16;
+pub const TX_CAPACITY: usize = CAPACITY;
 
 /// Mask for the power-of-two ring buffers.
 const MASK: u8 = if RX_CAPACITY == 16 { 0x0F } else { 0x1F };
@@ -218,61 +216,6 @@ pub(crate) fn tx_isr(id: u8, base: u16) {
         Some(byte) => hal::write_now(base, byte),
         None => hal::enable_tx_interrupt(base, false),
     }
-}
-
-/// The largest value that fits into the 12-bit `UBRR` register.
-const UBRR_MAX: u32 = 0x0FFF;
-
-/// Returns the configured CPU clock in hertz.
-#[cfg(feature = "clock")]
-#[inline]
-const fn cpu_hz() -> u32 {
-    crate::clock::Clock::cpu().as_hz()
-}
-
-/// Returns the configured CPU clock in hertz.
-#[cfg(not(feature = "clock"))]
-#[inline]
-const fn cpu_hz() -> u32 {
-    una_hal::clock::CPU_HZ
-}
-
-/// Computes the `UBRR` divisor for a baud rate.
-///
-/// `U2X` is always zero, so the divisor is `CPU_HZ / (16 * baud) - 1`.
-fn ubrr_value(baud: Baud) -> Result<u16> {
-    let rate = baud.as_baud();
-    let scaled = rate.checked_mul(16).ok_or(Error::InvalidBaud)?;
-
-    if scaled == 0 {
-        return Err(Error::InvalidBaud);
-    }
-
-    let divisor = divmod_u32(cpu_hz(), scaled).0;
-    let ubrr = divisor.checked_sub(1).ok_or(Error::InvalidBaud)?;
-
-    if ubrr > UBRR_MAX {
-        return Err(Error::InvalidBaud);
-    }
-
-    u16::try_from(ubrr).map_err(|_| Error::InvalidBaud)
-}
-
-/// Converts a captured status byte into a result.
-const fn frame_result(byte: u8, status: u8) -> Result<u8> {
-    if status & hal::DATA_OVERRUN != 0 {
-        return Err(Error::Overrun);
-    }
-
-    if status & hal::FRAME_ERROR != 0 {
-        return Err(Error::Framing);
-    }
-
-    if status & hal::PARITY_ERROR != 0 {
-        return Err(Error::Parity);
-    }
-
-    Ok(byte)
 }
 
 /// A USART configured for 8N1 asynchronous communication.
