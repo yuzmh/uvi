@@ -25,25 +25,16 @@ use crate::irq;
 use crate::mcu::{self, Flash as Geometry};
 
 /// Flash geometry of the selected device.
-const FLASH: Option<Geometry> = mcu::flash();
+const FLASH: Geometry = mcu::flash();
 
 /// Number of program-memory bytes.
-const CAPACITY: u32 = match FLASH {
-    Some(flash) => flash.capacity,
-    None => 0,
-};
+const CAPACITY: u32 = FLASH.capacity;
 
 /// Flash page size in bytes.
-const PAGE_SIZE: u16 = match FLASH {
-    Some(flash) => flash.page,
-    None => 0,
-};
+const PAGE_SIZE: u16 = FLASH.page;
 
 /// I/O address of `SPMCSR`.
-const SPMCSR: u8 = match FLASH {
-    Some(flash) => flash.spmcsr,
-    None => 0,
-};
+const SPMCSR: u8 = FLASH.spmcsr;
 
 /// `SPMEN` bit of `SPMCSR`: enables a store-program-memory command.
 const SPMEN: u8 = 1 << 0;
@@ -75,10 +66,7 @@ pub const fn page_size() -> u16 {
 /// Returns `true` when program-memory reads above 64 KiB need `RAMPZ`.
 #[must_use]
 pub const fn uses_rampz() -> bool {
-    match FLASH {
-        Some(flash) => flash.rampz,
-        None => false,
-    }
+    FLASH.rampz
 }
 
 /// Reads one byte from program memory.

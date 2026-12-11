@@ -28,10 +28,7 @@ const UNLOCK: u8 = WDCE | WDE;
 /// Returns the watchdog control register address.
 #[inline]
 const fn regs() -> u16 {
-    match mcu::wdt() {
-        Some(address) => address,
-        None => 0,
-    }
+    mcu::wdt()
 }
 
 /// Reads a volatile byte register.

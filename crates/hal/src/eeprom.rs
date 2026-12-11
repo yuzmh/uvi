@@ -36,15 +36,7 @@ const EERE: u8 = 1 << 0;
 /// Returns the EEPROM addresses.
 #[inline]
 const fn regs() -> Eeprom {
-    match mcu::eeprom() {
-        Some(eeprom) => eeprom,
-        None => Eeprom {
-            eecr: 0,
-            eedr: 0,
-            eear: 0,
-            capacity: 0,
-        },
-    }
+    mcu::eeprom()
 }
 
 /// Reads a volatile byte register.

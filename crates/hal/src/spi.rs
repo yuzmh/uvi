@@ -37,10 +37,7 @@ const DATA: u16 = 2;
 /// Returns the register block base.
 #[inline]
 const fn regs() -> u16 {
-    match mcu::spi() {
-        Some(base) => base,
-        None => 0,
-    }
+    mcu::spi()
 }
 
 /// Returns the board pins `(sck, miso, mosi, cs)` for the selected MCU.

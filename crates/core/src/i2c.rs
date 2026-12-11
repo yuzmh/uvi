@@ -119,11 +119,7 @@ impl I2c {
     /// pins, [`Error::InvalidFrequency`] when the frequency is zero, above
     /// `400 kHz`, or cannot be reached, and any error reported while
     /// configuring a pin.
-    pub fn new(id: u8, mut pins: (Pin, Pin), freq: Frequency) -> Result<Self> {
-        if id != 0 {
-            return Err(Error::InvalidArgument);
-        }
-
+    pub fn new(mut pins: (Pin, Pin), freq: Frequency) -> Result<Self> {
         let (sda, scl) = PIN_NUMBERS;
 
         if pins.0.number() != sda || pins.1.number() != scl {

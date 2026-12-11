@@ -197,8 +197,11 @@ pub const fn uart_pins(id: u8) -> Option<(u8, u8)> {
 
 /// Returns the SPI register block base.
 #[cfg(feature = "spi")]
-pub const fn spi() -> Option<u16> {
-    chip::spi(0)
+pub const fn spi() -> u16 {
+    match chip::spi(0) {
+        Some(base) => base,
+        None => 0,
+    }
 }
 
 /// Returns the `(sck, miso, mosi, cs)` board pins of the SPI bus.
@@ -209,8 +212,11 @@ pub const fn spi_pins() -> Option<(u8, u8, u8, u8)> {
 
 /// Returns the TWI register block base.
 #[cfg(feature = "i2c")]
-pub const fn twi() -> Option<u16> {
-    chip::twi(0)
+pub const fn twi() -> u16 {
+    match chip::twi(0) {
+        Some(base) => base,
+        None => 0,
+    }
 }
 
 /// Returns the `(sda, scl)` board pins of the TWI bus.
@@ -259,14 +265,30 @@ pub const fn pwm(number: u8) -> Option<(u8, u8)> {
 
 /// Returns the EEPROM register addresses.
 #[cfg(feature = "eeprom")]
-pub const fn eeprom() -> Option<Eeprom> {
-    chip::eeprom(0)
+pub const fn eeprom() -> Eeprom {
+    match chip::eeprom(0) {
+        Some(eeprom) => eeprom,
+        None => Eeprom {
+            eecr: 0,
+            eedr: 0,
+            eear: 0,
+            capacity: 0,
+        },
+    }
 }
 
 /// Returns the flash geometry.
 #[cfg(feature = "flash")]
-pub const fn flash() -> Option<Flash> {
-    chip::flash(0)
+pub const fn flash() -> Flash {
+    match chip::flash(0) {
+        Some(flash) => flash,
+        None => Flash {
+            spmcsr: 0,
+            capacity: 0,
+            page: 0,
+            rampz: false,
+        },
+    }
 }
 
 /// Returns the power-reduction registers.
@@ -283,8 +305,11 @@ pub const fn sleep() -> Sleep {
 
 /// Returns the watchdog control register address.
 #[cfg(feature = "watchdog")]
-pub const fn wdt() -> Option<u16> {
-    chip::wdt(0)
+pub const fn wdt() -> u16 {
+    match chip::wdt(0) {
+        Some(address) => address,
+        None => 0,
+    }
 }
 
 #[cfg(feature = "atmega328p")]

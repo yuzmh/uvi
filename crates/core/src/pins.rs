@@ -165,7 +165,7 @@ macro_rules! spi {
             cs,
         };
 
-        match $crate::spi::Spi::new(0, pins, $freq) {
+        match $crate::spi::Spi::new(pins, $freq) {
             ::core::result::Result::Ok(spi) => spi,
             ::core::result::Result::Err(_) => ::core::panic!(),
         }
@@ -181,7 +181,7 @@ macro_rules! i2c {
         let sda = $crate::pin!(PINS.0, $crate::gpio::Mode::Input);
         let scl = $crate::pin!(PINS.1, $crate::gpio::Mode::Input);
 
-        match $crate::i2c::I2c::new(0, (sda, scl), $freq) {
+        match $crate::i2c::I2c::new((sda, scl), $freq) {
             ::core::result::Result::Ok(i2c) => i2c,
             ::core::result::Result::Err(_) => ::core::panic!(),
         }

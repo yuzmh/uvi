@@ -91,8 +91,14 @@ fn compute(timer: u8, hz: u32) -> Result<(u8, u16, u32)> {
 
     for &(divider, clock_select) in &PRESCALERS {
         // Fast PWM mode 14: TOP = CPU / (N * f) - 1, with 1..=65535.
-        // Try both rounding neighbours so the smallest error wins.
+        // A valid TOP needs at least two timer clocks per period, so skip
+        // prescalers that are too fast before dividing by `hz`.
         let scaled = cpu / divider;
+
+        if scaled < hz.saturating_mul(2) {
+            continue;
+        }
+
         let base = scaled / hz;
 
         for periods in [base, base.saturating_add(1)] {

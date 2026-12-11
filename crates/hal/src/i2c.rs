@@ -82,10 +82,7 @@ pub const fn pins() -> (u8, u8) {
 /// Returns the register block base.
 #[inline]
 const fn regs() -> u16 {
-    match mcu::twi() {
-        Some(base) => base,
-        None => 0,
-    }
+    mcu::twi()
 }
 
 /// Reads a volatile byte register.

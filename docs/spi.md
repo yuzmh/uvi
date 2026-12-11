@@ -12,7 +12,7 @@ let pins = SpiPins {
     cs: Pin::new(10, Mode::Input)?,
 };
 
-let mut spi = Spi::new(0, pins, 4.mhz())?;
+let mut spi = Spi::new(pins, 4.mhz())?;
 spi.select(true);
 let value = spi.transfer(0x42);
 spi.select(false);
@@ -45,17 +45,17 @@ through 3. Chip select is owned by the driver and driven manually.
 
 ## Methods
 
-| Method                                    | Description                                     |
-| ----------------------------------------- | ----------------------------------------------- |
-| `Spi::new(id, pins, freq) -> Result<Spi>` | Configures the bus.                             |
-| `freq(Frequency) -> Result<()>`           | Changes the clock.                              |
-| `get_freq() -> Frequency`                 | Returns the actual clock.                       |
-| `mode(SpiMode)`                           | Changes CPOL/CPHA.                              |
-| `get_mode() -> SpiMode`                   | Returns the current mode.                       |
-| `select(bool)`                            | Drives CS low (true) or high (false).           |
-| `read() -> u8`                            | Transfers `0xFF` and returns the received byte. |
-| `write(u8)`                               | Sends a byte and discards the response.         |
-| `transfer(u8) -> u8`                      | Full-duplex byte exchange.                      |
+| Method                                | Description                                     |
+| ------------------------------------- | ----------------------------------------------- |
+| `Spi::new(pins, freq) -> Result<Spi>` | Configures the bus.                             |
+| `freq(Frequency) -> Result<()>`       | Changes the clock.                              |
+| `get_freq() -> Frequency`             | Returns the actual clock.                       |
+| `mode(SpiMode)`                       | Changes CPOL/CPHA.                              |
+| `get_mode() -> SpiMode`               | Returns the current mode.                       |
+| `select(bool)`                        | Drives CS low (true) or high (false).           |
+| `read() -> u8`                        | Transfers `0xFF` and returns the received byte. |
+| `write(u8)`                           | Sends a byte and discards the response.         |
+| `transfer(u8) -> u8`                  | Full-duplex byte exchange.                      |
 
 ## Pin maps
 
@@ -102,7 +102,7 @@ fn read_register() -> una::Result<u8> {
         cs: Pin::new(10, Mode::Input)?,
     };
 
-    let mut spi = Spi::new(0, pins, 1.mhz())?;
+    let mut spi = Spi::new(pins, 1.mhz())?;
     spi.select(true);
     spi.write(0x80);
     let value = spi.read();

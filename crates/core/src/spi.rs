@@ -90,11 +90,7 @@ impl Spi {
     /// Returns [`Error::InvalidArgument`] for an unknown id or mismatched
     /// pins, [`Error::InvalidFrequency`] when the request is zero or slower
     /// than `CPU_HZ / 128`, and any error reported while configuring a pin.
-    pub fn new(id: u8, mut pins: SpiPins, freq: Frequency) -> Result<Self> {
-        if id != 0 {
-            return Err(Error::InvalidArgument);
-        }
-
+    pub fn new(mut pins: SpiPins, freq: Frequency) -> Result<Self> {
         let (sck, miso, mosi, cs) = PIN_NUMBERS;
 
         if pins.sck.number() != sck
