@@ -55,6 +55,21 @@ are implemented by switching between output-low and high-impedance, optionally
 with the internal pull-up. `toggle` switches an open-drain pin between those
 two states.
 
+## Flash
+
+Flash reads use `LPM`/`ELPM` and are always available. Page erase and write use
+`SPM` and are exposed as `unsafe`; classic AVR only permits `SPM` while running
+from the boot-loader section. Page sizes are 128 bytes on the ATmega328P and
+256 bytes on the ATmega2560.
+
+## Not present on these MCUs
+
+The ATmega328P and ATmega2560 have no DAC, RTC, hardware RNG, DMA controller,
+CAN controller, or USB device controller. Those APIs are intentionally absent
+from the compiled framework rather than emulated in software. Flash writing is
+present but unsafe and boot-loader-only because `SPM` is restricted to the boot
+section.
+
 ## Clock
 
 The AVR clock is selected by fuses and is fixed at run time. `una-hal` reads
