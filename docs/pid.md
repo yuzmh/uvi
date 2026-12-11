@@ -67,4 +67,3 @@ which is useful when the controller is called more than once per millisecond.
 
 - [Filters](filters.md)
 - [Ramping](ramp.md)
-- [Math](math.md)

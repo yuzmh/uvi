@@ -23,6 +23,7 @@ use una_hal::irq;
 use una_hal::pwm as hw;
 use una_hal::timer_alloc;
 
+use crate::arith::divmod_u32;
 use crate::gpio::{Mode, Pin};
 use crate::{Error, Frequency, Percent, Result};
 
@@ -58,9 +59,12 @@ static mut SHARED: [Shared; TIMER_SLOTS] = [Shared {
 /// Callers must hold an interrupt-free section, which guarantees that no two
 /// references into the array are alive at the same time.
 fn shared(timer: u8) -> &'static mut Shared {
-    // SAFETY: the modulus keeps the index in range, and the caller excludes
-    // concurrent access to the array.
-    unsafe { &mut *core::ptr::addr_of_mut!(SHARED[usize::from(timer) % TIMER_SLOTS]) }
+    let index = usize::from(timer);
+    let index = if index < TIMER_SLOTS { index } else { 0 };
+
+    // SAFETY: the bounds check keeps the index in range, and the caller
+    // excludes concurrent access to the array.
+    unsafe { &mut *core::ptr::addr_of_mut!(SHARED[index]) }
 }
 
 /// Computes the clock select, `TOP` and actual frequency for `hz`.
@@ -78,7 +82,7 @@ fn compute(timer: u8, hz: u32) -> Result<(u8, u16, u32)> {
         let (top, period) = hw::fixed_timing(timer).ok_or(Error::InvalidFrequency)?;
 
         for &(divider, clock_select) in &PRESCALERS {
-            let actual = cpu / (divider * period);
+            let actual = divmod_u32(cpu, divider * period).0;
 
             if actual <= hz {
                 return Ok((clock_select, top, actual));
@@ -94,13 +98,13 @@ fn compute(timer: u8, hz: u32) -> Result<(u8, u16, u32)> {
         // Fast PWM mode 14: TOP = CPU / (N * f) - 1, with 1..=65535.
         // A valid TOP needs at least two timer clocks per period, so skip
         // prescalers that are too fast before dividing by `hz`.
-        let scaled = cpu / divider;
+        let scaled = divmod_u32(cpu, divider).0;
 
         if scaled < hz.saturating_mul(2) {
             continue;
         }
 
-        let base = scaled / hz;
+        let base = divmod_u32(scaled, hz).0;
 
         for periods in [base, base.saturating_add(1)] {
             if !(2..=65_536).contains(&periods) {
@@ -110,7 +114,7 @@ fn compute(timer: u8, hz: u32) -> Result<(u8, u16, u32)> {
             let Ok(top) = u16::try_from(periods - 1) else {
                 continue;
             };
-            let actual = scaled / (u32::from(top) + 1);
+            let actual = divmod_u32(scaled, u32::from(top) + 1).0;
             let error = actual.abs_diff(hz);
 
             if best.is_none_or(|(best_error, ..)| error < best_error) {

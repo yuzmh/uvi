@@ -52,7 +52,6 @@ flash = ["una-core/flash"]
 watchdog = ["una-core/watchdog"]
 power = ["una-core/power"]
 
-math = ["una-core/math"]
 pid = ["una-core/pid"]
 filter = ["una-core/filter"]
 ramp = ["una-core/ramp"]

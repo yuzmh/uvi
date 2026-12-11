@@ -36,13 +36,10 @@ impl Ema {
 
     /// Feeds a sample and returns the new average.
     #[inline]
-    pub fn update(&mut self, sample: i32) -> i32 {
-        let divisor = 1_i64 << self.shift;
-        let delta = (i64::from(sample) - i64::from(self.value)) / divisor;
-        let next = i64::from(self.value) + delta;
+    pub const fn update(&mut self, sample: i32) -> i32 {
+        let delta = sample.wrapping_sub(self.value);
 
-        self.value = i32::try_from(next).unwrap_or(if next > 0 { i32::MAX } else { i32::MIN });
-
+        self.value = self.value.wrapping_add(delta >> self.shift);
         self.value
     }
 

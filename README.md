@@ -101,7 +101,6 @@ identical. The `-C target-cpu` value must match the selected feature.
 
 Enable the modules a project needs; unused drivers are removed by LTO:
 
-- `math`: `clamp`, `map`, `lerp`, `deadband`, `wrap`.
 - `filter`: exponential, moving-average and median filters, plus hysteresis.
 - `pid`: a fixed-point PID controller with anti-windup and derivative on
   measurement.

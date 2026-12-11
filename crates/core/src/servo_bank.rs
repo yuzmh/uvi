@@ -18,6 +18,7 @@ struct Channel {
     hw: gpio::Pin,
     active: bool,
     width: u16,
+    _reserved: u8,
 }
 
 /// Reset value of a channel.
@@ -29,6 +30,7 @@ const EMPTY: Channel = Channel {
     },
     active: false,
     width: 0,
+    _reserved: 0,
 };
 
 /// Channel table shared with the interrupt handlers.
@@ -148,6 +150,7 @@ pub fn add(hw: gpio::Pin) -> Result<u8> {
                 hw,
                 active: true,
                 width: width_ticks(1_500),
+                _reserved: 0,
             };
             ACTIVE = ACTIVE.saturating_add(1);
 

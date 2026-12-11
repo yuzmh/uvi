@@ -9,6 +9,7 @@
 
 use una_hal::spi as hal;
 
+use crate::arith::divmod_u32;
 use crate::gpio::{Mode, Pin};
 use crate::{Error, Frequency, Result};
 
@@ -210,14 +211,14 @@ const fn polarity_phase(mode: SpiMode) -> (bool, bool) {
 /// Chooses the fastest clock that does not exceed `freq`.
 fn settings(freq: Frequency) -> Result<(u8, bool, Frequency)> {
     let target = freq.as_hz();
-    let slowest = cpu_hz() / 128;
+    let slowest = cpu_hz() >> 7;
 
     if target == 0 || target < slowest {
         return Err(Error::InvalidFrequency);
     }
 
     for &(spr, double, divisor) in &CLOCKS {
-        let actual = cpu_hz() / divisor;
+        let actual = divmod_u32(cpu_hz(), divisor).0;
 
         if actual <= target {
             return Ok((spr, double, Frequency::from_hz(actual)));

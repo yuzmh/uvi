@@ -11,6 +11,7 @@
 
 use una_hal::i2c as hal;
 
+use crate::arith::divmod_u32;
 use crate::gpio::{Mode, Pin};
 use crate::{Error, Frequency, Result};
 
@@ -57,16 +58,14 @@ fn settings(freq: Frequency) -> Result<(u8, u8, Frequency)> {
         return Err(Error::InvalidFrequency);
     }
 
-    let base = cpu_hz()
-        .checked_div(target)
-        .ok_or(Error::InvalidFrequency)?;
+    let base = divmod_u32(cpu_hz(), target).0;
     let offset = base.checked_sub(16).ok_or(Error::InvalidFrequency)?;
 
     for &(code, prescaler) in &PRESCALERS {
-        let twbr = offset / (2 * prescaler);
+        let twbr = divmod_u32(offset, 2 * prescaler).0;
 
         if twbr <= 255 {
-            let actual = cpu_hz() / (16 + 2 * twbr * prescaler);
+            let actual = divmod_u32(cpu_hz(), 16 + 2 * twbr * prescaler).0;
 
             let twbr_byte = u8::try_from(twbr).map_err(|_| Error::InvalidFrequency)?;
 

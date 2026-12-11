@@ -42,7 +42,6 @@ flash = ["dep:una-hal", "una-hal/flash"]
 watchdog = ["dep:una-hal", "una-hal/watchdog"]
 power = ["dep:una-hal", "una-hal/power"]
 
-math = []
 pid = []
 filter = []
 ramp = []

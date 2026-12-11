@@ -23,10 +23,13 @@ mod sched;
 mod unit;
 
 #[cfg(any(
-    feature = "math",
     feature = "pid",
     feature = "filter",
-    feature = "tone"
+    feature = "tone",
+    feature = "pwm",
+    feature = "uart",
+    feature = "spi",
+    feature = "i2c"
 ))]
 mod arith;
 pub mod units;
@@ -94,9 +97,6 @@ pub mod watchdog;
 
 #[cfg(all(feature = "power", target_arch = "avr"))]
 pub mod power;
-
-#[cfg(feature = "math")]
-pub mod math;
 
 #[cfg(feature = "pid")]
 pub mod pid;

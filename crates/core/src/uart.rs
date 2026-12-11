@@ -14,6 +14,7 @@
 use una_hal::irq;
 use una_hal::uart as hal;
 
+use crate::arith::divmod_u32;
 use crate::gpio::{Mode, Pin};
 use crate::{Baud, Error, Result};
 
@@ -242,7 +243,12 @@ const fn cpu_hz() -> u32 {
 fn ubrr_value(baud: Baud) -> Result<u16> {
     let rate = baud.as_baud();
     let scaled = rate.checked_mul(16).ok_or(Error::InvalidBaud)?;
-    let divisor = cpu_hz().checked_div(scaled).ok_or(Error::InvalidBaud)?;
+
+    if scaled == 0 {
+        return Err(Error::InvalidBaud);
+    }
+
+    let divisor = divmod_u32(cpu_hz(), scaled).0;
     let ubrr = divisor.checked_sub(1).ok_or(Error::InvalidBaud)?;
 
     if ubrr > UBRR_MAX {

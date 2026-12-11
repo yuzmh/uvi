@@ -9,7 +9,7 @@
 ///
 /// A zero divisor returns zero. The quotient saturates at [`i32::MAX`] when the
 /// true result does not fit.
-#[cfg(any(feature = "math", feature = "pid", feature = "filter"))]
+#[cfg(any(feature = "pid", feature = "filter"))]
 #[inline]
 pub fn div(numerator: i32, denominator: i32) -> i32 {
     if denominator == 0 {
@@ -46,7 +46,16 @@ pub fn div(numerator: i32, denominator: i32) -> i32 {
 /// Divides two unsigned 32-bit integers and returns the quotient and remainder.
 ///
 /// A zero divisor returns `(0, numerator)`.
-#[cfg(all(feature = "tone", target_arch = "avr"))]
+#[cfg(all(
+    target_arch = "avr",
+    any(
+        feature = "tone",
+        feature = "pwm",
+        feature = "uart",
+        feature = "spi",
+        feature = "i2c"
+    )
+))]
 #[inline]
 pub fn divmod_u32(numerator: u32, denominator: u32) -> (u32, u32) {
     if denominator == 0 {
@@ -72,7 +81,7 @@ pub fn divmod_u32(numerator: u32, denominator: u32) -> (u32, u32) {
 }
 
 /// Multiplies two signed 32-bit integers, saturating on overflow.
-#[cfg(any(feature = "math", feature = "pid"))]
+#[cfg(feature = "pid")]
 #[inline]
 pub fn mul_sat(left: i32, right: i32) -> i32 {
     let product = i64::from(left) * i64::from(right);

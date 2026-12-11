@@ -54,7 +54,6 @@ use una::{irq, pac};
 | `Stepper`, `StepDir`                              | `una_core::stepper`  |
 | `Tone`, `Note`, `midi`                            | `una_core::tone`     |
 | `Servo`, `SERVO_CHANNELS`                         | `una_core::servo`    |
-| `clamp`, `map`, `lerp`, ...                       | `una_core::math`     |
 | `Time`, `Frequency`, `Baud`                       | `una_core::units`    |
 | `Voltage`, `Current`, `Power`, `Percent`, `Bytes` | `una_core::units`    |
 | `Units`                                           | `una_core::units`    |
@@ -100,7 +99,6 @@ use una::{irq, pac};
 | `flash`    | `Flash`                                              |
 | `watchdog` | `Watchdog`                                           |
 | `power`    | `Power`, `SleepMode`, `Peripheral`                   |
-| `math`     | `clamp`, `map`, `lerp`, `wrap`, ...                  |
 | `pid`      | `Pid`                                                |
 | `filter`   | `Ema`, `MovingAverage`, `Median`, `Hysteresis`       |
 | `ramp`     | `Ramp`                                               |

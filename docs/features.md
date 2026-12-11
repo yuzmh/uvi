@@ -45,7 +45,6 @@ selected feature; see [Installation](install.md).
 | `flash`           | no      | `Flash`                                        |
 | `watchdog`        | yes     | `Watchdog`                                     |
 | `power`           | yes     | `Power`, `SleepMode`, `Peripheral`             |
-| `math`            | no      | `clamp`, `map`, `lerp`, ...                    |
 | `pid`             | no      | `Pid`                                          |
 | `filter`          | no      | `Ema`, `MovingAverage`, `Median`, `Hysteresis` |
 | `ramp`            | no      | `Ramp`                                         |
@@ -59,8 +58,8 @@ selected feature; see [Installation](install.md).
 
 The default set is intentionally minimal: `gpio`, `delay`, `clock`, `pwm`,
 `eeprom`, `watchdog`, `power`, and `pin-ownership`. The control helpers,
-`math`, `pid`, `filter`, `ramp`, `button`, `encoder`, `stepper`, `tone`, and
-`servo`, are opt-in. Unused drivers contribute no firmware because LTO removes
+`pid`, `filter`, `ramp`, `button`, `encoder`, `stepper`, `tone`, and `servo`,
+are opt-in. Unused drivers contribute no firmware because LTO removes
 them, but opting in keeps the documented surface and build times small.
 
 `timer` is opt-in because it reserves Timer0 as the millisecond time base.
@@ -84,8 +83,7 @@ scheduling primitives.
 These features are available on all ten MCUs:
 
 `gpio`, `delay`, `clock`, `timer`, `pwm`, `eeprom`, `flash`, `watchdog`,
-`power`, `math`, `pid`, `filter`, `ramp`, `button`, `encoder`, `stepper`, and
-`tone`. The default set is the universal subset listed above; the helpers are
+`power`, `pid`, `filter`, `ramp`, `button`, `encoder`, `stepper`, and `tone`. The default set is the universal subset listed above; the helpers are
 opt-in but still portable.
 
 The remaining features are restricted:

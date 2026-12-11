@@ -25,7 +25,6 @@ nav:
   - GPIO: gpio.md
   - Time: time.md
   - Control:
-      - Math: math.md
       - Filters: filters.md
       - PID: pid.md
       - Ramping: ramp.md

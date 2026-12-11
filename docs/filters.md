@@ -66,6 +66,5 @@ the right tool for a thermostat, a light threshold, or a noisy limit switch.
 
 ## See also
 
-- [Math](math.md)
 - [PID](pid.md)
 - [Buttons](button.md)

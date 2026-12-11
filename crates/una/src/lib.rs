@@ -76,9 +76,6 @@ pub use una_core::watchdog::Watchdog;
 #[cfg(all(feature = "power", target_arch = "avr"))]
 pub use una_core::power::{Peripheral, Power, SleepMode};
 
-#[cfg(feature = "math")]
-pub use una_core::math;
-
 #[cfg(feature = "pid")]
 pub use una_core::pid::Pid;
 
