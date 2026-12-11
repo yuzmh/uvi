@@ -30,3 +30,27 @@ pub mod delay;
 
 #[cfg(all(feature = "time", target_arch = "avr"))]
 pub mod time;
+
+#[cfg(all(feature = "uart", target_arch = "avr"))]
+pub mod uart;
+
+#[cfg(all(feature = "spi", target_arch = "avr"))]
+pub mod spi;
+
+#[cfg(all(feature = "i2c", target_arch = "avr"))]
+pub mod i2c;
+
+#[cfg(all(feature = "adc", target_arch = "avr"))]
+pub mod adc;
+
+#[cfg(all(feature = "pwm", target_arch = "avr"))]
+pub mod pwm;
+
+#[cfg(all(feature = "ee", target_arch = "avr"))]
+pub mod eep;
+
+#[cfg(all(feature = "wdt", target_arch = "avr"))]
+pub mod watchdog;
+
+#[cfg(all(feature = "pwr", target_arch = "avr"))]
+pub mod power;
