@@ -14,6 +14,4 @@ pub mod units;
 
 pub use error::{Error, Result};
 pub use schedule::Schedule;
-pub use units::{
-    Baud, Bytes, Current, Frequency, Percent, Power, Time, Units, Voltage,
-};
+pub use units::{Baud, Bytes, Current, Frequency, Percent, Power, Time, Units, Voltage};

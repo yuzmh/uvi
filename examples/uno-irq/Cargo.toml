@@ -1,0 +1,21 @@
+[package]
+name = "uno-irq"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+una = { path = "../../crates/una", features = ["atmega328p", "uart"] }
+
+[workspace]
+
+[profile.release]
+opt-level = "z"
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = "symbols"
+debug = false
+debug-assertions = false
+incremental = false
+overflow-checks = false
