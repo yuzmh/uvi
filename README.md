@@ -4,8 +4,8 @@
 a small, direct public API with a zero-cost register layer that is designed to
 be extended to other embedded architectures.
 
-The framework currently supports the **ATmega328P** (Arduino Uno) and
-**ATmega2560** (Arduino Mega 2560).
+The framework currently supports the **ATmega328P** (Arduino Uno),
+**ATmega2560** (Arduino Mega 2560), and **ATmega32U4** (Arduino Leonardo).
 
 ## Design
 
@@ -76,6 +76,7 @@ Exactly one MCU feature must be selected for firmware:
 
 - `atmega328p`
 - `atmega2560`
+- `atmega32u4`
 
 ## Documentation
 

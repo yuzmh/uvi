@@ -63,6 +63,7 @@ through 3. Chip select is owned by the driver and driven manually.
 | --- | --- | --- | --- | --- |
 | ATmega328P | 13 | 12 | 11 | 10 |
 | ATmega2560 | 52 | 50 | 51 | 53 |
+| ATmega32U4 | 15 | 14 | 16 | 17 |
 
 Only id `0` is available. Other ids and mismatched pins return
 `Error::InvalidArgument`.

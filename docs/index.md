@@ -10,6 +10,7 @@ visible, predictable, and zero-cost.
 | --- | --- |
 | ATmega328P | Arduino Uno |
 | ATmega2560 | Arduino Mega 2560 |
+| ATmega32U4 | Arduino Leonardo |
 
 The HAL is organised in architecture-specific modules so that additional
 embedded families can be added without changing the public API.

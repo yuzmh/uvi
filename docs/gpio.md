@@ -116,6 +116,22 @@ run time. Use `Pin::new` when a fallible path is required.
 | 54..61 | PF0..PF7 (A0..A7) |
 | 62..69 | PK0..PK7 (A8..A15) |
 
+### ATmega32U4
+
+| Board pins | Port |
+| --- | --- |
+| 0, 1 | PD2, PD3 |
+| 2, 3 | PD1, PD0 |
+| 4 | PD4 |
+| 5 | PC6 |
+| 6 | PD7 |
+| 7 | PE6 |
+| 8..11 | PB4..PB7 |
+| 12 | PD6 |
+| 13 | PC7 |
+| 14..17 | PB3, PB1, PB2, PB0 (MISO, SCK, MOSI, SS) |
+| 18..23 | PF7..PF4, PF1, PF0 (A0..A5) |
+
 ## Modes in detail
 
 ### Input and pull-up

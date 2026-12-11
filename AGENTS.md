@@ -3,8 +3,8 @@
 ## Project
 
 `una` is a minimal embedded Rust framework for AVR. Current targets are the
-ATmega328P and ATmega2560. The framework is `no_std`, allocation-free, and
-built around direct register access.
+ATmega328P, ATmega2560, and ATmega32U4. The framework is `no_std`,
+allocation-free, and built around direct register access.
 ## Toolchain
 
 - Use the pinned nightly from `rust-toolchain.toml` with `rust-src`.

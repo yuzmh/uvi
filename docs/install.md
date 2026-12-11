@@ -48,7 +48,8 @@ build-std = ["core"]
 linker = "avr-gcc"
 ```
 
-For the ATmega2560, replace `atmega328p` with `atmega2560`.
+For the ATmega2560, replace `atmega328p` with `atmega2560`. For the
+ATmega32U4, use `atmega32u4`.
 
 ## Clock frequency
 
@@ -75,6 +76,12 @@ Add `una` and select one MCU feature:
 una = { version = "0.1", features = ["atmega328p"] }
 ```
 
+| Feature | Device |
+| --- | --- |
+| `atmega328p` | ATmega328P |
+| `atmega2560` | ATmega2560 |
+| `atmega32u4` | ATmega32U4 |
+
 Create `.cargo/config.toml` as shown above, then build:
 
 ```sh
@@ -91,7 +98,8 @@ With `avrdude`:
 avrdude -c arduino -p m328p -P /dev/ttyACM0 -U flash:w:firmware.elf:e
 ```
 
-Use `-p m2560` for the ATmega2560 and select the correct programmer and port.
+Use `-p m2560` for the ATmega2560 and `-p m32u4` for the ATmega32U4. Select the
+correct programmer and port.
 
 ## Emulation
 

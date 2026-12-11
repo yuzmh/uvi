@@ -40,6 +40,7 @@ driver. Addresses above `0x7F` return `Error::InvalidAddress`.
 | --- | --- | --- |
 | ATmega328P | 18 | 19 |
 | ATmega2560 | 20 | 21 |
+| ATmega32U4 | 2 | 3 |
 
 Only id `0` is available. Mismatched pins return `Error::InvalidArgument`.
 

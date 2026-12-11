@@ -50,6 +50,7 @@ pub struct Uart { /* private */ }
 | ATmega2560 | 1 | 18 | 19 |
 | ATmega2560 | 2 | 16 | 17 |
 | ATmega2560 | 3 | 14 | 15 |
+| ATmega32U4 | 0 | 1 | 0 |
 
 The pin pair must match the selected id. Unknown ids or mismatched pins return
 `Error::InvalidArgument`.
