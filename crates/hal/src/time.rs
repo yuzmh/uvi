@@ -392,3 +392,15 @@ impl HwTimer {
         })
     }
 }
+
+impl Drop for HwTimer {
+    fn drop(&mut self) {
+        self.stop();
+    }
+}
+
+impl Default for HwTimer {
+    fn default() -> Self {
+        Self::new()
+    }
+}
