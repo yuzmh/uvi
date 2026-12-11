@@ -9,13 +9,13 @@ repository.workspace = true
 rust-version.workspace = true
 
 [dependencies]
-avr-device.workspace = true
+avr-device = { workspace = true, optional = true }
 
 [features]
 default = []
 
-atmega328p = ["avr-device/atmega328p"]
-atmega2560 = ["avr-device/atmega2560"]
+atmega328p = ["dep:avr-device", "avr-device/atmega328p"]
+atmega2560 = ["dep:avr-device", "avr-device/atmega2560"]
 
 gpio = []
 delay = []

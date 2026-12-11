@@ -14,6 +14,7 @@
 #![deny(unsafe_op_in_unsafe_fn)]
 #![warn(missing_docs)]
 
+#[cfg(any(feature = "atmega328p", feature = "atmega2560"))]
 use avr_device as _;
 
 #[cfg(all(
