@@ -1,0 +1,38 @@
+[workspace]
+resolver = "3"
+members = [
+    "crates/core",
+    "crates/hal",
+    "crates/macros",
+    "crates/una",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+authors = ["una contributors"]
+repository = "https://github.com/una-rs/una"
+rust-version = "1.88"
+
+[workspace.dependencies]
+una-core = { path = "crates/core", default-features = false }
+una-hal = { path = "crates/hal", default-features = false }
+una-macros = { path = "crates/macros", default-features = false }
+
+avr-device = { version = "0.9.0", default-features = false }
+
+proc-macro2 = { version = "1.0", default-features = false }
+quote = { version = "1.0", default-features = false }
+syn = { version = "2.0", default-features = false, features = ["full", "parsing", "proc-macro", "printing"] }
+
+[profile.release]
+opt-level = "z"
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = "symbols"
+debug = false
+debug-assertions = false
+incremental = false
+overflow-checks = false

@@ -1,0 +1,32 @@
+[package]
+name = "una"
+description = "A minimal, direct and fast embedded Rust framework"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+una-core.workspace = true
+una-hal.workspace = true
+una-macros.workspace = true
+
+[features]
+default = ["gpio", "delay"]
+
+atmega328p = ["una-hal/atmega328p", "una-macros/atmega328p"]
+atmega2560 = ["una-hal/atmega2560", "una-macros/atmega2560"]
+
+gpio = ["una-hal/gpio"]
+delay = ["una-hal/delay"]
+timer = ["una-hal/timer"]
+uart = ["una-hal/uart"]
+spi = ["una-hal/spi"]
+i2c = ["una-hal/i2c"]
+adc = ["una-hal/adc"]
+pwm = ["una-hal/pwm"]
+eeprom = ["una-hal/eeprom"]
+watchdog = ["una-hal/watchdog"]
+power = ["una-hal/power"]

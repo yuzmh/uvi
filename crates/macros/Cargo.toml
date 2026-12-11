@@ -1,0 +1,22 @@
+[package]
+name = "una-macros"
+description = "Procedural macros for the una embedded framework"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[lib]
+proc-macro = true
+
+[dependencies]
+proc-macro2.workspace = true
+quote.workspace = true
+syn.workspace = true
+
+[features]
+default = []
+atmega328p = []
+atmega2560 = []

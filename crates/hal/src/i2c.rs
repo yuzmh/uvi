@@ -1,0 +1,1 @@
+//! Inter-integrated circuit bus.

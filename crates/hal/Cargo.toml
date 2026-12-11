@@ -1,0 +1,31 @@
+[package]
+name = "una-hal"
+description = "Minimal AVR hardware abstraction layer for una"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+una-core.workspace = true
+avr-device.workspace = true
+
+[features]
+default = ["gpio", "delay"]
+
+atmega328p = ["avr-device/atmega328p"]
+atmega2560 = ["avr-device/atmega2560"]
+
+gpio = []
+delay = []
+timer = []
+uart = []
+spi = []
+i2c = []
+adc = []
+pwm = []
+eeprom = []
+watchdog = []
+power = []
