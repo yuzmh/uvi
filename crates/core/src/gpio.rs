@@ -38,6 +38,19 @@ pub enum Mode {
 }
 
 impl Mode {
+    /// Returns the low-level configuration.
+    #[inline]
+    const fn config(self) -> gpio::Config {
+        match self {
+            Self::Input => gpio::Config::Input,
+            Self::Output => gpio::Config::Output,
+            Self::InputPullup => gpio::Config::InputPullup,
+            Self::InputPulldown => gpio::Config::InputPulldown,
+            Self::OutputOpenDrain => gpio::Config::OutputOpenDrain,
+            Self::OutputOpenDrainPullup => gpio::Config::OutputOpenDrainPullup,
+        }
+    }
+
     /// Returns `true` for the open-drain modes.
     #[inline]
     const fn is_open_drain(self) -> bool {
@@ -94,7 +107,7 @@ impl Pin {
         // SAFETY: this handle owns the pin.
         unsafe {
             if self.mode.is_open_drain() {
-                gpio::mode(self.hw, false, self.mode.released_pullup());
+                gpio::release(self.hw, self.mode.released_pullup());
             } else {
                 gpio::write_pin(self.hw, true);
             }
@@ -109,7 +122,7 @@ impl Pin {
         // SAFETY: this handle owns the pin.
         unsafe {
             if self.mode.is_open_drain() {
-                gpio::mode(self.hw, true, false);
+                gpio::drive_low(self.hw);
             } else {
                 gpio::write_pin(self.hw, false);
             }
@@ -126,9 +139,9 @@ impl Pin {
         unsafe {
             if self.mode.is_open_drain() {
                 if gpio::is_output(self.hw) {
-                    gpio::mode(self.hw, false, self.mode.released_pullup());
+                    gpio::release(self.hw, self.mode.released_pullup());
                 } else {
-                    gpio::mode(self.hw, true, false);
+                    gpio::drive_low(self.hw);
                 }
             } else {
                 gpio::toggle(self.hw);
@@ -163,15 +176,14 @@ impl Pin {
     /// active in that case.
     #[inline]
     pub fn mode(&mut self, mode: Mode) -> Result<()> {
-        let (output, pullup) = match mode {
-            Mode::Input | Mode::OutputOpenDrain => (false, false),
-            Mode::Output => (true, false),
-            Mode::InputPullup | Mode::OutputOpenDrainPullup => (false, true),
-            Mode::InputPulldown => return Err(Error::UnsupportedMode),
-        };
+        let config = mode.config();
 
         // SAFETY: this handle owns the pin.
-        unsafe { gpio::mode(self.hw, output, pullup) }
+        let supported = unsafe { gpio::configure(self.hw, config) };
+
+        if !supported {
+            return Err(Error::UnsupportedMode);
+        }
 
         self.mode = mode;
         Ok(())

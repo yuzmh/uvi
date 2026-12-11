@@ -113,13 +113,60 @@ pub const fn map(number: u8) -> Option<Pin> {
     })
 }
 
-/// Configures direction and pull-up.
+/// Low-level electrical configuration.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum Config {
+    /// High-impedance input.
+    Input,
+    /// Push-pull output driven low.
+    Output,
+    /// Input with the internal pull-up.
+    InputPullup,
+    /// Input with the internal pull-down.
+    InputPulldown,
+    /// Open-drain released high.
+    OutputOpenDrain,
+    /// Open-drain released high through the internal pull-up.
+    OutputOpenDrainPullup,
+}
+
+/// Applies an electrical configuration.
+///
+/// Returns `false` when the device cannot provide the requested configuration.
 ///
 /// # Safety
 ///
 /// The caller must own the pin and ensure no other driver accesses its port.
 #[inline]
-pub unsafe fn mode(pin: Pin, output: bool, pullup: bool) {
+#[must_use]
+pub unsafe fn configure(pin: Pin, config: Config) -> bool {
+    match config {
+        Config::Output => {
+            // SAFETY: the caller owns the pin.
+            unsafe { drive_low(pin) };
+            true
+        }
+        Config::Input | Config::OutputOpenDrain => {
+            // SAFETY: the caller owns the pin.
+            unsafe { release(pin, false) };
+            true
+        }
+        Config::InputPullup | Config::OutputOpenDrainPullup => {
+            // SAFETY: the caller owns the pin.
+            unsafe { release(pin, true) };
+            true
+        }
+        Config::InputPulldown => false,
+    }
+}
+
+/// Releases an open-drain pin to high impedance.
+///
+/// # Safety
+///
+/// The caller must own the pin and ensure no other driver accesses its port.
+#[inline]
+pub unsafe fn release(pin: Pin, pullup: bool) {
     let ddr = pin.port + 1;
     let port = pin.port + 2;
 
@@ -129,23 +176,41 @@ pub unsafe fn mode(pin: Pin, output: bool, pullup: bool) {
             let mut ddr_value = read(ddr);
             let mut port_value = read(port);
 
-            if output {
-                ddr_value |= pin.mask;
-                port_value &= !pin.mask;
-                write(port, port_value);
-                write(ddr, ddr_value);
+            ddr_value &= !pin.mask;
+
+            if pullup {
+                port_value |= pin.mask;
             } else {
-                ddr_value &= !pin.mask;
-
-                if pullup {
-                    port_value |= pin.mask;
-                } else {
-                    port_value &= !pin.mask;
-                }
-
-                write(ddr, ddr_value);
-                write(port, port_value);
+                port_value &= !pin.mask;
             }
+
+            write(ddr, ddr_value);
+            write(port, port_value);
+        }
+    });
+}
+
+/// Drives an open-drain pin low.
+///
+/// # Safety
+///
+/// The caller must own the pin and ensure no other driver accesses its port.
+#[inline]
+pub unsafe fn drive_low(pin: Pin) {
+    let ddr = pin.port + 1;
+    let port = pin.port + 2;
+
+    irq::free(|| {
+        // SAFETY: both addresses belong to the same validated port.
+        unsafe {
+            let mut ddr_value = read(ddr);
+            let mut port_value = read(port);
+
+            port_value &= !pin.mask;
+            ddr_value |= pin.mask;
+
+            write(port, port_value);
+            write(ddr, ddr_value);
         }
     });
 }
