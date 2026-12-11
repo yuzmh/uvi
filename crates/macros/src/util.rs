@@ -6,14 +6,15 @@ use syn::{Attribute, FnArg, ItemFn, ReturnType, Type, Visibility};
 
 /// Returns the span of the first token, or the call site for an empty stream.
 fn first_span(tokens: &TokenStream) -> Span {
-    match tokens.clone().into_iter().next() {
-        Some(token) => token.span(),
-        None => Span::call_site(),
-    }
+    tokens
+        .clone()
+        .into_iter()
+        .next()
+        .map_or_else(Span::call_site, |token| token.span())
 }
 
 /// Rejects arguments passed to an attribute that takes none.
-pub(crate) fn reject_args(args: &TokenStream, attribute: &str) -> syn::Result<()> {
+pub fn reject_args(args: &TokenStream, attribute: &str) -> syn::Result<()> {
     if args.is_empty() {
         Ok(())
     } else {
@@ -28,20 +29,18 @@ pub(crate) fn reject_args(args: &TokenStream, attribute: &str) -> syn::Result<()
 ///
 /// This covers `async`, `const`, `extern`, variadics, generics and public
 /// visibility. When `allow_unsafe` is `false`, `unsafe` is rejected as well.
-pub(crate) fn check_common_signature(
+pub fn check_common_signature(
     function: &ItemFn,
     attribute: &str,
     allow_unsafe: bool,
 ) -> syn::Result<()> {
     let signature = &function.sig;
 
-    if !allow_unsafe {
-        if let Some(unsafety) = &signature.unsafety {
-            return Err(syn::Error::new(
-                unsafety.span(),
-                format!("`#[{attribute}]` functions cannot be `unsafe`"),
-            ));
-        }
+    if !allow_unsafe && let Some(unsafety) = &signature.unsafety {
+        return Err(syn::Error::new(
+            unsafety.span(),
+            format!("`#[{attribute}]` functions cannot be `unsafe`"),
+        ));
     }
 
     if let Some(asyncness) = &signature.asyncness {
@@ -93,18 +92,17 @@ pub(crate) fn check_common_signature(
 }
 
 /// Rejects any parameter on a function that must take none.
-pub(crate) fn check_no_inputs(function: &ItemFn, attribute: &str) -> syn::Result<()> {
-    match function.sig.inputs.first() {
-        Some(argument) => Err(syn::Error::new(
+pub fn check_no_inputs(function: &ItemFn, attribute: &str) -> syn::Result<()> {
+    function.sig.inputs.first().map_or(Ok(()), |argument| {
+        Err(syn::Error::new(
             argument.span(),
             format!("`#[{attribute}]` functions cannot take arguments"),
-        )),
-        None => Ok(()),
-    }
+        ))
+    })
 }
 
 /// Returns `true` for the unit type `()`.
-pub(crate) fn is_unit(ty: &Type) -> bool {
+pub fn is_unit(ty: &Type) -> bool {
     match ty {
         Type::Tuple(tuple) => tuple.elems.is_empty(),
         _ => false,
@@ -112,12 +110,12 @@ pub(crate) fn is_unit(ty: &Type) -> bool {
 }
 
 /// Returns `true` for the never type `!`.
-pub(crate) fn is_never(ty: &Type) -> bool {
+pub const fn is_never(ty: &Type) -> bool {
     matches!(ty, Type::Never(_))
 }
 
 /// Requires the function to return `()` (explicitly or implicitly).
-pub(crate) fn check_unit_return(function: &ItemFn, attribute: &str) -> syn::Result<()> {
+pub fn check_unit_return(function: &ItemFn, attribute: &str) -> syn::Result<()> {
     match &function.sig.output {
         ReturnType::Default => Ok(()),
         ReturnType::Type(_, ty) if is_unit(ty) => Ok(()),
@@ -129,7 +127,7 @@ pub(crate) fn check_unit_return(function: &ItemFn, attribute: &str) -> syn::Resu
 }
 
 /// Requires the function to return `!`.
-pub(crate) fn check_never_return(function: &ItemFn, attribute: &str) -> syn::Result<()> {
+pub fn check_never_return(function: &ItemFn, attribute: &str) -> syn::Result<()> {
     match &function.sig.output {
         ReturnType::Type(_, ty) if is_never(ty) => Ok(()),
         ReturnType::Type(_, ty) => Err(syn::Error::new(
@@ -144,7 +142,7 @@ pub(crate) fn check_never_return(function: &ItemFn, attribute: &str) -> syn::Res
 }
 
 /// The two supported shapes of an `#[update]` function.
-pub(crate) enum UpdateKind {
+pub enum UpdateKind {
     /// `fn update()`
     NoArgs,
     /// `fn update(state: &mut T)`
@@ -152,7 +150,7 @@ pub(crate) enum UpdateKind {
 }
 
 /// Validates and classifies the parameter list of an `#[update]` function.
-pub(crate) fn update_kind(function: &ItemFn) -> syn::Result<UpdateKind> {
+pub fn update_kind(function: &ItemFn) -> syn::Result<UpdateKind> {
     let mut inputs = function.sig.inputs.iter();
 
     match (inputs.next(), inputs.next()) {
@@ -187,7 +185,7 @@ pub(crate) fn update_kind(function: &ItemFn) -> syn::Result<UpdateKind> {
 ///
 /// The wrapper generated for an update or interrupt handler must be compiled
 /// under exactly the same conditions as the user function it calls.
-pub(crate) fn cfg_attrs<'a>(attributes: &'a [Attribute]) -> Vec<&'a Attribute> {
+pub fn cfg_attrs(attributes: &[Attribute]) -> Vec<&Attribute> {
     attributes
         .iter()
         .filter(|attribute| attribute.path().is_ident("cfg"))

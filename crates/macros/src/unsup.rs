@@ -6,7 +6,7 @@
 use proc_macro2::{Span, TokenStream};
 
 /// The `#[trap]` attribute is not implementable on classic AVR.
-pub(crate) fn trap(_args: TokenStream) -> TokenStream {
+pub fn trap(_args: TokenStream) -> TokenStream {
     syn::Error::new(
         Span::call_site(),
         "`#[trap]` is not supported on classic AVR: the CPU has no trap or \
@@ -17,7 +17,7 @@ pub(crate) fn trap(_args: TokenStream) -> TokenStream {
 }
 
 /// The `#[ram]` attribute is not implementable on classic AVR.
-pub(crate) fn ram(_args: TokenStream) -> TokenStream {
+pub fn ram(_args: TokenStream) -> TokenStream {
     syn::Error::new(
         Span::call_site(),
         "`#[ram]` is not supported on classic AVR: general SRAM is not \

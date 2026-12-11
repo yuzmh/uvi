@@ -16,79 +16,92 @@ impl Time {
     pub const MAX: Self = Self(u32::MAX);
 
     /// Builds a duration from whole microseconds.
-    #[inline(always)]
+    #[must_use]
+    #[inline]
     pub const fn from_us(us: u32) -> Self {
         Self(us)
     }
 
     /// Builds a duration from whole milliseconds, saturating.
-    #[inline(always)]
+    #[must_use]
+    #[inline]
     pub const fn from_ms(ms: u32) -> Self {
         Self(ms.saturating_mul(1_000))
     }
 
     /// Builds a duration from whole seconds, saturating.
-    #[inline(always)]
+    #[must_use]
+    #[inline]
     pub const fn from_secs(secs: u32) -> Self {
         Self(secs.saturating_mul(1_000_000))
     }
 
     /// Builds a duration from nanoseconds, rounding up, saturating.
-    #[inline(always)]
+    #[must_use]
+    #[inline]
     pub const fn from_ns(ns: u32) -> Self {
         Self(ns / 1_000 + ((ns % 1_000) != 0) as u32)
     }
 
     /// Returns the duration in whole microseconds.
-    #[inline(always)]
+    #[must_use]
+    #[inline]
     pub const fn as_us(self) -> u32 {
         self.0
     }
 
     /// Returns the duration in whole milliseconds, rounded down.
-    #[inline(always)]
+    #[must_use]
+    #[inline]
     pub const fn as_ms(self) -> u32 {
         self.0 / 1_000
     }
 
     /// Returns the duration in whole seconds, rounded down.
-    #[inline(always)]
+    #[must_use]
+    #[inline]
     pub const fn as_secs(self) -> u32 {
         self.0 / 1_000_000
     }
 
     /// Returns the duration in nanoseconds, saturating.
-    #[inline(always)]
+    #[must_use]
+    #[inline]
     pub const fn as_ns(self) -> u32 {
         self.0.saturating_mul(1_000)
     }
 
     /// Returns `true` when the duration is zero.
-    #[inline(always)]
+    #[must_use]
+    #[inline]
     pub const fn is_zero(self) -> bool {
         self.0 == 0
     }
 
     /// Adds two durations, saturating at [`Time::MAX`].
-    #[inline(always)]
+    #[must_use]
+    #[inline]
     pub const fn saturating_add(self, other: Self) -> Self {
         Self(self.0.saturating_add(other.0))
     }
 
     /// Subtracts two durations, saturating at [`Time::ZERO`].
-    #[inline(always)]
+    #[must_use]
+    #[inline]
     pub const fn saturating_sub(self, other: Self) -> Self {
         Self(self.0.saturating_sub(other.0))
     }
 
     /// Returns the smaller of two durations.
-    #[inline(always)]
+    #[must_use]
+    #[inline]
     pub const fn min(self, other: Self) -> Self {
         if self.0 < other.0 { self } else { other }
     }
 
     /// Returns the larger of two durations.
-    #[inline(always)]
+    #[must_use]
+    #[inline]
     pub const fn max(self, other: Self) -> Self {
         if self.0 > other.0 { self } else { other }
     }
@@ -103,42 +116,47 @@ impl Frequency {
     pub const ZERO: Self = Self(0);
 
     /// Builds a frequency from hertz.
-    #[inline(always)]
+    #[must_use]
+    #[inline]
     pub const fn from_hz(hz: u32) -> Self {
         Self(hz)
     }
 
     /// Builds a frequency from kilohertz, saturating.
-    #[inline(always)]
+    #[must_use]
+    #[inline]
     pub const fn from_khz(khz: u32) -> Self {
         Self(khz.saturating_mul(1_000))
     }
 
     /// Builds a frequency from megahertz, saturating.
-    #[inline(always)]
+    #[must_use]
+    #[inline]
     pub const fn from_mhz(mhz: u32) -> Self {
         Self(mhz.saturating_mul(1_000_000))
     }
 
     /// Returns the frequency in whole hertz.
-    #[inline(always)]
+    #[must_use]
+    #[inline]
     pub const fn as_hz(self) -> u32 {
         self.0
     }
 
     /// Returns the frequency in whole kilohertz, rounded down.
-    #[inline(always)]
+    #[must_use]
+    #[inline]
     pub const fn as_khz(self) -> u32 {
         self.0 / 1_000
     }
 
     /// Returns the period in whole microseconds, rounded down.
-    #[inline(always)]
+    #[must_use]
+    #[inline]
     pub const fn period(self) -> Time {
-        if self.0 == 0 {
-            Time::ZERO
-        } else {
-            Time::from_us(1_000_000 / self.0)
+        match 1_000_000_u32.checked_div(self.0) {
+            Some(us) => Time::from_us(us),
+            None => Time::ZERO,
         }
     }
 }
@@ -149,13 +167,15 @@ pub struct Baud(u32);
 
 impl Baud {
     /// Builds a baud rate from its numeric value.
-    #[inline(always)]
+    #[must_use]
+    #[inline]
     pub const fn from_baud(baud: u32) -> Self {
         Self(baud)
     }
 
     /// Returns the numeric baud rate.
-    #[inline(always)]
+    #[must_use]
+    #[inline]
     pub const fn as_baud(self) -> u32 {
         self.0
     }

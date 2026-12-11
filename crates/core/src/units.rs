@@ -82,107 +82,107 @@ pub trait Units {
 }
 
 impl Units for u32 {
-    #[inline(always)]
+    #[inline]
     fn ns(self) -> Time {
         Time::from_ns(self)
     }
 
-    #[inline(always)]
+    #[inline]
     fn us(self) -> Time {
         Time::from_us(self)
     }
 
-    #[inline(always)]
+    #[inline]
     fn ms(self) -> Time {
         Time::from_ms(self)
     }
 
-    #[inline(always)]
+    #[inline]
     fn s(self) -> Time {
         Time::from_secs(self)
     }
 
-    #[inline(always)]
+    #[inline]
     fn hz(self) -> Frequency {
         Frequency::from_hz(self)
     }
 
-    #[inline(always)]
+    #[inline]
     fn khz(self) -> Frequency {
         Frequency::from_khz(self)
     }
 
-    #[inline(always)]
+    #[inline]
     fn mhz(self) -> Frequency {
         Frequency::from_mhz(self)
     }
 
-    #[inline(always)]
+    #[inline]
     fn baud(self) -> Baud {
         Baud::from_baud(self)
     }
 
-    #[inline(always)]
+    #[inline]
     fn uv(self) -> Voltage {
         Voltage::from_uv(self)
     }
 
-    #[inline(always)]
+    #[inline]
     fn mv(self) -> Voltage {
         Voltage::from_mv(self)
     }
 
-    #[inline(always)]
+    #[inline]
     fn v(self) -> Voltage {
         Voltage::from_v(self)
     }
 
-    #[inline(always)]
+    #[inline]
     fn ua(self) -> Current {
         Current::from_ua(self)
     }
 
-    #[inline(always)]
+    #[inline]
     fn ma(self) -> Current {
         Current::from_ma(self)
     }
 
-    #[inline(always)]
+    #[inline]
     fn a(self) -> Current {
         Current::from_a(self)
     }
 
-    #[inline(always)]
+    #[inline]
     fn uw(self) -> Power {
         Power::from_uw(self)
     }
 
-    #[inline(always)]
+    #[inline]
     fn mw(self) -> Power {
         Power::from_mw(self)
     }
 
-    #[inline(always)]
+    #[inline]
     fn w(self) -> Power {
         Power::from_w(self)
     }
 
-    #[inline(always)]
+    #[inline]
     fn percent(self) -> Percent {
         Percent::new(self)
     }
 
-    #[inline(always)]
+    #[inline]
     fn bytes(self) -> Bytes {
         Bytes::from_bytes(self)
     }
 
-    #[inline(always)]
+    #[inline]
     fn kib(self) -> Bytes {
         Bytes::from_kib(self)
     }
 
-    #[inline(always)]
+    #[inline]
     fn mib(self) -> Bytes {
         Bytes::from_mib(self)
     }
