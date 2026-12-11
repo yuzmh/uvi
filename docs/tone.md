@@ -6,7 +6,7 @@
 use una::{Note, Pin, Tone, Units};
 
 let pin = Pin::new(8, una::Mode::Output)?;
-let mut tone = Tone::new(pin)?;
+let mut tone = Tone::new(pin);
 
 tone.play(440.hz(), 200.ms());
 
@@ -32,14 +32,14 @@ The module is enabled by the optional `tone` feature.
 
 ## API
 
-| Method                           | Description                       |
-| -------------------------------- | --------------------------------- |
-| `Tone::new(pin) -> Result<Tone>` | Claims the pin and drives it low. |
-| `play(Frequency, Time)`          | Plays one note.                   |
-| `play_note(Note)`                | Plays a [`Note`](#notes).         |
-| `play_melody(&[Note])`           | Plays every note in order.        |
-| `stop()`                         | Drives the pin low.               |
-| `into_pin() -> Pin`              | Releases the buzzer pin.          |
+| Method                   | Description                       |
+| ------------------------ | --------------------------------- |
+| `Tone::new(pin) -> Tone` | Claims the pin and drives it low. |
+| `play(Frequency, Time)`  | Plays one note.                   |
+| `play_note(Note)`        | Plays a [`Note`](#notes).         |
+| `play_melody(&[Note])`   | Plays every note in order.        |
+| `stop()`                 | Drives the pin low.               |
+| `into_pin() -> Pin`      | Releases the buzzer pin.          |
 
 A frequency of zero is a rest. Frequencies above 20 kHz are clamped to 20 kHz.
 The tone leaves the pin low when the note ends.

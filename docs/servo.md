@@ -8,8 +8,8 @@ use una::{Pin, Servo, Mode};
 let pin = Pin::new(9, Mode::Output)?;
 let mut servo = Servo::new(pin)?;
 
-servo.write_degrees(90)?;
-servo.write_us(1_500)?;
+servo.write_degrees(90);
+servo.write_us(1_500);
 ```
 
 ## Description
@@ -23,13 +23,13 @@ which only has an 8-bit Timer1.
 
 ## Hardware
 
-| Item         | Value                                       |
-| ------------ | ------------------------------------------- |
-| Frame period | 20 ms                                       |
-| Pulse range  | 100–10 000 µs accepted, 500–2500 µs default |
-| Resolution   | 0.5 µs at 16 MHz, 1 µs at 8 MHz             |
-| Channels     | 8                                           |
-| Timer        | Timer1, 16-bit, CTC mode, divide-by-8       |
+| Item         | Value                                        |
+| ------------ | -------------------------------------------- |
+| Frame period | 20 ms                                        |
+| Pulse range  | 0–10 000 µs, clamped; 500–2500 µs for angles |
+| Resolution   | 0.5 µs at 16 MHz, 1 µs at 8 MHz              |
+| Channels     | 8                                            |
+| Timer        | Timer1, 16-bit, CTC mode, divide-by-8        |
 
 Pulses are sent sequentially inside one frame: compare match A starts the
 frame, compare match B ends the current pulse and schedules the next channel.
@@ -42,11 +42,11 @@ ATtiny85 is a compile error.
 
 ## API
 
-| Method                                 | Description                           |
-| -------------------------------------- | ------------------------------------- |
-| `Servo::new(pin) -> Result<Servo>`     | Claims the pin and a bank slot.       |
-| `write_us(us) -> Result<()>`           | Sets the pulse width in microseconds. |
-| `write_degrees(degrees) -> Result<()>` | Maps 0–180° onto 500–2500 µs.         |
+| Method                             | Description                           |
+| ---------------------------------- | ------------------------------------- |
+| `Servo::new(pin) -> Result<Servo>` | Claims the pin and a bank slot.       |
+| `write_us(us)`                     | Sets the pulse width in microseconds. |
+| `write_degrees(degrees)`           | Maps 0–180° onto 500–2500 µs.         |
 
 `write_us(0)` detaches the channel: the pin stays low and no pulse is sent. The
 next non-zero width reattaches it.
@@ -74,9 +74,9 @@ let pin = Pin::new(9, Mode::Output)?;
 let mut servo = Servo::new(pin)?;
 
 loop {
-    servo.write_degrees(0)?;
+    servo.write_degrees(0);
     una::delay(1.s());
-    servo.write_degrees(180)?;
+    servo.write_degrees(180);
     una::delay(1.s());
 }
 ```

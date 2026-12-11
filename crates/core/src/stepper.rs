@@ -7,8 +7,8 @@
 
 use una_hal::irq;
 
-use crate::gpio::{Mode, Pin};
-use crate::{Result, Time, delay};
+use crate::gpio::Pin;
+use crate::{Time, delay};
 
 /// Two-phase full-step sequence.
 const FULL_STEPS: [[bool; 4]; 4] = [
@@ -43,23 +43,18 @@ impl Stepper {
     /// Configures the four phase pins as outputs and releases the coils.
     ///
     /// The pin order is the driver order: `IN1`, `IN2`, `IN3`, `IN4`.
-    ///
-    /// # Errors
-    ///
-    /// Returns the errors of [`Pin::mode`], such as [`crate::Error::PinInUse`].
-    pub fn new(mut pins: [Pin; 4]) -> Result<Self> {
+    #[must_use]
+    pub fn new(mut pins: [Pin; 4]) -> Self {
         for pin in &mut pins {
-            pin.mode(Mode::Output)?;
+            pin.output();
         }
 
-        let mut stepper = Self {
+        Self {
             pins,
             phase: 0,
             half_step: false,
             position: 0,
-        };
-        stepper.release();
-        Ok(stepper)
+        }
     }
 
     /// Selects half stepping instead of two-phase full stepping.
@@ -152,21 +147,16 @@ pub struct StepDir {
 
 impl StepDir {
     /// Configures the step and direction pins as outputs.
-    ///
-    /// # Errors
-    ///
-    /// Returns the errors of [`Pin::mode`], such as [`crate::Error::PinInUse`].
-    pub fn new(mut step: Pin, mut direction: Pin) -> Result<Self> {
-        step.mode(Mode::Output)?;
-        direction.mode(Mode::Output)?;
-        step.low();
-        direction.low();
+    #[must_use]
+    pub fn new(mut step: Pin, mut direction: Pin) -> Self {
+        step.output();
+        direction.output();
 
-        Ok(Self {
+        Self {
             step,
             direction,
             position: 0,
-        })
+        }
     }
 
     /// Returns the signed step position.

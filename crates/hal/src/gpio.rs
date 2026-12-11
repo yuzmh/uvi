@@ -94,6 +94,17 @@ pub unsafe fn configure(pin: Pin, config: Config) -> bool {
     }
 }
 
+/// Configures a pin as a push-pull output driven low.
+///
+/// # Safety
+///
+/// The caller must own the pin and ensure no other driver accesses its port.
+#[inline]
+pub unsafe fn output(pin: Pin) {
+    // SAFETY: forwarded from the caller.
+    unsafe { drive_low(pin) };
+}
+
 /// Releases an open-drain pin to high impedance.
 ///
 /// # Safety

@@ -52,17 +52,3 @@ pub fn release(id: u8) {
         unsafe { CLAIMED &= !(1 << id) };
     });
 }
-
-/// Returns `true` when timer `id` is claimed.
-#[inline]
-#[must_use]
-pub fn is_claimed(id: u8) -> bool {
-    if id > 7 {
-        return false;
-    }
-
-    irq::free(|| {
-        // SAFETY: the byte is only read with interrupts disabled.
-        unsafe { CLAIMED & (1 << id) != 0 }
-    })
-}

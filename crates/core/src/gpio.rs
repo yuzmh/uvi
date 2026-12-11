@@ -4,9 +4,9 @@ use una_hal::gpio;
 
 use crate::{Error, Result};
 
-mod static_pin;
+mod staticpin;
 
-pub use static_pin::StaticPin;
+pub use staticpin::StaticPin;
 
 /// Creates a group of [`Pin`](crate::gpio::Pin) values with compile-time
 /// checked board numbers.
@@ -257,6 +257,17 @@ impl Pin {
         unsafe { gpio::read_pin(self.hw) }
     }
 
+    /// Configures the pin as a push-pull output driven low.
+    ///
+    /// This is the infallible fast path used by the drivers; the generic
+    /// [`Pin::mode`] remains available for the other electrical modes.
+    #[inline]
+    pub fn output(&mut self) {
+        // SAFETY: this handle owns the pin.
+        unsafe { gpio::output(self.hw) };
+        self.mode = Mode::Output;
+    }
+
     /// Changes the electrical mode.
     ///
     /// # Errors
@@ -291,6 +302,14 @@ impl Pin {
     #[must_use]
     pub const fn number(&self) -> u8 {
         self.hw.number
+    }
+
+    /// Returns the low-level hardware mapping.
+    #[cfg(feature = "servo")]
+    #[inline]
+    #[must_use]
+    pub(crate) const fn hardware(&self) -> gpio::Pin {
+        self.hw
     }
 }
 

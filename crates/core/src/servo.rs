@@ -8,17 +8,15 @@
 //!
 //! The bank owns Timer1, so it conflicts with a [`Pwm`](crate::pwm) channel on
 //! Timer1, with `HwTimer`, and with the other timer
-//! users. The conflict is reported as [`Error::Conflict`].
+//! users. The conflict is reported as [`crate::Error::Conflict`].
 //!
 //! The `ATtiny85` only has an 8-bit Timer1 and does not support this module; the
 //! `servo` feature is rejected at compile time on that part.
 
-use una_hal::gpio;
+use crate::Result;
+use crate::gpio::Pin;
 
-use crate::gpio::{Mode, Pin};
-use crate::{Error, Result};
-
-use crate::servo_bank as bank;
+use crate::servobank as bank;
 
 /// Number of servo channels the bank can drive.
 pub const SERVO_CHANNELS: usize = 8;
@@ -50,18 +48,13 @@ impl Servo {
     ///
     /// # Errors
     ///
-    /// Returns [`Error::Conflict`] when Timer1 is already owned by another
-    /// driver or when all channels are in use, and [`Error::Unsupported`] when
-    /// the selected MCU cannot generate the frame period.
+    /// Returns [`crate::Error::Conflict`] when Timer1 is already owned by another
+    /// driver or when all channels are in use, and [`crate::Error::Unsupported`]
+    /// when the selected MCU cannot generate the frame period.
     pub fn new(mut pin: Pin) -> Result<Self> {
-        if !bank::supported() {
-            return Err(Error::Unsupported);
-        }
+        pin.output();
 
-        pin.mode(Mode::Output)?;
-        pin.low();
-
-        let hw = gpio::map(pin.number()).ok_or(Error::InvalidPin)?;
+        let hw = pin.hardware();
         let slot = bank::add(hw)?;
 
         Ok(Self { _pin: pin, slot })
@@ -69,36 +62,23 @@ impl Servo {
 
     /// Sets the pulse width in microseconds.
     ///
-    /// Zero detaches the channel: the pin stays low and no pulse is sent. Use
-    /// `write_degrees` for the common 500–2500 µs range and this method for
-    /// calibrated endpoints.
-    ///
-    /// # Errors
-    ///
-    /// Returns [`Error::OutOfRange`] above 10 000 µs.
-    pub fn write_us(&mut self, us: u16) -> Result<()> {
-        if us > MAX_PULSE_US {
-            return Err(Error::OutOfRange);
-        }
-
-        bank::set_width(self.slot, bank::width_ticks(us));
-        Ok(())
+    /// Zero detaches the channel: the pin stays low and no pulse is sent. Values
+    /// above 10 000 µs are clamped. Use `write_degrees` for the common
+    /// 500–2500 µs range and this method for calibrated endpoints.
+    pub fn write_us(&mut self, us: u16) {
+        bank::set_width(self.slot, bank::width_ticks(us.min(MAX_PULSE_US)));
     }
 
     /// Sets the pulse width from an angle in degrees.
     ///
-    /// 0° maps to 500 µs and 180° maps to 2500 µs.
-    ///
-    /// # Errors
-    ///
-    /// Returns [`Error::OutOfRange`] outside 0–180°.
-    pub fn write_degrees(&mut self, degrees: i16) -> Result<()> {
-        if !(0..=180).contains(&degrees) {
-            return Err(Error::OutOfRange);
-        }
+    /// 0° maps to 500 µs and 180° maps to 2500 µs. Values outside the range are
+    /// clamped.
+    pub fn write_degrees(&mut self, degrees: i16) {
+        let degrees = degrees.clamp(0, 180);
 
         if degrees == 180 {
-            return self.write_us(MAX_ANGLE_US);
+            self.write_us(MAX_ANGLE_US);
+            return;
         }
 
         // 182 / 32768 approximates 1 / 180 to better than 0.01 %.
@@ -106,7 +86,7 @@ impl Servo {
         let offset = (u32::try_from(degrees).unwrap_or(0) * span * 182) >> 15;
         let width = u16::try_from(u32::from(MIN_ANGLE_US) + offset).unwrap_or(MAX_ANGLE_US);
 
-        self.write_us(width)
+        self.write_us(width);
     }
 }
 

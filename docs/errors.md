@@ -59,12 +59,7 @@ producing an error code.
 | `Watchdog`                | `InvalidArgument`                                               |
 | `HwTimer::new`            | `Conflict`                                                      |
 | `HwTimer::freq`           | `InvalidFrequency`                                              |
-| `Servo::new`              | `InvalidPin`, `Conflict`, `UnsupportedMode`, `Unsupported`      |
-| `Servo::write_us`         | `OutOfRange`                                                    |
-| `Servo::write_degrees`    | `OutOfRange`                                                    |
-| `Stepper::new`            | `PinInUse`, `UnsupportedMode`                                   |
-| `StepDir::new`            | `PinInUse`, `UnsupportedMode`                                   |
-| `Tone::new`               | `PinInUse`, `UnsupportedMode`                                   |
+| `Servo::new`              | `Conflict`, `Unsupported`                                       |
 
 ## Example
 

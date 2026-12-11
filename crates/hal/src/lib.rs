@@ -74,7 +74,7 @@ pub mod irq;
 #[cfg(target_arch = "avr")]
 pub mod pac;
 #[cfg(target_arch = "avr")]
-pub mod timer_alloc;
+pub mod timerclaim;
 
 #[cfg(all(target_arch = "avr", feature = "gpio"))]
 pub mod gpio;
@@ -89,7 +89,7 @@ pub mod timer;
 pub mod servo;
 
 #[cfg(all(target_arch = "avr", feature = "timer"))]
-mod timer_isr;
+mod timerirq;
 
 #[cfg(all(target_arch = "avr", feature = "uart"))]
 pub mod uart;

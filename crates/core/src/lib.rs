@@ -72,10 +72,10 @@ pub mod timer;
 pub mod uart;
 
 #[cfg(all(feature = "uart", target_arch = "avr"))]
-mod uart_format;
+mod uartbaud;
 
 #[cfg(all(feature = "uart", target_arch = "avr"))]
-mod uart_isr;
+mod uartirq;
 
 #[cfg(all(feature = "spi", target_arch = "avr"))]
 pub mod spi;
@@ -126,10 +126,10 @@ pub mod tone;
 pub mod servo;
 
 #[cfg(all(feature = "servo", target_arch = "avr"))]
-mod servo_bank;
+mod servobank;
 
 #[cfg(all(feature = "servo", target_arch = "avr"))]
-mod servo_isr;
+mod servoirq;
 
 #[cfg(feature = "pid")]
 pub use pid::Pid;

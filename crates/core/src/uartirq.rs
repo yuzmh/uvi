@@ -5,7 +5,7 @@
 //! linked when the buffered driver is used.
 
 /// Defines the two interrupt handlers of one USART instance.
-macro_rules! uart_isrs {
+macro_rules! uartirqs {
     ($rx_fn:ident, $tx_fn:ident, $keep_rx:ident, $keep_tx:ident, $rx:literal, $tx:literal, $id:literal, $base:literal) => {
         #[unsafe(export_name = $rx)]
         extern "avr-interrupt" fn $rx_fn() {
@@ -26,7 +26,7 @@ macro_rules! uart_isrs {
 }
 
 #[cfg(feature = "atmega328p")]
-uart_isrs!(
+uartirqs!(
     usart0_rx,
     usart0_udre,
     KEEP_0_RX,
@@ -38,7 +38,7 @@ uart_isrs!(
 );
 
 #[cfg(feature = "atmega328pb")]
-uart_isrs!(
+uartirqs!(
     usart0_rx,
     usart0_udre,
     KEEP_0_RX,
@@ -50,7 +50,7 @@ uart_isrs!(
 );
 
 #[cfg(feature = "atmega328pb")]
-uart_isrs!(
+uartirqs!(
     usart1_rx,
     usart1_udre,
     KEEP_1_RX,
@@ -62,7 +62,7 @@ uart_isrs!(
 );
 
 #[cfg(feature = "atmega2560")]
-uart_isrs!(
+uartirqs!(
     usart0_rx,
     usart0_udre,
     KEEP_0_RX,
@@ -74,7 +74,7 @@ uart_isrs!(
 );
 
 #[cfg(feature = "atmega2560")]
-uart_isrs!(
+uartirqs!(
     usart1_rx,
     usart1_udre,
     KEEP_1_RX,
@@ -86,7 +86,7 @@ uart_isrs!(
 );
 
 #[cfg(feature = "atmega2560")]
-uart_isrs!(
+uartirqs!(
     usart2_rx,
     usart2_udre,
     KEEP_2_RX,
@@ -98,7 +98,7 @@ uart_isrs!(
 );
 
 #[cfg(feature = "atmega2560")]
-uart_isrs!(
+uartirqs!(
     usart3_rx,
     usart3_udre,
     KEEP_3_RX,
@@ -110,7 +110,7 @@ uart_isrs!(
 );
 
 #[cfg(any(feature = "atmega32u4", feature = "atmega16u4"))]
-uart_isrs!(
+uartirqs!(
     usart1_rx,
     usart1_udre,
     KEEP_0_RX,
@@ -122,7 +122,7 @@ uart_isrs!(
 );
 
 #[cfg(feature = "atmega32u2")]
-uart_isrs!(
+uartirqs!(
     usart1_rx,
     usart1_udre,
     KEEP_0_RX,
@@ -134,7 +134,7 @@ uart_isrs!(
 );
 
 #[cfg(feature = "atmega1284p")]
-uart_isrs!(
+uartirqs!(
     usart0_rx,
     usart0_udre,
     KEEP_0_RX,
@@ -146,7 +146,7 @@ uart_isrs!(
 );
 
 #[cfg(feature = "atmega1284p")]
-uart_isrs!(
+uartirqs!(
     usart1_rx,
     usart1_udre,
     KEEP_1_RX,

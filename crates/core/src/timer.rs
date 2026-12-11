@@ -2,7 +2,7 @@
 
 use una_hal::clock::CPU_HZ;
 use una_hal::timer as hw;
-use una_hal::timer_alloc;
+use una_hal::timerclaim;
 
 use crate::{Error, Frequency, Result};
 use crate::{Schedule, Time};
@@ -117,7 +117,7 @@ impl HwTimer {
     /// bank, or another [`HwTimer`].
     #[inline]
     pub fn new() -> Result<Self> {
-        if !timer_alloc::claim(1) {
+        if !timerclaim::claim(1) {
             return Err(Error::Conflict);
         }
 
@@ -182,6 +182,6 @@ impl HwTimer {
 impl Drop for HwTimer {
     fn drop(&mut self) {
         self.stop();
-        timer_alloc::release(1);
+        timerclaim::release(1);
     }
 }

@@ -12,25 +12,25 @@ The HAL is architecture-gated and feature-gated. On AVR, the selected PAC is the
 
 ## Modules
 
-| Module        | Feature    | Purpose                                                      |
-| ------------- | ---------- | ------------------------------------------------------------ |
-| `clock`       | always     | CPU frequency constants                                      |
-| `delay`       | `delay`    | Busy-wait microseconds                                       |
-| `timer`       | `timer`    | Timer0 millisecond source and Timer1 counter where available |
-| `gpio`        | `gpio`     | Raw pin configuration and pin map                            |
-| `uart`        | `uart`     | USART register operations                                    |
-| `spi`         | `spi`      | SPI register operations                                      |
-| `i2c`         | `i2c`      | TWI register operations                                      |
-| `adc`         | `adc`      | ADC register operations                                      |
-| `pwm`         | `pwm`      | Timer/PWM register operations                                |
-| `eeprom`      | `eeprom`   | EEPROM register operations                                   |
-| `flash`       | `flash`    | Program-memory operations                                    |
-| `watchdog`    | `watchdog` | Watchdog register operations                                 |
-| `power`       | `power`    | Sleep and power-reduction operations                         |
-| `servo`       | `servo`    | Timer1 CTC frame and pulse compare registers                 |
-| `timer_alloc` | always     | Cooperative claim of timer/counter blocks                    |
-| `irq`         | always     | Global interrupt control                                     |
-| `pac`         | always     | Selected PAC re-export                                       |
+| Module       | Feature    | Purpose                                                      |
+| ------------ | ---------- | ------------------------------------------------------------ |
+| `clock`      | always     | CPU frequency constants                                      |
+| `delay`      | `delay`    | Busy-wait microseconds                                       |
+| `timer`      | `timer`    | Timer0 millisecond source and Timer1 counter where available |
+| `gpio`       | `gpio`     | Raw pin configuration and pin map                            |
+| `uart`       | `uart`     | USART register operations                                    |
+| `spi`        | `spi`      | SPI register operations                                      |
+| `i2c`        | `i2c`      | TWI register operations                                      |
+| `adc`        | `adc`      | ADC register operations                                      |
+| `pwm`        | `pwm`      | Timer/PWM register operations                                |
+| `eeprom`     | `eeprom`   | EEPROM register operations                                   |
+| `flash`      | `flash`    | Program-memory operations                                    |
+| `watchdog`   | `watchdog` | Watchdog register operations                                 |
+| `power`      | `power`    | Sleep and power-reduction operations                         |
+| `servo`      | `servo`    | Timer1 CTC frame and pulse compare registers                 |
+| `timerclaim` | always     | Cooperative claim of timer/counter blocks                    |
+| `irq`        | always     | Global interrupt control                                     |
+| `pac`        | always     | Selected PAC re-export                                       |
 
 ## `clock`
 

@@ -1,4 +1,4 @@
-include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../mcu_check.rs"));
+include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../mcucheck.rs"));
 
 use std::{fs, path::PathBuf};
 
@@ -56,5 +56,5 @@ fn main() {
     fs::write(out_dir.join("cpu.rs"), source).expect("write cpu.rs");
 
     println!("cargo:rerun-if-env-changed=UNA_F_CPU");
-    println!("cargo:rerun-if-changed=../mcu_check.rs");
+    println!("cargo:rerun-if-changed=../mcucheck.rs");
 }

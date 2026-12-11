@@ -50,7 +50,7 @@ static mut READY: bool = false;
 
 /// Keeps the Timer0 interrupt entry point alive through LTO.
 #[used]
-static KEEP_ISR: extern "avr-interrupt" fn() = crate::timer_isr::timer0_compare_a;
+static KEEP_ISR: extern "avr-interrupt" fn() = crate::timerirq::timer0_compare_a;
 
 /// Reads a volatile byte register.
 #[inline]

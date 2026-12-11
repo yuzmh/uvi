@@ -15,7 +15,7 @@ use una_hal::irq;
 use una_hal::uart as hal;
 
 use crate::gpio::{Mode, Pin};
-use crate::uart_format::{frame_result, ubrr_value};
+use crate::uartbaud::ubrr_value;
 use crate::{Baud, Error, Result};
 
 /// Ring-buffer capacity selectable at compile time.
@@ -216,6 +216,23 @@ pub(crate) fn tx_isr(id: u8, base: u16) {
         Some(byte) => hal::write_now(base, byte),
         None => hal::enable_tx_interrupt(base, false),
     }
+}
+
+/// Converts a captured status byte into a result.
+const fn frame_result(byte: u8, status: u8) -> Result<u8> {
+    if status & hal::DATA_OVERRUN != 0 {
+        return Err(Error::Overrun);
+    }
+
+    if status & hal::FRAME_ERROR != 0 {
+        return Err(Error::Framing);
+    }
+
+    if status & hal::PARITY_ERROR != 0 {
+        return Err(Error::Parity);
+    }
+
+    Ok(byte)
 }
 
 /// A USART configured for 8N1 asynchronous communication.

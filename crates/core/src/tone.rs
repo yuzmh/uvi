@@ -5,8 +5,8 @@
 //! with PWM, servos, or the millisecond time base. The trade-off is that
 //! [`Tone::play`] blocks for the duration of the note.
 
-use crate::gpio::{Mode, Pin};
-use crate::{Frequency, Result, Time};
+use crate::gpio::Pin;
+use crate::{Frequency, Time};
 
 /// Semitone frequencies of the fourth octave, from C4 to B4.
 const SEMITONES: [u16; 12] = [262, 277, 294, 311, 330, 349, 370, 392, 415, 440, 466, 494];
@@ -75,15 +75,11 @@ pub struct Tone {
 
 impl Tone {
     /// Claims the pin and drives it low.
-    ///
-    /// # Errors
-    ///
-    /// Returns the errors of [`Pin::mode`], such as [`crate::Error::PinInUse`].
-    pub fn new(mut pin: Pin) -> Result<Self> {
-        pin.mode(Mode::Output)?;
-        pin.low();
+    #[must_use]
+    pub fn new(mut pin: Pin) -> Self {
+        pin.output();
 
-        Ok(Self { pin })
+        Self { pin }
     }
 
     /// Plays `frequency` for `duration`, then leaves the pin low.

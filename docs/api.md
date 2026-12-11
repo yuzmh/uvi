@@ -74,7 +74,7 @@ use una::{irq, pac};
 | ADC        | `una_hal::adc`         |
 | PWM        | `una_hal::pwm`         |
 | Servo      | `una_hal::servo`       |
-| Timers     | `una_hal::timer_alloc` |
+| Timers     | `una_hal::timerclaim`  |
 | EEPROM     | `una_hal::eeprom`      |
 | Flash      | `una_hal::flash`       |
 | Watchdog   | `una_hal::watchdog`    |
