@@ -89,6 +89,6 @@ cargo clippy --workspace --all-targets --all-features -- \
 
 export PATH="$HOME/.local/avr-toolchain/usr/bin:$PATH"
 RUSTFLAGS="-C target-cpu=atmega328p" cargo build -p una --target avr-none \
-  --release -F atmega328p,gpio,delay,clock,timer,uart,spi,i2c,adc,pwm,eeprom,watchdog,power \
+  --release -F atmega328p,gpio,delay,clock,timer,uart,spi,i2c,adc,pwm,eeprom,flash,watchdog,power \
   -Zbuild-std=core
 ```

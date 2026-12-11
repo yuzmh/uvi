@@ -107,7 +107,8 @@ impl Pin {
     /// Drives the pin high.
     ///
     /// For open-drain modes this releases the pin; a pull-up is enabled for
-    /// [`Mode::OutputOpenDrainPullup`].
+    /// [`Mode::OutputOpenDrainPullup`]. Do not call this in [`Mode::Analog`];
+    /// use a digital mode first.
     #[inline]
     pub fn high(&mut self) {
         // SAFETY: this handle owns the pin.
@@ -122,7 +123,8 @@ impl Pin {
 
     /// Drives the pin low.
     ///
-    /// For open-drain modes this actively pulls the line low.
+    /// For open-drain modes this actively pulls the line low. Do not call this
+    /// in [`Mode::Analog`]; use a digital mode first.
     #[inline]
     pub fn low(&mut self) {
         // SAFETY: this handle owns the pin.
@@ -138,7 +140,8 @@ impl Pin {
     /// Inverts the pin.
     ///
     /// Push-pull and input modes use the atomic `PINx` toggle register.
-    /// Open-drain modes switch between driven-low and released-high.
+    /// Open-drain modes switch between driven-low and released-high. Do not
+    /// use this in [`Mode::Analog`].
     #[inline]
     pub fn toggle(&mut self) {
         // SAFETY: this handle owns the pin.
