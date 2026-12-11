@@ -30,25 +30,28 @@ selected feature; see [Installation](install.md).
 
 ## Feature set
 
-| Feature    | Default | Public API                          |
-| ---------- | ------- | ----------------------------------- |
-| `gpio`     | yes     | `Pin`, `Mode`, `pin!`               |
-| `delay`    | yes     | `delay`                             |
-| `clock`    | yes     | `Clock`                             |
-| `timer`    | no      | `Instant`, `Timer`, `HwTimer`       |
-| `uart`     | no      | `Uart` (interrupt-driven, buffered) |
-| `spi`      | no      | `Spi`, `SpiPins`, `SpiMode`         |
-| `i2c`      | no      | `I2c`                               |
-| `adc`      | no      | `Adc`                               |
-| `pwm`      | yes     | `Pwm`                               |
-| `eeprom`   | yes     | `Eeprom`                            |
-| `flash`    | no      | `Flash`                             |
-| `watchdog` | yes     | `Watchdog`                          |
-| `power`    | yes     | `Power`, `SleepMode`, `Peripheral`  |
+| Feature           | Default | Public API                          |
+| ----------------- | ------- | ----------------------------------- |
+| `gpio`            | yes     | `Pin`, `Mode`, `pin!`               |
+| `delay`           | yes     | `delay`                             |
+| `clock`           | yes     | `Clock`                             |
+| `timer`           | no      | `Instant`, `Timer`, `HwTimer`       |
+| `uart`            | no      | `Uart` (interrupt-driven, buffered) |
+| `spi`             | no      | `Spi`, `SpiPins`, `SpiMode`         |
+| `i2c`             | no      | `I2c`                               |
+| `adc`             | no      | `Adc`                               |
+| `pwm`             | yes     | `Pwm`                               |
+| `eeprom`          | yes     | `Eeprom`                            |
+| `flash`           | no      | `Flash`                             |
+| `watchdog`        | yes     | `Watchdog`                          |
+| `power`           | yes     | `Power`, `SleepMode`, `Peripheral`  |
+| `pin-ownership`   | yes     | `Pin::new` claims the pin           |
+| `uart-buffers-32` | no      | 32-byte UART buffers                |
 
 `timer` is opt-in because it reserves Timer0 as the millisecond time base.
 `flash` is opt-in because writes and erases are unsafe and require boot-section
-execution.
+execution. `pin-ownership` can be disabled to remove the pin bitmap, `Drop`
+impl and `PinInUse` checks. `uart-buffers-32` doubles the UART buffers.
 
 `HwTimer` is part of `timer`. On the ATtiny85 and ATtiny84 its counter is the
 8-bit Timer1, so `count()` stays in `0..=255`; on the other parts it is a 16-bit

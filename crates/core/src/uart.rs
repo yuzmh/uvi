@@ -18,13 +18,23 @@ use crate::gpio::{Mode, Pin};
 use crate::{Baud, Error, Result};
 
 /// Capacity of each receive ring buffer in bytes.
+#[cfg(feature = "uart-buffers-32")]
 pub const RX_CAPACITY: usize = 32;
 
+/// Capacity of each receive ring buffer in bytes.
+#[cfg(not(feature = "uart-buffers-32"))]
+pub const RX_CAPACITY: usize = 16;
+
 /// Capacity of each transmit ring buffer in bytes.
+#[cfg(feature = "uart-buffers-32")]
 pub const TX_CAPACITY: usize = 32;
 
+/// Capacity of each transmit ring buffer in bytes.
+#[cfg(not(feature = "uart-buffers-32"))]
+pub const TX_CAPACITY: usize = 16;
+
 /// Mask for the power-of-two ring buffers.
-const MASK: u8 = 0x1F;
+const MASK: u8 = if RX_CAPACITY == 16 { 0x0F } else { 0x1F };
 
 /// Number of USART instances on the selected MCU.
 const SLOTS: usize = una_hal::uart::count() as usize;
@@ -194,18 +204,18 @@ fn reset(id: u8) {
 }
 
 /// Receive-complete interrupt body.
-pub(crate) fn rx_isr(id: u8) {
-    if let Some((byte, status)) = hal::read_frame_now(id) {
+pub(crate) fn rx_isr(id: u8, base: u16) {
+    if let Some((byte, status)) = hal::read_frame_now(base) {
         // SAFETY: the interrupt handler is the only concurrent writer.
         unsafe { rx_push(id, byte, status) };
     }
 }
 
 /// Data-register-empty interrupt body.
-pub(crate) fn tx_isr(id: u8) {
+pub(crate) fn tx_isr(id: u8, base: u16) {
     match unsafe { tx_pop(id) } {
-        Some(byte) => hal::write_now(id, byte),
-        None => hal::enable_tx_interrupt(id, false),
+        Some(byte) => hal::write_now(base, byte),
+        None => hal::enable_tx_interrupt(base, false),
     }
 }
 
@@ -262,6 +272,7 @@ const fn frame_result(byte: u8, status: u8) -> Result<u8> {
 /// A USART configured for 8N1 asynchronous communication.
 pub struct Uart {
     id: u8,
+    base: u16,
     _pins: (Pin, Pin),
     baud: Baud,
 }
@@ -287,19 +298,21 @@ impl Uart {
         }
 
         let ubrr = ubrr_value(baud)?;
+        let base = hal::base(id).ok_or(Error::InvalidArgument)?;
 
         pins.0.mode(Mode::Output)?;
         pins.1.mode(Mode::Input)?;
 
-        if !hal::init(id, ubrr) {
+        if !hal::init(base, ubrr) {
             return Err(Error::InvalidArgument);
         }
 
         reset(id);
-        hal::enable_rx_interrupt(id, true);
+        hal::enable_rx_interrupt(base, true);
 
         Ok(Self {
             id,
+            base,
             _pins: pins,
             baud,
         })
@@ -317,7 +330,7 @@ impl Uart {
     pub fn baud(&mut self, baud: Baud) -> Result<()> {
         let ubrr = ubrr_value(baud)?;
 
-        if !hal::set_baud(self.id, ubrr) {
+        if !hal::set_baud(self.base, ubrr) {
             return Err(Error::InvalidBaud);
         }
 
@@ -425,13 +438,14 @@ impl Uart {
     /// Returns [`Error::WouldBlock`] when the transmit buffer is full.
     pub fn try_write(&mut self, byte: u8) -> Result<()> {
         let id = self.id;
+        let base = self.base;
 
         // Fast path: nothing is queued and the hardware can take the byte
         // immediately. This avoids a critical section and one interrupt for
         // the common single-byte case.
         // SAFETY: `tx_empty` only reads single-byte indices.
-        if unsafe { tx_empty(id) } && hal::tx_ready(id) {
-            hal::write_now(id, byte);
+        if unsafe { tx_empty(id) } && hal::tx_ready(base) {
+            hal::write_now(base, byte);
             return Ok(());
         }
 
@@ -441,7 +455,7 @@ impl Uart {
         });
 
         if queued {
-            hal::enable_tx_interrupt(id, true);
+            hal::enable_tx_interrupt(base, true);
             Ok(())
         } else {
             Err(Error::WouldBlock)
@@ -472,15 +486,15 @@ impl Uart {
             core::hint::spin_loop();
         }
 
-        hal::flush(id);
+        hal::flush(self.base);
     }
 }
 
 impl Drop for Uart {
     fn drop(&mut self) {
-        hal::enable_rx_interrupt(self.id, false);
-        hal::enable_tx_interrupt(self.id, false);
-        hal::disable(self.id);
+        hal::enable_rx_interrupt(self.base, false);
+        hal::enable_tx_interrupt(self.base, false);
+        hal::disable(self.base);
         reset(self.id);
     }
 }

@@ -248,6 +248,25 @@ high-impedance:
 
 `toggle` switches between released and driven-low by reading the direction bit.
 
+## Compile-time pins
+
+`StaticPin<N>` carries the board number in the type. On ports that live in the
+AVR I/O space, `high()` and `low()` compile to a single `sbi`/`cbi`
+instruction with no critical section:
+
+```rust
+use una::{Mode, StaticPin};
+
+let mut led = StaticPin::<13>::claim(Mode::Output)?;
+led.high();
+led.low();
+led.toggle();
+```
+
+On extended ports (for example `PORTH` on the ATmega2560), the normal pin path
+is used. `StaticPin` still follows the ownership rules and can be converted
+back with `into_pin()`.
+
 ## Ownership
 
 ```rust
@@ -257,6 +276,11 @@ let uart = Uart::new(0, (tx, rx), 115_200.baud())?;
 
 Drivers take pins by value, so they remain claimed until the driver is dropped.
 A second `Pin::new` for the same number returns `Error::PinInUse`.
+
+The `pin-ownership` feature is enabled by default. Disabling it removes the
+ownership bitmap, the `Drop` implementation and the `PinInUse` check, which
+saves flash and RAM for firmware where pins are never claimed twice. Do not
+disable it when a driver and a raw `Pin` may address the same pads.
 
 ## Escape hatch
 
@@ -268,6 +292,14 @@ let value = port.portb().read().bits();
 ```
 
 Direct register access is unsafe and bypasses ownership checks.
+
+`Pin::write_unchecked` is the same escape hatch for a single pin. It skips the
+critical section, so the caller must guarantee that no interrupt writes to the
+same port:
+
+```rust
+unsafe { led.write_unchecked(true) };
+```
 
 ## Example
 

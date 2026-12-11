@@ -20,26 +20,27 @@ let byte = uart.read()?;
 and RX pins, enables the transmitter and receiver, uses the normal-speed
 divisor mode, and enables the receive-complete interrupt immediately.
 
-Received bytes are stored in a 32-byte ring buffer together with their status
-byte. [`Uart::write`](uart.md) queues a byte in a 32-byte transmit ring and
+Received bytes are stored in a 16-byte ring buffer together with their status
+byte. [`Uart::write`](uart.md) queues a byte in a 16-byte transmit ring and
 returns as soon as the buffer has room; the data-register-empty interrupt
 drains it in the background. [`Uart::flush`](uart.md) waits until the last
-frame has left the shift register.
+frame has left the shift register. Enable the `uart-buffers-32` feature for
+32-byte buffers.
 
 The driver owns the `USART*_RX` and `USART*_UDRE` vectors of the selected
 device. Do not bind them with `#[irq]` while a `Uart` instance exists.
 
 Each instance uses `RX_CAPACITY + 1 + TX_CAPACITY + 1` bytes of static RAM plus
-one status byte per receive slot: 105 bytes for one instance with the default
-capacities.
+one status byte per receive slot: 57 bytes for one instance with the default
+capacities, or 105 bytes with `uart-buffers-32`.
 
 ## Types
 
 ```rust
 pub struct Uart { /* private */ }
 
-pub const RX_CAPACITY: usize = 32;
-pub const TX_CAPACITY: usize = 32;
+pub const RX_CAPACITY: usize = 16;
+pub const TX_CAPACITY: usize = 16;
 ```
 
 ## Methods
@@ -133,6 +134,7 @@ fn pump(uart: &mut Uart) -> una::Result<()> {
 ## Notes
 
 - `write` and `try_write` do not wait for the wire; `flush` does.
+- `uart-buffers-32` raises both ring buffers to 32 bytes.
 - Do not change the baud rate while a frame is in flight.
 - `Drop` disables the transmitter, the receiver and both interrupts.
 - Global interrupts must be enabled for transmission and reception to make

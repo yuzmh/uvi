@@ -70,8 +70,8 @@ This example also requires the `timer` feature.
 
 ## Features
 
-Default features are `gpio`, `delay`, `clock`, `pwm`, `eeprom`, `watchdog`, and
-`power`; they exist on every supported MCU. `uart`, `spi`, `i2c`, `adc`,
+Default features are `gpio`, `delay`, `clock`, `pwm`, `eeprom`, `watchdog`,
+`power`, and `pin-ownership`; they exist on every supported MCU. `uart`, `spi`, `i2c`, `adc`,
 `timer`, and `flash` are opt-in. The `timer` feature reserves Timer0 as the
 millisecond time base, and flash writes require the boot-loader section.
 

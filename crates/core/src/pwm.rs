@@ -132,6 +132,7 @@ pub struct Pwm {
     duty: Percent,
     top: u16,
     wide: bool,
+    compare: u16,
 }
 
 impl Pwm {
@@ -187,6 +188,7 @@ impl Pwm {
             duty: Percent::ZERO,
             top,
             wide: hw::is_wide(timer),
+            compare: hw::compare_register(timer, channel).unwrap_or(0),
         };
         pwm.apply_duty();
         Ok(pwm)
@@ -280,7 +282,13 @@ impl Pwm {
 
     /// Writes the stored duty cycle to the compare register.
     fn apply_duty(&self) {
-        hw::set_duty(self.timer, self.channel, self.compare_value(self.duty));
+        let value = self.compare_value(self.duty);
+
+        if self.compare == 0 {
+            hw::set_duty(self.timer, self.channel, value);
+        } else {
+            hw::set_duty_at(self.compare, self.wide, value);
+        }
     }
 }
 

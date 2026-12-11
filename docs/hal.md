@@ -108,23 +108,30 @@ ensure no other driver touches its port.
 
 ## `uart`
 
-| Item                           | Description                        |
-| ------------------------------ | ---------------------------------- |
-| `RX_COMPLETE`                  | RX complete status bit.            |
-| `TX_COMPLETE`                  | TX complete status bit.            |
-| `DATA_EMPTY`                   | Data-register-empty status bit.    |
-| `FRAME_ERROR`                  | Framing-error bit.                 |
-| `DATA_OVERRUN`                 | Overrun bit.                       |
-| `PARITY_ERROR`                 | Parity-error bit.                  |
-| `pins(id) -> Option<(u8, u8)>` | TX/RX board pins.                  |
-| `init(id, ubrr) -> bool`       | Configures 8N1 and enables TX/RX.  |
-| `set_baud(id, ubrr) -> bool`   | Updates the divisor.               |
-| `available(id) -> bool`        | RX complete.                       |
-| `read(id) -> u8`               | Blocking read.                     |
-| `status(id) -> u8`             | Raw status byte.                   |
-| `write(id, byte)`              | Blocking write.                    |
-| `flush(id)`                    | Wait for TX complete and clear it. |
-| `disable(id)`                  | Disables TX/RX.                    |
+The low-level USART layer is addressed by the register block base returned by
+`base(id)`. The high-level driver resolves the id once, so the hot receive and
+transmit paths do not repeat a device lookup.
+
+| Item                                       | Description                           |
+| ------------------------------------------ | ------------------------------------- |
+| `RX_COMPLETE`                              | RX complete status bit.               |
+| `TX_COMPLETE`                              | TX complete status bit.               |
+| `DATA_EMPTY`                               | Data-register-empty status bit.       |
+| `FRAME_ERROR`                              | Framing-error bit.                    |
+| `DATA_OVERRUN`                             | Overrun bit.                          |
+| `PARITY_ERROR`                             | Parity-error bit.                     |
+| `count() -> u8`                            | Number of USART instances.            |
+| `pins(id) -> Option<(u8, u8)>`             | TX/RX board pins.                     |
+| `base(id) -> Option<u16>`                  | Register block base.                  |
+| `init(base, ubrr) -> bool`                 | Configures 8N1 and enables TX/RX.     |
+| `set_baud(base, ubrr) -> bool`             | Updates the divisor.                  |
+| `enable_rx_interrupt(base, bool)`          | Controls `RXCIE`.                     |
+| `enable_tx_interrupt(base, bool)`          | Controls `UDRIE`.                     |
+| `tx_ready(base) -> bool`                   | Data register empty.                  |
+| `write_now(base, byte)`                    | Writes without waiting.               |
+| `read_frame_now(base) -> Option<(u8, u8)>` | Status and data, no critical section. |
+| `flush(base)`                              | Waits for TX complete and clears it.  |
+| `disable(base)`                            | Disables TX/RX.                       |
 
 ## `spi`
 

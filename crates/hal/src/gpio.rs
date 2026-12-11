@@ -172,6 +172,30 @@ pub unsafe fn write_pin(pin: Pin, high: bool) {
     });
 }
 
+/// Drives a pin high or low without entering a critical section.
+///
+/// # Safety
+///
+/// The caller must own the pin and guarantee that no interrupt or other code
+/// modifies the same port while this function runs. Two pins of the same port
+/// written concurrently can lose an update.
+#[inline]
+pub unsafe fn write_pin_unchecked(pin: Pin, high: bool) {
+    let port = pin.port + 2;
+
+    // SAFETY: `port` is a validated `PORTx` register and the caller excludes
+    // concurrent writers.
+    unsafe {
+        let value = read(port);
+
+        if high {
+            write(port, value | pin.mask);
+        } else {
+            write(port, value & !pin.mask);
+        }
+    }
+}
+
 /// Reads a pin.
 ///
 /// # Safety

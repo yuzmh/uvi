@@ -35,6 +35,7 @@ use una::{irq, pac};
 | `Clock`                                           | `una_core::clock`    |
 | `Instant`, `Timer`, `HwTimer`                     | `una_core::timer`    |
 | `Uart`, `RX_CAPACITY`, `TX_CAPACITY`              | `una_core::uart`     |
+| `StaticPin`                                       | `una_core::gpio`     |
 | `Spi`, `SpiPins`, `SpiMode`                       | `una_core::spi`      |
 | `I2c`                                             | `una_core::i2c`      |
 | `Adc`                                             | `una_core::adc`      |

@@ -13,6 +13,8 @@ una-hal = { workspace = true, optional = true }
 
 [features]
 default = []
+pin-ownership = []
+uart-buffers-32 = []
 
 atmega328p = ["dep:una-hal", "una-hal/atmega328p"]
 atmega328pb = ["dep:una-hal", "una-hal/atmega328pb"]

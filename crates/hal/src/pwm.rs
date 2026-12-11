@@ -121,6 +121,46 @@ pub fn configure(timer: u8, clock_select: u8, top: u16) {
     });
 }
 
+/// Returns the compare register of `timer`/`channel`.
+///
+/// Returns `None` for an unknown timer or channel, or for the USB Timer4,
+/// whose compare registers are written through a shared high-byte latch.
+#[must_use]
+pub fn compare_register(timer: u8, channel: u8) -> Option<u16> {
+    #[cfg(any(feature = "atmega32u4", feature = "atmega16u4"))]
+    if timer == 4 {
+        return None;
+    }
+
+    let regs = mcu::timer(timer)?;
+    let address = match channel {
+        0 => regs.compare[0],
+        1 => regs.compare[1],
+        2 => regs.compare[2],
+        _ => 0,
+    };
+
+    if address == 0 { None } else { Some(address) }
+}
+
+/// Writes a duty value to a cached compare register.
+///
+/// `register` must come from [`compare_register`]. `wide` selects the 16-bit
+/// write path.
+#[inline]
+pub fn set_duty_at(register: u16, wide: bool, value: u16) {
+    if wide {
+        irq::free(|| {
+            // SAFETY: the register was validated by `compare_register` and
+            // interrupts are disabled so both byte accesses stay together.
+            unsafe { core::ptr::write_volatile(register as *mut u16, value) };
+        });
+    } else {
+        // SAFETY: `register` is a valid 8-bit compare register.
+        unsafe { write(register, value.to_le_bytes()[0]) };
+    }
+}
+
 /// Writes one compare channel's duty value.
 ///
 /// Values above 255 are truncated to their low byte on an 8-bit timer. Unknown
