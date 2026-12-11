@@ -39,6 +39,9 @@ module to `una-hal`.
 On a host build, architecture-specific modules are not compiled, so the pure
 core and the exact clippy command in the README work without an AVR
 cross-compiler. AVR validation runs with explicit `--target avr-none` builds.
+For `--all-features` tooling, both MCU features are enabled; the PAC selects
+`atmega328p` as the tie-breaker. Firmware builds must enable exactly one MCU
+feature.
 
 ## Register access
 
