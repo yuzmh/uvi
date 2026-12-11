@@ -4,6 +4,7 @@
 //! workspace README for the required linker flags.
 
 #![no_std]
+#![forbid(unsafe_code)]
 #![warn(missing_docs)]
 
 #[cfg(not(any(feature = "atmega328p", feature = "atmega2560")))]
