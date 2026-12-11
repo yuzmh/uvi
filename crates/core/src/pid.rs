@@ -1,13 +1,13 @@
 //! A fixed-point PID controller.
 //!
 //! The controller works entirely in integers: no floating point support and no
-//! 64-bit arithmetic are pulled in. Gains are expressed in Q8 format, so a gain
-//! of `256` means `1.0`, `128` means `0.5`, and `384` means `1.5`.
+//! 64-bit division are pulled in. Gains are expressed in Q8 format, so a gain of
+//! `256` means `1.0`, `128` means `0.5`, and `384` means `1.5`.
 //!
 //! The derivative term is calculated on the measurement rather than on the
 //! error, which avoids the derivative kick when the setpoint changes. The
-//! integral term is clamped, and the output is clamped to the configured
-//! limits. Intermediate products saturate instead of wrapping.
+//! integral term is clamped to the output limits, and intermediate products
+//! saturate instead of wrapping.
 
 use crate::arith::{div, mul_sat};
 
@@ -15,7 +15,7 @@ use crate::arith::{div, mul_sat};
 ///
 /// ```ignore
 /// let mut pid = Pid::new(256, 64, 32);
-/// pid.set_output_limits(-255, 255);
+/// pid.set_limits(-255, 255);
 /// let command = pid.update(1_000, measured, 10);
 /// ```
 #[derive(Clone, Copy, Debug)]
@@ -27,15 +27,12 @@ pub struct Pid {
     previous: i32,
     output_min: i32,
     output_max: i32,
-    integral_min: i32,
-    integral_max: i32,
 }
 
 impl Pid {
     /// Creates a controller with the given Q8 gains.
     ///
-    /// The output limits default to the full `i32` range and the integral term
-    /// is limited to `-32_768..=32_767` output units.
+    /// The output limits default to the full `i32` range.
     #[inline]
     #[must_use]
     pub const fn new(kp: i32, ki: i32, kd: i32) -> Self {
@@ -47,8 +44,6 @@ impl Pid {
             previous: 0,
             output_min: i32::MIN,
             output_max: i32::MAX,
-            integral_min: -32_768,
-            integral_max: 32_767,
         }
     }
 
@@ -60,37 +55,17 @@ impl Pid {
         self.kd = kd;
     }
 
-    /// Returns the Q8 gains as `(kp, ki, kd)`.
-    #[inline]
-    #[must_use]
-    pub const fn gains(&self) -> (i32, i32, i32) {
-        (self.kp, self.ki, self.kd)
-    }
-
     /// Sets the output limits.
     ///
-    /// The bounds are swapped when they are given in the wrong order.
+    /// The integral term is clamped to the same range. The bounds are swapped
+    /// when they are given in the wrong order.
     #[inline]
-    pub const fn set_output_limits(&mut self, min: i32, max: i32) {
+    pub fn set_limits(&mut self, min: i32, max: i32) {
         let (min, max) = if min <= max { (min, max) } else { (max, min) };
 
         self.output_min = min;
         self.output_max = max;
-    }
-
-    /// Sets the integral limits in output units.
-    ///
-    /// The bounds are swapped when they are given in the wrong order. Setting
-    /// both to zero disables the integral term.
-    #[inline]
-    pub fn set_integral_limits(&mut self, min: i32, max: i32) {
-        let (min, max) = if min <= max { (min, max) } else { (max, min) };
-
-        self.integral_min = min;
-        self.integral_max = max;
-        self.integral = self
-            .integral
-            .clamp(min.saturating_mul(256), max.saturating_mul(256));
+        self.integral = self.integral.clamp(mul_sat(min, 256), mul_sat(max, 256));
     }
 
     /// Clears the integral and derivative history.
@@ -100,19 +75,10 @@ impl Pid {
         self.previous = 0;
     }
 
-    /// Returns the integral term in output units.
-    #[inline]
-    #[must_use]
-    pub const fn integral(&self) -> i32 {
-        self.integral / 256
-    }
-
     /// Computes one control step.
     ///
     /// `dt_ms` is the elapsed time since the previous call. A zero interval
-    /// keeps the integral term unchanged and disables the derivative term,
-    /// which is useful when the controller is called more than once in the same
-    /// millisecond.
+    /// keeps the integral term unchanged and disables the derivative term.
     #[inline]
     pub fn update(&mut self, setpoint: i32, measured: i32, dt_ms: u32) -> i32 {
         let error = setpoint.saturating_sub(measured);
@@ -132,10 +98,9 @@ impl Pid {
         }
 
         self.previous = measured;
-        self.integral = self.integral.clamp(
-            mul_sat(self.integral_min, 256),
-            mul_sat(self.integral_max, 256),
-        );
+        self.integral = self
+            .integral
+            .clamp(mul_sat(self.output_min, 256), mul_sat(self.output_max, 256));
 
         let output = proportional
             .saturating_add(self.integral / 256)

@@ -2,19 +2,7 @@
 //!
 //! [`Encoder`] decodes the two-channel quadrature signal with a lookup table,
 //! so a missed or repeated sample cannot make the position drift. It is a pure
-//! state machine; [`EncoderPins`] reads a pair of pulled-up pins for you.
-
-/// The direction of one encoder transition.
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
-pub enum Direction {
-    /// The encoder moved toward increasing positions.
-    Forward,
-    /// The encoder moved toward decreasing positions.
-    Backward,
-}
-
-/// Number of quarter steps accumulated per full quadrature cycle.
-const QUARTER_STEPS: i32 = 4;
+//! state machine: pass the two pin levels to [`Encoder::update`].
 
 /// Transition table indexed by `(previous << 2) | current`.
 ///
@@ -48,31 +36,28 @@ impl Encoder {
         self.reverse = reverse;
     }
 
-    /// Feeds the two channel levels.
+    /// Feeds the two channel levels and returns the quarter-step delta.
     ///
-    /// Returns the direction when a valid transition was decoded, or `None`
-    /// for an invalid or repeated sample.
+    /// The result is `1`, `-1`, or `0` for an invalid or repeated sample. The
+    /// reverse flag inverts the sign.
     #[inline]
-    pub fn update(&mut self, channel_a: bool, channel_b: bool) -> Option<Direction> {
+    pub fn update(&mut self, channel_a: bool, channel_b: bool) -> i8 {
         let current = (u8::from(channel_a) << 1) | u8::from(channel_b);
         let index = usize::from((self.previous << 2) | current);
 
         self.previous = current;
 
-        let delta = i32::from(TRANSITIONS[index]);
+        let delta = TRANSITIONS[index];
 
         if delta == 0 {
-            return None;
+            return 0;
         }
 
-        self.position = self.position.saturating_add(delta);
-        let forward = delta > 0;
+        let signed = i32::from(delta);
 
-        Some(if forward == self.reverse {
-            Direction::Backward
-        } else {
-            Direction::Forward
-        })
+        self.position = self.position.saturating_add(signed);
+
+        if self.reverse { -delta } else { delta }
     }
 
     /// Returns the position in quarter steps.
@@ -89,13 +74,6 @@ impl Encoder {
     pub const fn reset(&mut self) {
         self.position = 0;
     }
-
-    /// Returns the number of quarter steps in one full cycle.
-    #[inline]
-    #[must_use]
-    pub const fn quarter_steps() -> i32 {
-        QUARTER_STEPS
-    }
 }
 
 impl Default for Encoder {
@@ -103,72 +81,3 @@ impl Default for Encoder {
         Self::new()
     }
 }
-
-#[cfg(all(feature = "gpio", target_arch = "avr"))]
-mod pins {
-    use super::{Direction, Encoder};
-    use crate::Result;
-    use crate::gpio::{Mode, Pin};
-
-    /// A quadrature encoder bound to two pulled-up pins.
-    #[derive(Debug)]
-    pub struct EncoderPins {
-        channel_a: Pin,
-        channel_b: Pin,
-        encoder: Encoder,
-    }
-
-    impl EncoderPins {
-        /// Claims both pins and enables their pull-ups.
-        ///
-        /// # Errors
-        ///
-        /// Returns the errors of [`Pin::mode`], such as [`crate::Error::PinInUse`].
-        pub fn new(mut channel_a: Pin, mut channel_b: Pin) -> Result<Self> {
-            channel_a.mode(Mode::InputPullup)?;
-            channel_b.mode(Mode::InputPullup)?;
-
-            Ok(Self {
-                channel_a,
-                channel_b,
-                encoder: Encoder::new(),
-            })
-        }
-
-        /// Samples both channels and returns the decoded direction.
-        #[inline]
-        pub fn update(&mut self) -> Option<Direction> {
-            self.encoder
-                .update(self.channel_a.read(), self.channel_b.read())
-        }
-
-        /// Returns the position in quarter steps.
-        #[inline]
-        #[must_use]
-        pub const fn position(&self) -> i32 {
-            self.encoder.position()
-        }
-
-        /// Resets the position to zero.
-        #[inline]
-        pub const fn reset(&mut self) {
-            self.encoder.reset();
-        }
-
-        /// Inverts the reported direction.
-        #[inline]
-        pub const fn set_reverse(&mut self, reverse: bool) {
-            self.encoder.set_reverse(reverse);
-        }
-
-        /// Returns the raw decoder.
-        #[inline]
-        #[must_use]
-        pub const fn state(&self) -> &Encoder {
-            &self.encoder
-        }
-    }
-}
-
-#[cfg(all(feature = "gpio", target_arch = "avr"))]
-pub use pins::EncoderPins;

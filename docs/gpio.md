@@ -294,8 +294,8 @@ let value = port.portb().read().bits();
 Direct register access is unsafe and bypasses ownership checks.
 
 `Pin::write_unchecked` is the same escape hatch for a single pin. It skips the
-critical section, so the caller must guarantee that no interrupt writes to the
-same port:
+critical section and does not change the pin mode, so configure it as an output
+first. The caller must guarantee that no interrupt writes to the same port:
 
 ```rust
 unsafe { led.write_unchecked(true) };

@@ -5,9 +5,6 @@
 //! are rejected at compile time. Timer1 is 8-bit and not exposed as a PWM time
 //! base; PWM uses Timer0 on PB0 and PB1.
 
-/// Human-readable chip name.
-pub(super) const NAME: &str = "ATtiny85";
-
 #[cfg(feature = "adc")]
 use super::Adc;
 #[cfg(feature = "adc")]

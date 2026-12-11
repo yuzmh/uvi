@@ -3,59 +3,50 @@
 ## Synopsis
 
 ```rust
-use una::{Ramp, Slew};
+use una::Ramp;
 
 let mut ramp = Ramp::new(5);
-let command = ramp.update(target);
 
-let mut slew = Slew::new(1_000);
-let command = slew.update(target, 10);
+loop {
+    let command = ramp.update(target);
+    set_motor(command);
+    delay_10ms();
+}
 ```
 
 ## Description
 
-`Ramp` and `Slew` limit how fast a command can change. They sit between a
-controller, a joystick, or a protocol command and the actuator, and they prevent
-current spikes, mechanical shock, and setpoint steps.
+`Ramp` limits how fast a command can change. It sits between a controller, a
+joystick, or a protocol command and the actuator, preventing current spikes and
+mechanical shock.
 
-Both types are enabled by the default `ramp` feature and work on the host.
+`Ramp` moves by at most a fixed number of units per call. The slope therefore
+depends on the loop rate: `Ramp::new(5)` called every 10 ms gives
+500 units per second. This is the smallest possible slew limiter: one
+comparison and one saturating add, no timer and no division.
 
-## `Ramp`
+The module is enabled by the optional `ramp` feature and works on the host.
 
-`Ramp::new(max_step)` moves at most `max_step` units per call. The limit is
-independent of time, so the slope depends on how often `update` is called. Use
-it when the loop rate is fixed and known.
+## API
 
 | Method                   | Description                          |
 | ------------------------ | ------------------------------------ |
+| `Ramp::new(max_step)`    | Creates a limiter at zero.           |
 | `update(target) -> i32`  | Moves toward the target by one step. |
 | `value() -> i32`         | Current value.                       |
 | `reset(value)`           | Jumps to a value.                    |
 | `set_max_step(max_step)` | Changes the step.                    |
 
-## `Slew`
-
-`Slew::new(units_per_second)` takes the elapsed time in milliseconds on every
-call, so the behavior does not depend on the loop rate. A budget of
-`rate * dt_ms / 1000` is applied.
-
-| Method                         | Description              |
-| ------------------------------ | ------------------------ |
-| `update(target, dt_ms) -> i32` | Moves toward the target. |
-| `value() -> i32`               | Current value.           |
-| `reset(value)`                 | Jumps to a value.        |
-| `set_rate(units_per_second)`   | Changes the rate.        |
-
 ## Example
 
 ```rust
-use una::{Slew, Units};
+use una::{Ramp, Units};
 
-let mut slew = Slew::new(2_000);
+let mut ramp = Ramp::new(10);
 
 loop {
     let target = read_command();
-    let output = slew.update(target, 10);
+    let output = ramp.update(target);
     set_motor(output);
 
     una::delay(10.ms());

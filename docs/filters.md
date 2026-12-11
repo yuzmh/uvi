@@ -24,7 +24,7 @@ The `filter` module removes noise from integer sensor readings without heap
 allocation. The window length of `MovingAverage` and `Median` is a const
 generic, so the buffer is stored inline in the value.
 
-The module is enabled by the default `filter` feature and works on the host.
+The module is enabled by the optional `filter` feature and works on the host.
 
 ## Types
 

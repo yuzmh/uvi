@@ -2,8 +2,7 @@
 //!
 //! [`Button`] is a pure state machine: feed it the raw level and a millisecond
 //! timestamp. It removes contact bounce, reports edges once, and detects a
-//! long press. [`ButtonPin`] wraps a pulled-up [`Pin`] and reads the clock
-//! automatically when the `timer` feature is enabled.
+//! long press. Read a pulled-up pin and pass `!pin.read()` as the level.
 
 /// Bit set when a press was detected.
 const LATCH_PRESSED: u8 = 1 << 0;
@@ -153,86 +152,3 @@ impl Default for Button {
         Self::new()
     }
 }
-
-#[cfg(all(feature = "gpio", feature = "timer", target_arch = "avr"))]
-mod pin {
-    use super::Button;
-    use crate::Result;
-    use crate::gpio::{Mode, Pin};
-    use crate::timer::Instant;
-
-    /// A button bound to a pulled-up pin and the millisecond clock.
-    ///
-    /// The constructor enables the internal pull-up, so the pin must be wired
-    /// to ground when the button is pressed.
-    #[derive(Debug)]
-    pub struct ButtonPin {
-        pin: Pin,
-        button: Button,
-    }
-
-    impl ButtonPin {
-        /// Claims `pin`, enables its pull-up, and creates the debouncer.
-        ///
-        /// # Errors
-        ///
-        /// Returns the errors of [`Pin::mode`], such as [`crate::Error::PinInUse`].
-        pub fn new(mut pin: Pin) -> Result<Self> {
-            pin.mode(Mode::InputPullup)?;
-
-            Ok(Self {
-                pin,
-                button: Button::new(),
-            })
-        }
-
-        /// Samples the pin and advances the debouncer.
-        #[inline]
-        pub fn update(&mut self) {
-            let pressed = !self.pin.read();
-            self.button.update(pressed, Instant::now().as_millis());
-        }
-
-        /// Returns the debounced level.
-        #[inline]
-        #[must_use]
-        pub const fn is_pressed(&self) -> bool {
-            self.button.is_pressed()
-        }
-
-        /// Returns `true` once per press and clears the event.
-        #[inline]
-        pub const fn took_press(&mut self) -> bool {
-            self.button.took_press()
-        }
-
-        /// Returns `true` once per release and clears the event.
-        #[inline]
-        pub const fn took_release(&mut self) -> bool {
-            self.button.took_release()
-        }
-
-        /// Returns `true` once per long press and clears the event.
-        #[inline]
-        pub const fn took_hold(&mut self) -> bool {
-            self.button.took_hold()
-        }
-
-        /// Returns how long the button has been held, or zero when released.
-        #[inline]
-        #[must_use]
-        pub fn held_ms(&self) -> u32 {
-            self.button.held_ms(Instant::now().as_millis())
-        }
-
-        /// Returns the raw state machine.
-        #[inline]
-        #[must_use]
-        pub const fn state(&self) -> &Button {
-            &self.button
-        }
-    }
-}
-
-#[cfg(all(feature = "gpio", feature = "timer", target_arch = "avr"))]
-pub use pin::ButtonPin;

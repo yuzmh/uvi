@@ -26,10 +26,10 @@ stepper.step_blocking(200, 2.ms());
 - `StepDir` for a step/direction driver such as an A4988 or DRV8825.
 
 Both are blocking helpers: the delay per step is passed in, so the caller
-decides the speed. Use `Ramp` or `Slew` to shape the speed profile when the
-motor must accelerate smoothly.
+decides the speed. Use `Ramp` to shape the speed profile when the motor must
+accelerate smoothly.
 
-The module is enabled by the default `stepper` feature.
+The module is enabled by the optional `stepper` feature.
 
 ## `Stepper`
 
@@ -37,13 +37,10 @@ The module is enabled by the default `stepper` feature.
 | ---------------------------------------- | ---------------------------------------- |
 | `Stepper::new([Pin; 4]) -> Result<Self>` | Configures `IN1..IN4` and releases them. |
 | `set_half_step(bool)`                    | Selects 8-phase half stepping.           |
-| `is_half_step() -> bool`                 | Returns the selected mode.               |
 | `step(forward)`                          | Energizes the next phase.                |
 | `step_blocking(steps, period)`           | Steps with a delay between phases.       |
 | `release()`                              | Turns all coils off.                     |
-| `is_released() -> bool`                  | Returns `true` when the coils are off.   |
 | `position() -> i32`                      | Signed step position.                    |
-| `pins() -> &[Pin; 4]`                    | Returns the phase pins.                  |
 
 The pin order is the driver order: `IN1`, `IN2`, `IN3`, `IN4`. Full stepping uses
 the two-phase sequence for more torque; half stepping alternates single-phase

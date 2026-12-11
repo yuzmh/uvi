@@ -4,9 +4,6 @@
 //! `PC0..PC7` are 16..23 and `PD0..PD7` are 24..31. The device has no USART,
 //! so the `uart` feature is rejected at compile time.
 
-/// Human-readable chip name.
-pub(super) const NAME: &str = "ATtiny88";
-
 #[cfg(feature = "adc")]
 use super::Adc;
 #[cfg(feature = "adc")]

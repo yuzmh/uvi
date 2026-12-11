@@ -1,8 +1,5 @@
 //! `ATmega328P` metadata.
 
-/// Human-readable chip name.
-pub(super) const NAME: &str = "ATmega328P";
-
 #[cfg(feature = "adc")]
 use super::Adc;
 #[cfg(feature = "adc")]

@@ -5,6 +5,8 @@
 //! A4988 or DRV8825. Both are blocking: the delay per step is passed in, so the
 //! caller controls the speed and can keep the loop responsive.
 
+use una_hal::irq;
+
 use crate::gpio::{Mode, Pin};
 use crate::{Result, Time, delay};
 
@@ -35,7 +37,6 @@ pub struct Stepper {
     phase: u8,
     half_step: bool,
     position: i32,
-    released: bool,
 }
 
 impl Stepper {
@@ -45,33 +46,26 @@ impl Stepper {
     ///
     /// # Errors
     ///
-    /// Returns the errors of [`Pin::mode`], such as [`Error::PinInUse`].
+    /// Returns the errors of [`Pin::mode`], such as [`crate::Error::PinInUse`].
     pub fn new(mut pins: [Pin; 4]) -> Result<Self> {
         for pin in &mut pins {
             pin.mode(Mode::Output)?;
-            pin.low();
         }
 
-        Ok(Self {
+        let mut stepper = Self {
             pins,
             phase: 0,
             half_step: false,
             position: 0,
-            released: true,
-        })
+        };
+        stepper.release();
+        Ok(stepper)
     }
 
     /// Selects half stepping instead of two-phase full stepping.
     #[inline]
     pub const fn set_half_step(&mut self, enabled: bool) {
         self.half_step = enabled;
-    }
-
-    /// Returns `true` when half stepping is selected.
-    #[inline]
-    #[must_use]
-    pub const fn is_half_step(&self) -> bool {
-        self.half_step
     }
 
     /// Returns the signed step position.
@@ -84,12 +78,12 @@ impl Stepper {
     /// Energizes the next phase without waiting.
     #[inline]
     pub fn step(&mut self, forward: bool) {
-        let count = if self.half_step { 8 } else { 4 };
+        let mask = if self.half_step { 7 } else { 3 };
 
         self.phase = if forward {
-            (self.phase + 1) % count
+            (self.phase + 1) & mask
         } else {
-            (self.phase + count - 1) % count
+            (self.phase + mask) & mask
         };
 
         self.apply();
@@ -98,7 +92,6 @@ impl Stepper {
         } else {
             self.position.saturating_sub(1)
         };
-        self.released = false;
     }
 
     /// Takes `steps` steps, waiting `period` between each step.
@@ -119,40 +112,33 @@ impl Stepper {
     /// The rotor is no longer held; call [`Stepper::step`] to re-energize it.
     #[inline]
     pub fn release(&mut self) {
-        for pin in &mut self.pins {
-            pin.low();
-        }
+        irq::free(|| {
+            for pin in &mut self.pins {
+                // SAFETY: the stepper owns all four pins and excludes other
+                // writers, including interrupts.
+                unsafe { pin.write_unchecked(false) };
+            }
+        });
 
         self.phase = 0;
-        self.released = true;
-    }
-
-    /// Returns `true` when the coils are released.
-    #[inline]
-    #[must_use]
-    pub const fn is_released(&self) -> bool {
-        self.released
-    }
-
-    /// Returns the four phase pins.
-    #[inline]
-    #[must_use]
-    pub const fn pins(&self) -> &[Pin; 4] {
-        &self.pins
     }
 
     /// Writes one phase pattern to the pins.
     fn apply(&mut self) {
         let index = usize::from(self.phase);
         let pattern = if self.half_step {
-            HALF_STEPS[index % HALF_STEPS.len()]
+            HALF_STEPS[index & 7]
         } else {
-            FULL_STEPS[index % FULL_STEPS.len()]
+            FULL_STEPS[index & 3]
         };
 
-        for (pin, level) in self.pins.iter_mut().zip(pattern) {
-            pin.write(level);
-        }
+        irq::free(|| {
+            for (pin, level) in self.pins.iter_mut().zip(pattern) {
+                // SAFETY: the stepper owns all four pins and excludes other
+                // writers, including interrupts.
+                unsafe { pin.write_unchecked(level) };
+            }
+        });
     }
 }
 
@@ -169,7 +155,7 @@ impl StepDir {
     ///
     /// # Errors
     ///
-    /// Returns the errors of [`Pin::mode`], such as [`Error::PinInUse`].
+    /// Returns the errors of [`Pin::mode`], such as [`crate::Error::PinInUse`].
     pub fn new(mut step: Pin, mut direction: Pin) -> Result<Self> {
         step.mode(Mode::Output)?;
         direction.mode(Mode::Output)?;
@@ -196,16 +182,7 @@ impl StepDir {
     /// driver.
     #[inline]
     pub fn step(&mut self, forward: bool) {
-        self.direction.write(forward);
-        self.step.high();
-        delay::delay(Time::from_us(2));
-        self.step.low();
-
-        self.position = if forward {
-            self.position.saturating_add(1)
-        } else {
-            self.position.saturating_sub(1)
-        };
+        self.pulse(forward);
     }
 
     /// Takes `steps` steps at one step per `period`.
@@ -217,17 +194,22 @@ impl StepDir {
         let wait = period.as_us().saturating_sub(2);
 
         for _ in 0..steps.unsigned_abs() {
-            self.direction.write(forward);
-            self.step.high();
-            delay::delay(Time::from_us(2));
-            self.step.low();
+            self.pulse(forward);
             delay::delay(Time::from_us(wait));
-
-            self.position = if forward {
-                self.position.saturating_add(1)
-            } else {
-                self.position.saturating_sub(1)
-            };
         }
+    }
+
+    /// Emits one pulse and advances the position.
+    fn pulse(&mut self, forward: bool) {
+        self.direction.write(forward);
+        self.step.high();
+        delay::delay(Time::from_us(2));
+        self.step.low();
+
+        self.position = if forward {
+            self.position.saturating_add(1)
+        } else {
+            self.position.saturating_sub(1)
+        };
     }
 }

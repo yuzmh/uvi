@@ -135,10 +135,10 @@ pub use pid::Pid;
 pub use filter::{Ema, Hysteresis, Median, MovingAverage};
 
 #[cfg(feature = "ramp")]
-pub use ramp::{Ramp, Slew};
+pub use ramp::Ramp;
 
 #[cfg(feature = "button")]
 pub use button::Button;
 
 #[cfg(feature = "encoder")]
-pub use encoder::{Direction, Encoder};
+pub use encoder::Encoder;

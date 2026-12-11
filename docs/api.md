@@ -4,11 +4,11 @@
 
 ```rust
 use una::{
-    Adc, Baud, Button, ButtonPin, Bytes, Clock, Current, Direction, Eeprom,
-    ElectricPower, Ema, Encoder, EncoderPins, Error, Flash, Frequency,
+    Adc, Baud, Button, Bytes, Clock, Current, Eeprom,
+    ElectricPower, Ema, Encoder, Error, Flash, Frequency,
     HwTimer, Hysteresis, I2c, Instant, Median, Mode, MovingAverage, Note,
     Percent, Peripheral, Pid, Pin, Power, Pwm, Ramp, Result, Servo,
-    SERVO_CHANNELS, SleepMode, Slew, Spi, SpiMode, SpiPins, StepDir, Stepper,
+    SERVO_CHANNELS, SleepMode, Spi, SpiMode, SpiPins, StepDir, Stepper,
     Time, Timer, Tone, Units, Uart, Voltage, Watchdog, midi,
 };
 ```
@@ -48,9 +48,9 @@ use una::{irq, pac};
 | `Power`, `SleepMode`, `Peripheral`                | `una_core::power`    |
 | `Pid`                                             | `una_core::pid`      |
 | `Ema`, `MovingAverage`, `Median`, `Hysteresis`    | `una_core::filter`   |
-| `Ramp`, `Slew`                                    | `una_core::ramp`     |
-| `Button`, `ButtonPin`                             | `una_core::button`   |
-| `Encoder`, `EncoderPins`, `Direction`             | `una_core::encoder`  |
+| `Ramp`                                            | `una_core::ramp`     |
+| `Button`                                          | `una_core::button`   |
+| `Encoder`                                         | `una_core::encoder`  |
 | `Stepper`, `StepDir`                              | `una_core::stepper`  |
 | `Tone`, `Note`, `midi`                            | `una_core::tone`     |
 | `Servo`, `SERVO_CHANNELS`                         | `una_core::servo`    |
@@ -103,12 +103,12 @@ use una::{irq, pac};
 | `math`     | `clamp`, `map`, `lerp`, `wrap`, ...                  |
 | `pid`      | `Pid`                                                |
 | `filter`   | `Ema`, `MovingAverage`, `Median`, `Hysteresis`       |
-| `ramp`     | `Ramp`, `Slew`                                       |
-| `button`   | `Button`, `ButtonPin` (implies `gpio`)               |
-| `encoder`  | `Encoder`, `EncoderPins` (implies `gpio`)            |
+| `ramp`     | `Ramp`                                               |
+| `button`   | `Button`                                             |
+| `encoder`  | `Encoder`                                            |
 | `stepper`  | `Stepper`, `StepDir` (implies `gpio`, `delay`)       |
 | `tone`     | `Tone`, `Note`, `midi` (implies `gpio`, `delay`)     |
-| `servo`    | `Servo` (implies `gpio`, `timer`)                    |
+| `servo`    | `Servo` (implies `gpio`)                             |
 
 ## MCU features
 

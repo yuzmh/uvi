@@ -1,8 +1,5 @@
 //! `ATmega16U4` metadata.
 
-/// Human-readable chip name.
-pub(super) const NAME: &str = "ATmega16U4";
-
 #[cfg(feature = "adc")]
 use super::Adc;
 #[cfg(feature = "adc")]

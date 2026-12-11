@@ -381,9 +381,3 @@ use attiny84 as chip;
 mod attiny88;
 #[cfg(feature = "attiny88")]
 use attiny88 as chip;
-
-/// Returns the name of the selected MCU.
-#[must_use]
-pub const fn name() -> &'static str {
-    chip::NAME
-}

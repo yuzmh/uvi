@@ -232,6 +232,8 @@ impl Pin {
 
     /// Writes a logic level without entering a critical section.
     ///
+    /// The pin mode is not changed; configure it as an output first.
+    ///
     /// # Safety
     ///
     /// The caller must guarantee that no interrupt or other code writes to the
@@ -241,7 +243,6 @@ impl Pin {
     pub unsafe fn write_unchecked(&mut self, high: bool) {
         // SAFETY: forwarded from the caller.
         unsafe { gpio::write_pin_unchecked(self.hw, high) };
-        self.mode = Mode::Output;
     }
 
     /// Reads the pin level.

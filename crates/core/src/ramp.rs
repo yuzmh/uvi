@@ -1,13 +1,18 @@
-//! Slew-rate limiting for motors, servos, and smooth setpoints.
+//! Per-call slew-rate limiting.
 //!
-//! [`Ramp`] limits the change per call. [`Slew`] limits the change per second
-//! and is therefore independent of the call rate. Both work in integer units
-//! and never allocate.
+//! [`Ramp`] moves a command toward its target by at most a fixed number of
+//! units per call. Call it at a fixed rate to obtain a fixed slope. It is the
+//! lightest way to soften a setpoint step without a timer or floating point.
 
-/// Saturates a 64-bit intermediate to the `i32` range.
+/// Converts a step count to `i32`, saturating at [`i32::MAX`].
 #[inline]
-fn saturate(value: i64) -> i32 {
-    i32::try_from(value).unwrap_or(if value > 0 { i32::MAX } else { i32::MIN })
+const fn to_i32_sat(value: u32) -> i32 {
+    if value > i32::MAX as u32 {
+        i32::MAX
+    } else {
+        let bytes = value.to_le_bytes();
+        i32::from_le_bytes([bytes[0], bytes[1], bytes[2], bytes[3]])
+    }
 }
 
 /// A per-call slew-rate limiter.
@@ -24,10 +29,10 @@ impl Ramp {
     /// Creates a limiter that moves at most `max_step` units per call.
     #[inline]
     #[must_use]
-    pub fn new(max_step: u32) -> Self {
+    pub const fn new(max_step: u32) -> Self {
         Self {
             value: 0,
-            step: i32::try_from(max_step).unwrap_or(i32::MAX),
+            step: to_i32_sat(max_step),
         }
     }
 
@@ -62,67 +67,7 @@ impl Ramp {
 
     /// Changes the maximum step per call.
     #[inline]
-    pub fn set_max_step(&mut self, max_step: u32) {
-        self.step = i32::try_from(max_step).unwrap_or(i32::MAX);
-    }
-}
-
-/// A time-based slew-rate limiter.
-///
-/// The maximum change is expressed in units per second and the elapsed time is
-/// given in milliseconds on every call, so the same limiter behaves identically
-/// at any loop rate.
-#[derive(Clone, Copy, Debug)]
-pub struct Slew {
-    value: i32,
-    rate: i32,
-}
-
-impl Slew {
-    /// Creates a limiter that moves at most `units_per_second` units per second.
-    #[inline]
-    #[must_use]
-    pub fn new(units_per_second: u32) -> Self {
-        Self {
-            value: 0,
-            rate: i32::try_from(units_per_second).unwrap_or(i32::MAX),
-        }
-    }
-
-    /// Moves the output toward `target` over `dt_ms` milliseconds.
-    #[inline]
-    pub fn update(&mut self, target: i32, dt_ms: u32) -> i32 {
-        let budget = i64::from(self.rate) * i64::from(dt_ms) / 1_000;
-        let max_step = saturate(budget);
-        let delta = target.saturating_sub(self.value);
-
-        self.value = if delta > max_step {
-            self.value.saturating_add(max_step)
-        } else if delta < -max_step {
-            self.value.saturating_sub(max_step)
-        } else {
-            target
-        };
-
-        self.value
-    }
-
-    /// Returns the current value.
-    #[inline]
-    #[must_use]
-    pub const fn value(&self) -> i32 {
-        self.value
-    }
-
-    /// Sets the current value without ramping.
-    #[inline]
-    pub const fn reset(&mut self, value: i32) {
-        self.value = value;
-    }
-
-    /// Changes the rate in units per second.
-    #[inline]
-    pub fn set_rate(&mut self, units_per_second: u32) {
-        self.rate = i32::try_from(units_per_second).unwrap_or(i32::MAX);
+    pub const fn set_max_step(&mut self, max_step: u32) {
+        self.step = to_i32_sat(max_step);
     }
 }

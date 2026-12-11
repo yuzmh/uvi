@@ -71,11 +71,10 @@ This example also requires the `timer` feature.
 ## Features
 
 Default features are `gpio`, `delay`, `clock`, `pwm`, `eeprom`, `watchdog`,
-`power`, `pin-ownership`, `math`, `pid`, `filter`, `ramp`, `button`, `encoder`,
-`stepper`, and `tone`; they exist on every supported MCU. `uart`, `spi`, `i2c`,
-`adc`, `timer`, `flash`, and `servo` are opt-in. The `timer` feature reserves
-Timer0 as the millisecond time base, flash writes require the boot-loader
-section, and `servo` reserves Timer1.
+`power`, and `pin-ownership`; they exist on every supported MCU. `uart`, `spi`,
+`i2c`, `adc`, `timer`, `flash`, `servo`, and the control helpers are opt-in.
+The `timer` feature reserves Timer0 as the millisecond time base, flash writes
+require the boot-loader section, and `servo` reserves Timer1.
 
 ```toml
 [dependencies]
@@ -98,20 +97,20 @@ Exactly one MCU feature must be selected for firmware:
 The ATmega16U4 uses `avr-device`'s ATmega32U4 PAC because the register map is
 identical. The `-C target-cpu` value must match the selected feature.
 
-## Built-in control helpers
+## Optional control helpers
 
-The default feature set also ships the small pieces every project needs:
+Enable the modules a project needs; unused drivers are removed by LTO:
 
 - `math`: `clamp`, `map`, `lerp`, `deadband`, `wrap`.
 - `filter`: exponential, moving-average and median filters, plus hysteresis.
 - `pid`: a fixed-point PID controller with anti-windup and derivative on
   measurement.
-- `ramp`: per-call and time-based slew-rate limiting.
+- `ramp`: per-call slew-rate limiting.
 - `button`: debouncing with press, release, and long-press events.
 - `encoder`: quadrature decoding with lost-sample detection.
 - `stepper`: four-wire unipolar and step/direction drivers.
 - `tone`: blocking square waves, melodies, and MIDI note numbers.
-- `servo` (opt-in): up to eight channels on one 16-bit timer.
+- `servo`: up to eight channels on one 16-bit timer.
 
 ## Documentation
 

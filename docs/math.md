@@ -17,8 +17,8 @@ project rewrites. Everything works on `i32` with 64-bit intermediates where a
 product could overflow. No floating point is used, so the module adds no `libm`
 or soft-float support.
 
-The module is enabled by the default `math` feature and is also available on the
-host for tests.
+The module is enabled by the optional `math` feature and is also available on
+the host for tests.
 
 ## Functions
 

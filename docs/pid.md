@@ -6,7 +6,7 @@
 use una::Pid;
 
 let mut pid = Pid::new(256, 64, 32);
-pid.set_output_limits(-255, 255);
+pid.set_limits(-255, 255);
 
 loop {
     let command = pid.update(setpoint, measured, 10);
@@ -19,23 +19,21 @@ loop {
 `Pid` is a fixed-point PID controller. Gains are in Q8 format: `256` means
 `1.0`, `128` means `0.5`, and `384` means `1.5`. No floating point is used.
 
-The module is enabled by the default `pid` feature and is also available on the
-host for tests.
+The module is enabled by the optional `pid` feature and is also available on
+the host for tests.
 
 ## Configuration
 
-| Method                          | Description                          |
-| ------------------------------- | ------------------------------------ |
-| `Pid::new(kp, ki, kd) -> Pid`   | Creates a controller with Q8 gains.  |
-| `set_gains(kp, ki, kd)`         | Replaces the gains.                  |
-| `gains() -> (i32, i32, i32)`    | Returns the current gains.           |
-| `set_output_limits(min, max)`   | Bounds the command.                  |
-| `set_integral_limits(min, max)` | Bounds the integral in output units. |
-| `integral() -> i32`             | Returns the integral term.           |
-| `reset()`                       | Clears the integral and the history. |
+| Method                        | Description                          |
+| ----------------------------- | ------------------------------------ |
+| `Pid::new(kp, ki, kd) -> Pid` | Creates a controller with Q8 gains.  |
+| `set_gains(kp, ki, kd)`       | Replaces the gains.                  |
+| `set_limits(min, max)`        | Bounds the command and the integral. |
+| `reset()`                     | Clears the integral and history.     |
 
-Reversed limits are swapped. The default output range is the full `i32` range;
-the default integral range is `-32_768..=32_767`.
+Reversed limits are swapped. The default output range is the full `i32` range.
+The integral term is clamped to the output range, which provides anti-windup
+without a second set of limits.
 
 ## `update`
 
@@ -61,10 +59,9 @@ which is useful when the controller is called more than once per millisecond.
   stable, then add `ki` to remove the steady-state error.
 - Add `kd` only if the measurement is not too noisy; the derivative amplifies
   noise.
-- Set the integral limits to the maximum command so the controller does not
-  wind up while the actuator saturates.
-- Use `Slew` or `Ramp` between the controller and a motor to limit the command
-  slope.
+- `set_limits` clamps both the output and the integral, so the controller does
+  not wind up while the actuator saturates.
+- Use `Ramp` between the controller and a motor to limit the command slope.
 
 ## See also
 

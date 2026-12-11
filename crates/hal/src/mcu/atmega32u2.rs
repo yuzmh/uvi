@@ -5,9 +5,6 @@
 //! The device has no ADC and no TWI. PWM outputs are not mapped because the
 //! package pin functions differ between the 16U2 and 32U2.
 
-/// Human-readable chip name.
-pub(super) const NAME: &str = "ATmega32U2";
-
 #[cfg(feature = "adc")]
 use super::Adc;
 #[cfg(feature = "eeprom")]

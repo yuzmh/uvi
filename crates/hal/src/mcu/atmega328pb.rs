@@ -4,9 +4,6 @@
 //! second USART, SPI and TWI instances exist in hardware but only the primary
 //! instance is exposed by the framework; USART1 is exposed on PB3/PB4.
 
-/// Human-readable chip name.
-pub(super) const NAME: &str = "ATmega328PB";
-
 #[cfg(feature = "adc")]
 use super::Adc;
 #[cfg(feature = "adc")]

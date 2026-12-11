@@ -1,8 +1,5 @@
 //! `ATmega2560` metadata.
 
-/// Human-readable chip name.
-pub(super) const NAME: &str = "ATmega2560";
-
 #[cfg(feature = "adc")]
 use super::Adc;
 #[cfg(feature = "adc")]

@@ -4,9 +4,6 @@
 //! 8..11. The device has no USART, SPI or TWI (only the USI, which is not
 //! exposed), so those features are rejected at compile time.
 
-/// Human-readable chip name.
-pub(super) const NAME: &str = "ATtiny84";
-
 #[cfg(feature = "adc")]
 use super::Adc;
 #[cfg(feature = "adc")]

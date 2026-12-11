@@ -86,19 +86,13 @@ pub use una_core::pid::Pid;
 pub use una_core::filter::{Ema, Hysteresis, Median, MovingAverage};
 
 #[cfg(feature = "ramp")]
-pub use una_core::ramp::{Ramp, Slew};
+pub use una_core::ramp::Ramp;
 
 #[cfg(feature = "button")]
 pub use una_core::button::Button;
 
-#[cfg(all(feature = "button", feature = "timer", target_arch = "avr"))]
-pub use una_core::button::ButtonPin;
-
 #[cfg(feature = "encoder")]
-pub use una_core::encoder::{Direction, Encoder};
-
-#[cfg(all(feature = "encoder", feature = "gpio", target_arch = "avr"))]
-pub use una_core::encoder::EncoderPins;
+pub use una_core::encoder::Encoder;
 
 #[cfg(all(feature = "stepper", target_arch = "avr"))]
 pub use una_core::stepper::{StepDir, Stepper};

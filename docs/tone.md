@@ -28,7 +28,7 @@ supported MCU and never conflicts with PWM, servos, or the millisecond time base
 `play` and `play_melody` block for the duration of the note. Interrupts stay
 enabled, so serial reception and the millisecond counter keep working.
 
-The module is enabled by the default `tone` feature.
+The module is enabled by the optional `tone` feature.
 
 ## API
 

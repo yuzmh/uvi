@@ -32,12 +32,6 @@ The HAL is architecture-gated and feature-gated. On AVR, the selected PAC is the
 | `irq`         | always     | Global interrupt control                                     |
 | `pac`         | always     | Selected PAC re-export                                       |
 
-## Helpers
-
-| Function                      | Description               |
-| ----------------------------- | ------------------------- |
-| `chip_name() -> &'static str` | Name of the selected MCU. |
-
 ## `clock`
 
 | Item                     | Description                 |

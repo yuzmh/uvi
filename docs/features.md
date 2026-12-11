@@ -45,25 +45,30 @@ selected feature; see [Installation](install.md).
 | `flash`           | no      | `Flash`                                        |
 | `watchdog`        | yes     | `Watchdog`                                     |
 | `power`           | yes     | `Power`, `SleepMode`, `Peripheral`             |
-| `math`            | yes     | `clamp`, `map`, `lerp`, ...                    |
-| `pid`             | yes     | `Pid`                                          |
-| `filter`          | yes     | `Ema`, `MovingAverage`, `Median`, `Hysteresis` |
-| `ramp`            | yes     | `Ramp`, `Slew`                                 |
-| `button`          | yes     | `Button`, `ButtonPin`                          |
-| `encoder`         | yes     | `Encoder`, `EncoderPins`                       |
-| `stepper`         | yes     | `Stepper`, `StepDir`                           |
-| `tone`            | yes     | `Tone`, `Note`, `midi`                         |
+| `math`            | no      | `clamp`, `map`, `lerp`, ...                    |
+| `pid`             | no      | `Pid`                                          |
+| `filter`          | no      | `Ema`, `MovingAverage`, `Median`, `Hysteresis` |
+| `ramp`            | no      | `Ramp`                                         |
+| `button`          | no      | `Button`                                       |
+| `encoder`         | no      | `Encoder`                                      |
+| `stepper`         | no      | `Stepper`, `StepDir`                           |
+| `tone`            | no      | `Tone`, `Note`, `midi`                         |
 | `servo`           | no      | `Servo`                                        |
 | `pin-ownership`   | yes     | `Pin::new` claims the pin                      |
 | `uart-buffers-32` | no      | 32-byte UART buffers                           |
+
+The default set is intentionally minimal: `gpio`, `delay`, `clock`, `pwm`,
+`eeprom`, `watchdog`, `power`, and `pin-ownership`. The control helpers,
+`math`, `pid`, `filter`, `ramp`, `button`, `encoder`, `stepper`, `tone`, and
+`servo`, are opt-in. Unused drivers contribute no firmware because LTO removes
+them, but opting in keeps the documented surface and build times small.
 
 `timer` is opt-in because it reserves Timer0 as the millisecond time base.
 `flash` is opt-in because writes and erases are unsafe and require boot-section
 execution. `servo` is opt-in because it reserves Timer1 and is unavailable on the
 ATtiny85. `pin-ownership` can be disabled to remove the pin bitmap, `Drop`
 implementation and `PinInUse` checks. `uart-buffers-32` doubles the UART
-buffers. The `ButtonPin` wrapper also needs `timer`; the pure `Button` type does
-not.
+buffers.
 
 `HwTimer` is part of `timer`. On the ATtiny85 its counter is the 8-bit Timer1,
 so `count()` stays in `0..=255`; on the other parts it is a 16-bit counter.
@@ -80,7 +85,8 @@ These features are available on all ten MCUs:
 
 `gpio`, `delay`, `clock`, `timer`, `pwm`, `eeprom`, `flash`, `watchdog`,
 `power`, `math`, `pid`, `filter`, `ramp`, `button`, `encoder`, `stepper`, and
-`tone`.
+`tone`. The default set is the universal subset listed above; the helpers are
+opt-in but still portable.
 
 The remaining features are restricted:
 

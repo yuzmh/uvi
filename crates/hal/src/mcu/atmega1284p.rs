@@ -3,9 +3,6 @@
 //! Pins use a port-based numbering: `PA0..PA7` are 0..7, `PB0..PB7` are 8..15,
 //! `PC0..PC7` are 16..23 and `PD0..PD7` are 24..31.
 
-/// Human-readable chip name.
-pub(super) const NAME: &str = "ATmega1284P";
-
 #[cfg(feature = "adc")]
 use super::Adc;
 #[cfg(feature = "adc")]

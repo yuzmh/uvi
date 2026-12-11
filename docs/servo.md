@@ -10,7 +10,6 @@ let mut servo = Servo::new(pin)?;
 
 servo.write_degrees(90)?;
 servo.write_us(1_500)?;
-servo.write_percent(50.percent())?;
 ```
 
 ## Description
@@ -43,21 +42,18 @@ ATtiny85 is a compile error.
 
 ## API
 
-| Method                                    | Description                             |
-| ----------------------------------------- | --------------------------------------- |
-| `Servo::new(pin) -> Result<Servo>`        | Claims the pin and a bank slot.         |
-| `write_us(us) -> Result<()>`              | Sets the pulse width in microseconds.   |
-| `write_degrees(degrees) -> Result<()>`    | Maps 0–180° onto the configured range.  |
-| `write_percent(percent) -> Result<()>`    | Maps 0–100 % onto the configured range. |
-| `set_range(min_us, max_us) -> Result<()>` | Calibrates the endpoint pulses.         |
-| `width_us() -> u16`                       | Last width set through the handle.      |
-| `number() -> u8`                          | Board pin number.                       |
+| Method                                 | Description                           |
+| -------------------------------------- | ------------------------------------- |
+| `Servo::new(pin) -> Result<Servo>`     | Claims the pin and a bank slot.       |
+| `write_us(us) -> Result<()>`           | Sets the pulse width in microseconds. |
+| `write_degrees(degrees) -> Result<()>` | Maps 0–180° onto 500–2500 µs.         |
 
 `write_us(0)` detaches the channel: the pin stays low and no pulse is sent. The
 next non-zero width reattaches it.
 
-Default endpoints are 500 µs and 2500 µs. Many servos are happier with
-1000–2000 µs; call `set_range` to match the datasheet.
+`write_degrees` uses fixed endpoints, 500 µs at 0° and 2500 µs at 180°. Many
+servos are happier with 1000–2000 µs; use `write_us` to send the calibrated
+endpoints from the datasheet and skip `write_degrees`.
 
 ## Resource rules
 
@@ -76,7 +72,6 @@ use una::{Pin, Servo, Mode, Units};
 
 let pin = Pin::new(9, Mode::Output)?;
 let mut servo = Servo::new(pin)?;
-servo.set_range(1_000, 2_000)?;
 
 loop {
     servo.write_degrees(0)?;
