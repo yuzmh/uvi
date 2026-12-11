@@ -5,7 +5,7 @@ edition = "2024"
 publish = false
 
 [dependencies]
-una = { path = "../../crates/una", features = ["atmega328p", "timer", "uart", "pwm"] }
+una = { path = "../../crates/una", features = ["atmega328p", "timer", "uart", "pwm", "adc"] }
 
 [workspace]
 

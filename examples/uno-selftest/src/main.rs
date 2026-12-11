@@ -44,6 +44,9 @@ fn setup() -> State {
     let Ok(_input) = Pin::new(6, Mode::Input) else {
         halt();
     };
+    let Ok(_analog) = Pin::new(14, Mode::Analog) else {
+        halt();
+    };
 
     let Ok(pwm_pin) = Pin::new(3, Mode::Input) else {
         halt();
