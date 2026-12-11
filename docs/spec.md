@@ -30,8 +30,8 @@ units, validation, and `Error` mapping belong in `una-core`.
 `una-core` owns:
 
 - `Pin`, `Mode` and pin ownership. Modes: input, output, input pull-up,
-  input pull-down, open-drain, and open-drain with pull-up. Unsupported
-  combinations return `Error::UnsupportedMode`.
+  input pull-down, analog, open-drain, and open-drain with pull-up.
+  Unsupported combinations return `Error::UnsupportedMode`.
 - `Uart`, `Spi`, `SpiPins`, `SpiMode`, `I2c`.
 - `Adc`, `Pwm`.
 - `Eeprom`, `Watchdog`, `Power`, `SleepMode`, `Peripheral`.
@@ -51,7 +51,8 @@ Each raw module is feature-gated and architecture-gated. Current AVR modules:
 - `delay`: busy-wait microseconds.
 - `timer`: Timer0 millisecond source, Timer1 raw counter (`timer` feature).
 - `uart`, `spi`, `i2c`, `adc`, `pwm`: raw register operations.
-- `eeprom`, `watchdog`, `power`: raw system operations.
+- `eeprom`, `flash`, `watchdog`, `power`: raw system and program-memory
+  operations.
 - `irq`: critical sections and global interrupt control.
 - `pac`: selected `avr-device` register definitions.
 

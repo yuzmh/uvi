@@ -33,7 +33,7 @@ impl Adc {
     pub fn new(pin: Pin) -> Result<Self> {
         let channel = hw::map(pin.number()).ok_or(Error::InvalidPin)?;
         let mut pin = pin;
-        pin.mode(Mode::Input)?;
+        pin.mode(Mode::Analog)?;
 
         hw::init();
         hw::select(channel);

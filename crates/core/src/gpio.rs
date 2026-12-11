@@ -31,6 +31,11 @@ pub enum Mode {
     /// Not available on AVR; configuring this mode returns
     /// [`Error::UnsupportedMode`].
     InputPulldown,
+    /// Analog input with the digital input buffer disabled.
+    ///
+    /// Available when the `adc` feature is enabled and the pin has an ADC
+    /// channel.
+    Analog,
     /// Open-drain output released high, driven low.
     OutputOpenDrain,
     /// Open-drain output released high through the internal pull-up.
@@ -46,6 +51,7 @@ impl Mode {
             Self::Output => gpio::Config::Output,
             Self::InputPullup => gpio::Config::InputPullup,
             Self::InputPulldown => gpio::Config::InputPulldown,
+            Self::Analog => gpio::Config::Analog,
             Self::OutputOpenDrain => gpio::Config::OutputOpenDrain,
             Self::OutputOpenDrainPullup => gpio::Config::OutputOpenDrainPullup,
         }

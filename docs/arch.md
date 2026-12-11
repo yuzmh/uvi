@@ -31,8 +31,8 @@ atmega328p atmega2560
 ```
 
 Default high-level functionality is `gpio`, `delay`, and `clock`. Optional
-drivers are `timer`, `uart`, `spi`, `i2c`, `adc`, `pwm`, `eeprom`, `watchdog`,
-and `power`.
+drivers are `timer`, `uart`, `spi`, `i2c`, `adc`, `pwm`, `eeprom`, `flash`,
+`watchdog`, and `power`.
 `una` forwards each feature to `una-core`, which forwards the matching raw
 module to `una-hal`.
 

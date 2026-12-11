@@ -47,6 +47,8 @@ pub struct Pin {
     pub port: u16,
     /// One-hot mask inside the port.
     pub mask: u8,
+    /// Arduino-style pin number.
+    pub number: u8,
 }
 
 /// Maps an Arduino-style pin number to its register location.
@@ -57,14 +59,17 @@ pub const fn map(number: u8) -> Option<Pin> {
         0..=7 => Some(Pin {
             port: PIN_D,
             mask: 1 << number,
+            number,
         }),
         8..=13 => Some(Pin {
             port: PIN_B,
             mask: 1 << (number - 8),
+            number,
         }),
         14..=19 => Some(Pin {
             port: PIN_C,
             mask: 1 << (number - 14),
+            number,
         }),
         _ => None,
     }
@@ -110,6 +115,7 @@ pub const fn map(number: u8) -> Option<Pin> {
     Some(Pin {
         port,
         mask: 1 << bit,
+        number,
     })
 }
 
@@ -124,6 +130,8 @@ pub enum Config {
     InputPullup,
     /// Input with the internal pull-down.
     InputPulldown,
+    /// Analog input with the digital buffer disabled.
+    Analog,
     /// Open-drain released high.
     OutputOpenDrain,
     /// Open-drain released high through the internal pull-up.
@@ -157,6 +165,22 @@ pub unsafe fn configure(pin: Pin, config: Config) -> bool {
             true
         }
         Config::InputPulldown => false,
+        Config::Analog => {
+            #[cfg(feature = "adc")]
+            {
+                crate::adc::map(pin.number).is_some_and(|channel| {
+                    crate::adc::select(channel);
+                    // SAFETY: the caller owns the pin.
+                    unsafe { release(pin, false) };
+                    true
+                })
+            }
+
+            #[cfg(not(feature = "adc"))]
+            {
+                false
+            }
+        }
     }
 }
 
