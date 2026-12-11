@@ -3,7 +3,7 @@
 
 use core::panic::PanicInfo;
 
-use una::{Clock, HwTimer, Mode, Pin, Pwm, Timer, Uart, Units, setup, update};
+use una::{Clock, Flash, HwTimer, Mode, Pin, Pwm, Timer, Uart, Units, setup, update};
 
 struct State {
     serial: Uart,
@@ -98,6 +98,10 @@ fn update(state: &mut State) {
     state.pull.low();
 
     let _ = una::Instant::now();
+
+    if Flash::new().read(0).is_err() {
+        fail(state, b"flash");
+    }
 
     if state.pwm.duty(50.percent()).is_err() || state.pwm.freq(1_000.hz()).is_err() {
         fail(state, b"pwm");

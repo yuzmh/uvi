@@ -70,7 +70,7 @@ impl Flash {
     /// Returns [`Error::InvalidArgument`] for an unaligned address and
     /// [`Error::OutOfRange`] when the page is outside the flash.
     pub unsafe fn erase_page(&mut self, address: u32) -> Result<()> {
-        self.check_page(address)?;
+        Self::check_page(address)?;
 
         // SAFETY: the caller guarantees boot-section execution and ownership
         // of the target page; the address was validated above.
@@ -100,7 +100,7 @@ impl Flash {
             return Err(Error::InvalidArgument);
         }
 
-        self.check_page(address)?;
+        Self::check_page(address)?;
 
         // SAFETY: the caller guarantees boot-section execution and ownership
         // of the target page; the address and length were validated above.
@@ -138,14 +138,14 @@ impl Flash {
     }
 
     /// Validates a page-aligned address inside the flash.
-    fn check_page(&self, address: u32) -> Result<()> {
+    fn check_page(address: u32) -> Result<()> {
         let size = u32::from(hw::page_size());
 
         if size == 0 {
             return Err(Error::Unsupported);
         }
 
-        if address % size != 0 {
+        if !address.is_multiple_of(size) {
             return Err(Error::InvalidArgument);
         }
 
