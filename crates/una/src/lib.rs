@@ -49,6 +49,9 @@ pub use una_core::pwm::Pwm;
 #[cfg(all(feature = "eeprom", target_arch = "avr"))]
 pub use una_core::eeprom::Eeprom;
 
+#[cfg(all(feature = "flash", target_arch = "avr"))]
+pub use una_core::flash::Flash;
+
 #[cfg(all(feature = "watchdog", target_arch = "avr"))]
 pub use una_core::watchdog::Watchdog;
 

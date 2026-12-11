@@ -52,6 +52,9 @@ pub mod pwm;
 #[cfg(all(feature = "eeprom", target_arch = "avr"))]
 pub mod eeprom;
 
+#[cfg(all(feature = "flash", target_arch = "avr"))]
+pub mod flash;
+
 #[cfg(all(feature = "watchdog", target_arch = "avr"))]
 pub mod watchdog;
 
