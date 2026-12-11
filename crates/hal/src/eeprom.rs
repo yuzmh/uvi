@@ -19,8 +19,8 @@ use crate::irq;
 use crate::pac::device::EEPROM;
 use crate::pac::device::eeprom::RegisterBlock;
 
-/// Number of addressable bytes on the `ATmega328P`.
-#[cfg(feature = "atmega328p")]
+/// Number of addressable bytes on the `ATmega328P` and `ATmega32U4`.
+#[cfg(any(feature = "atmega328p", feature = "atmega32u4"))]
 const CAPACITY: u16 = 1024;
 
 /// Number of addressable bytes on the `ATmega2560`.

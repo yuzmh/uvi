@@ -41,6 +41,31 @@ pub const fn map(number: u8) -> Option<u8> {
 }
 
 /// Maps an Arduino-style pin number to its ADC channel.
+///
+/// `A0..A5` are pins 18..23. The `ATmega32U4` also routes ADC8..13 to digital
+/// pins 4, 6, 8, 9, 10 and 12, so those numbers map to the same channels as
+/// the Leonardo `A6..A11` aliases.
+#[must_use]
+#[cfg(feature = "atmega32u4")]
+pub const fn map(number: u8) -> Option<u8> {
+    match number {
+        4 => Some(8),
+        6 => Some(10),
+        8 => Some(11),
+        9 => Some(12),
+        10 => Some(13),
+        12 => Some(9),
+        18 => Some(7),
+        19 => Some(6),
+        20 => Some(5),
+        21 => Some(4),
+        22 => Some(1),
+        23 => Some(0),
+        _ => None,
+    }
+}
+
+/// Maps an Arduino-style pin number to its ADC channel.
 #[must_use]
 #[cfg(feature = "atmega2560")]
 pub const fn map(number: u8) -> Option<u8> {
@@ -67,6 +92,13 @@ pub fn init() {
 #[inline]
 pub fn select(channel: u8) {
     let regs = regs();
+
+    // The `ATmega32U4` exposes channels 0..13 through a five-bit `MUX` field.
+    // The other supported devices keep the channel in the low three bits and
+    // use `MUX5` for the upper bank.
+    #[cfg(feature = "atmega32u4")]
+    let mux = channel & 0x1F;
+    #[cfg(not(feature = "atmega32u4"))]
     let mux = channel & 0x07;
 
     // SAFETY: `ADMUX` is a valid MMIO register. `REFS` selects `AVcc` and
@@ -96,6 +128,22 @@ pub fn select(channel: u8) {
         // SAFETY: `DIDR0` is a valid MMIO register; only the bit of the
         // selected channel changes.
         regs.didr0().modify(|r, w| w.bits(r.bits() | (1 << mux)));
+    }
+
+    #[cfg(feature = "atmega32u4")]
+    unsafe {
+        // SAFETY: `ADCSRB` and the two `DIDR` registers are valid MMIO
+        // registers. `MUX5` stays clear because the single-ended channels
+        // used here all fit into the five-bit `MUX` field.
+        regs.adcsrb().modify(|r, w| w.bits(r.bits() & !0x20));
+
+        if channel < 8 {
+            regs.didr0()
+                .modify(|r, w| w.bits(r.bits() | (1 << channel)));
+        } else {
+            regs.didr2()
+                .modify(|r, w| w.bits(r.bits() | (1 << (channel - 8))));
+        }
     }
 }
 

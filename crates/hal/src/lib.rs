@@ -17,17 +17,23 @@
 #![deny(unsafe_op_in_unsafe_fn)]
 #![warn(missing_docs)]
 
-#[cfg(any(feature = "atmega328p", feature = "atmega2560"))]
+#[cfg(any(feature = "atmega328p", feature = "atmega32u4", feature = "atmega2560"))]
 use avr_device as _;
 
 #[cfg(all(
     target_arch = "avr",
-    not(any(feature = "atmega328p", feature = "atmega2560"))
+    not(any(feature = "atmega328p", feature = "atmega32u4", feature = "atmega2560"))
 ))]
-compile_error!("select exactly one MCU feature: `atmega328p` or `atmega2560`");
+compile_error!("select exactly one MCU feature: `atmega328p`, `atmega32u4` or `atmega2560`");
+
+#[cfg(all(target_arch = "avr", feature = "atmega328p", feature = "atmega32u4"))]
+compile_error!("`atmega328p` and `atmega32u4` are mutually exclusive");
 
 #[cfg(all(target_arch = "avr", feature = "atmega328p", feature = "atmega2560"))]
 compile_error!("`atmega328p` and `atmega2560` are mutually exclusive");
+
+#[cfg(all(target_arch = "avr", feature = "atmega32u4", feature = "atmega2560"))]
+compile_error!("`atmega32u4` and `atmega2560` are mutually exclusive");
 
 #[cfg(target_arch = "avr")]
 pub mod clock;
@@ -59,6 +65,9 @@ pub mod adc;
 
 #[cfg(all(target_arch = "avr", feature = "pwm"))]
 pub mod pwm;
+
+#[cfg(all(target_arch = "avr", feature = "pwm", feature = "atmega32u4"))]
+mod pwm4;
 
 #[cfg(all(target_arch = "avr", feature = "eeprom"))]
 pub mod eeprom;

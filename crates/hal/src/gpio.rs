@@ -7,6 +7,10 @@ use crate::irq;
 pub const PIN_COUNT: u8 = 20;
 
 /// The selected MCU's pin count.
+#[cfg(feature = "atmega32u4")]
+pub const PIN_COUNT: u8 = 24;
+
+/// The selected MCU's pin count.
 #[cfg(feature = "atmega2560")]
 pub const PIN_COUNT: u8 = 70;
 
@@ -16,6 +20,17 @@ const PIN_B: u16 = 0x23;
 const PIN_C: u16 = 0x26;
 #[cfg(feature = "atmega328p")]
 const PIN_D: u16 = 0x29;
+
+#[cfg(feature = "atmega32u4")]
+const PIN_B: u16 = 0x23;
+#[cfg(feature = "atmega32u4")]
+const PIN_C: u16 = 0x26;
+#[cfg(feature = "atmega32u4")]
+const PIN_D: u16 = 0x29;
+#[cfg(feature = "atmega32u4")]
+const PIN_E: u16 = 0x2C;
+#[cfg(feature = "atmega32u4")]
+const PIN_F: u16 = 0x2F;
 
 #[cfg(feature = "atmega2560")]
 const PIN_A: u16 = 0x20;
@@ -73,6 +88,45 @@ pub const fn map(number: u8) -> Option<Pin> {
         }),
         _ => None,
     }
+}
+
+/// Maps an Arduino-style pin number to its register location.
+#[cfg(feature = "atmega32u4")]
+#[must_use]
+pub const fn map(number: u8) -> Option<Pin> {
+    let (port, bit) = match number {
+        0 => (PIN_D, 2),
+        1 => (PIN_D, 3),
+        2 => (PIN_D, 1),
+        3 => (PIN_D, 0),
+        4 => (PIN_D, 4),
+        5 => (PIN_C, 6),
+        6 => (PIN_D, 7),
+        7 => (PIN_E, 6),
+        8 => (PIN_B, 4),
+        9 => (PIN_B, 5),
+        10 => (PIN_B, 6),
+        11 => (PIN_B, 7),
+        12 => (PIN_D, 6),
+        13 => (PIN_C, 7),
+        14 => (PIN_B, 3),
+        15 => (PIN_B, 1),
+        16 => (PIN_B, 2),
+        17 => (PIN_B, 0),
+        18 => (PIN_F, 7),
+        19 => (PIN_F, 6),
+        20 => (PIN_F, 5),
+        21 => (PIN_F, 4),
+        22 => (PIN_F, 1),
+        23 => (PIN_F, 0),
+        _ => return None,
+    };
+
+    Some(Pin {
+        port,
+        mask: 1 << bit,
+        number,
+    })
 }
 
 /// Maps an Arduino-style pin number to its register location.

@@ -107,8 +107,9 @@ pub fn main(args: TokenStream, input: TokenStream) -> TokenStream {
 /// visibility. It keeps its own name and body and is called from a generated
 /// wrapper exported as `__vector_N` with the `avr-interrupt` ABI.
 ///
-/// The macro crate must be built with exactly one of the `atmega328p` or
-/// `atmega2560` features; `una` forwards its MCU feature automatically. An
+/// The macro crate must be built with exactly one of the `atmega328p`,
+/// `atmega32u4` or `atmega2560` features; `una` forwards its MCU feature
+/// automatically. An
 /// unknown name is a compile error that names both the vector and the selected
 /// MCU.
 ///

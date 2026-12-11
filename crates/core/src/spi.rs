@@ -17,6 +17,10 @@ use crate::{Error, Frequency, Result};
 const PIN_NUMBERS: (u8, u8, u8, u8) = (13, 12, 11, 10);
 
 /// `(sck, miso, mosi, cs)` pin numbers for the selected MCU.
+#[cfg(feature = "atmega32u4")]
+const PIN_NUMBERS: (u8, u8, u8, u8) = (15, 14, 16, 17);
+
+/// `(sck, miso, mosi, cs)` pin numbers for the selected MCU.
 #[cfg(all(feature = "atmega2560", not(feature = "atmega328p")))]
 const PIN_NUMBERS: (u8, u8, u8, u8) = (52, 50, 51, 53);
 
@@ -83,7 +87,8 @@ impl Spi {
     /// Creates an SPI master.
     ///
     /// `pins` must contain the bus pins of the selected MCU: SCK/MISO/MOSI/CS
-    /// are 13/12/11/10 on the `ATmega328P` and 52/50/51/53 on the `ATmega2560`.
+    /// are 13/12/11/10 on the `ATmega328P`, 15/14/16/17 on the `ATmega32U4`,
+    /// and 52/50/51/53 on the `ATmega2560`.
     /// SCK, MOSI and CS become outputs, MISO becomes an input, and CS is
     /// driven high before the other outputs are enabled. The peripheral is
     /// enabled in master mode, MSB first, with the fastest clock that does

@@ -56,7 +56,8 @@ impl Uart {
     /// Creates a USART instance.
     ///
     /// `pins` is `(tx, rx)` and must match the Arduino pin numbers of the
-    /// selected USART: `(1, 0)` for USART0 on both MCUs, plus `(18, 19)`,
+    /// selected USART: `(1, 0)` for USART0 on the `ATmega328P`/`ATmega2560`
+    /// and for the single USART1 on the `ATmega32U4`, plus `(18, 19)`,
     /// `(16, 17)` and `(14, 15)` for USART1 to USART3 on the `ATmega2560`.
     ///
     /// The TX pin is configured as an output and the RX pin as an input.

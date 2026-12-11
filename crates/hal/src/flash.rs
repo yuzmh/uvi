@@ -23,16 +23,16 @@ use core::arch::asm;
 
 use crate::irq;
 
-/// Number of program-memory bytes on the `ATmega328P`.
-#[cfg(feature = "atmega328p")]
+/// Number of program-memory bytes on the `ATmega328P` and `ATmega32U4`.
+#[cfg(any(feature = "atmega328p", feature = "atmega32u4"))]
 const CAPACITY: u32 = 32 * 1024;
 
 /// Number of program-memory bytes on the `ATmega2560`.
 #[cfg(all(feature = "atmega2560", not(feature = "atmega328p")))]
 const CAPACITY: u32 = 256 * 1024;
 
-/// Flash page size of the `ATmega328P` in bytes.
-#[cfg(feature = "atmega328p")]
+/// Flash page size of the `ATmega328P` and `ATmega32U4` in bytes.
+#[cfg(any(feature = "atmega328p", feature = "atmega32u4"))]
 const PAGE_SIZE: u16 = 128;
 
 /// Flash page size of the `ATmega2560` in bytes.
@@ -83,10 +83,10 @@ pub fn read(address: u32) -> u8 {
     let z = u16::from_le_bytes([z_low, z_high]);
     let value: u8;
 
-    #[cfg(feature = "atmega328p")]
+    #[cfg(any(feature = "atmega328p", feature = "atmega32u4"))]
     let _ = page;
 
-    #[cfg(feature = "atmega328p")]
+    #[cfg(any(feature = "atmega328p", feature = "atmega32u4"))]
     // SAFETY: `lpm` only loads a byte from program memory at `Z`. `Z` is an
     // explicit operand, so the caller keeps `address` inside the device's
     // flash.
@@ -257,10 +257,10 @@ unsafe fn command(address: u32, control: u8) {
     let [z_low, z_high, page, _] = address.to_le_bytes();
     let z = u16::from_le_bytes([z_low, z_high]);
 
-    #[cfg(feature = "atmega328p")]
+    #[cfg(any(feature = "atmega328p", feature = "atmega32u4"))]
     let _ = page;
 
-    #[cfg(feature = "atmega328p")]
+    #[cfg(any(feature = "atmega328p", feature = "atmega32u4"))]
     // SAFETY: the caller guarantees boot-section execution, page alignment,
     // and an idle controller. Only `SPMCSR` and the addressed flash page are
     // affected; `Z` is an explicit input operand.
@@ -314,10 +314,10 @@ unsafe fn fill_word(address: u32, word: u16) {
     let [z_low, z_high, page, _] = address.to_le_bytes();
     let z = u16::from_le_bytes([z_low, z_high]);
 
-    #[cfg(feature = "atmega328p")]
+    #[cfg(any(feature = "atmega328p", feature = "atmega32u4"))]
     let _ = page;
 
-    #[cfg(feature = "atmega328p")]
+    #[cfg(any(feature = "atmega328p", feature = "atmega32u4"))]
     // SAFETY: the caller guarantees boot-section execution and an idle
     // controller. `Z` is an explicit input operand, `R0`/`R1` carry the word,
     // and `R1` is cleared again so it keeps its ABI value of zero. `R0` is

@@ -7,11 +7,22 @@
 //!
 //! Timers 0 and 2 are 8-bit and use phase-correct PWM with a fixed `TOP` of
 //! 255. Timers 1, 3, 4 and 5 are 16-bit and use fast PWM mode 14, where `ICR`
-//! holds `TOP`. Prescaler selection, `TOP` calculation and duty conversion are
-//! the caller's job; this module only writes the resulting register values.
+//! holds `TOP`. On the `ATmega32U4`, Timer4 is a 10-bit high-speed timer with
+//! a fixed `TOP` of 1023 and separate `PWM4x` output-enable bits. Prescaler
+//! selection, `TOP` calculation and duty conversion are the caller's job; this
+//! module only writes the resulting register values.
 
 use crate::irq;
-use crate::pac::device::{TC0, TC1, TC2};
+use crate::pac::device::{TC0, TC1};
+
+#[cfg(any(feature = "atmega328p", feature = "atmega2560"))]
+use crate::pac::device::TC2;
+
+#[cfg(feature = "atmega32u4")]
+use crate::pac::device::TC3;
+
+#[cfg(feature = "atmega32u4")]
+use crate::pwm4;
 
 #[cfg(feature = "atmega2560")]
 use crate::pac::device::{TC3, TC4, TC5};
@@ -29,6 +40,24 @@ pub const fn map(number: u8) -> Option<(u8, u8)> {
         9 => Some((1, 0)),
         10 => Some((1, 1)),
         11 => Some((2, 0)),
+        _ => None,
+    }
+}
+
+/// Maps an Arduino-style pin number to its timer and compare channel.
+///
+/// The channel index is 0 for `A`, 1 for `B`, 2 for `C` and 3 for `D`.
+#[must_use]
+#[cfg(feature = "atmega32u4")]
+pub const fn map(number: u8) -> Option<(u8, u8)> {
+    match number {
+        3 => Some((0, 1)),
+        5 => Some((3, 0)),
+        6 => Some((4, 3)),
+        9 => Some((1, 0)),
+        10 => Some((1, 1)),
+        11 => Some((0, 0)),
+        13 => Some((4, 0)),
         _ => None,
     }
 }
@@ -63,7 +92,42 @@ pub const fn map(number: u8) -> Option<(u8, u8)> {
 #[must_use]
 #[inline]
 pub const fn is_wide(timer: u8) -> bool {
-    matches!(timer, 1 | 3 | 4 | 5)
+    #[cfg(feature = "atmega32u4")]
+    {
+        matches!(timer, 1 | 3)
+    }
+
+    #[cfg(not(feature = "atmega32u4"))]
+    {
+        matches!(timer, 1 | 3 | 4 | 5)
+    }
+}
+
+/// Returns the fixed `TOP` and output period of a timer without a `TOP`
+/// register.
+///
+/// The period is the number of timer clocks in one output cycle, so the PWM
+/// frequency is `CPU_HZ / (prescaler * period)`. Timers that use `ICR` or
+/// `OCR` as `TOP` return `None`.
+#[must_use]
+#[inline]
+pub const fn fixed_timing(timer: u8) -> Option<(u16, u32)> {
+    #[cfg(feature = "atmega32u4")]
+    {
+        match timer {
+            0 => Some((255, 512)),
+            4 => Some((1023, 1024)),
+            _ => None,
+        }
+    }
+
+    #[cfg(not(feature = "atmega32u4"))]
+    {
+        match timer {
+            0 | 2 => Some((255, 512)),
+            _ => None,
+        }
+    }
 }
 
 /// Type-erased addresses of one timer's PWM registers.
@@ -122,6 +186,14 @@ const fn timer_regs(timer: u8) -> Option<Regs> {
         _ => None,
     };
 
+    #[cfg(feature = "atmega32u4")]
+    let regs = match timer {
+        0 => Some(timer8!(TC0, tccr0a, tccr0b, ocr0a, ocr0b)),
+        1 => Some(timer16!(TC1, tccr1a, tccr1b, icr1, [ocr1a, ocr1b, ocr1c])),
+        3 => Some(timer16!(TC3, tccr3a, tccr3b, icr3, [ocr3a, ocr3b, ocr3c])),
+        _ => None,
+    };
+
     #[cfg(feature = "atmega2560")]
     let regs = match timer {
         0 => Some(timer8!(TC0, tccr0a, tccr0b, ocr0a, ocr0b)),
@@ -165,6 +237,12 @@ fn update(register: *mut u8, f: impl FnOnce(u8) -> u8) {
 /// Unknown timers are ignored.
 #[inline]
 pub fn configure(timer: u8, clock_select: u8, top: u16) {
+    #[cfg(feature = "atmega32u4")]
+    if timer == 4 {
+        pwm4::configure(clock_select);
+        return;
+    }
+
     let Some(regs) = timer_regs(timer) else {
         return;
     };
@@ -197,6 +275,12 @@ pub fn configure(timer: u8, clock_select: u8, top: u16) {
 /// timers and channels are ignored.
 #[inline]
 pub fn set_duty(timer: u8, channel: u8, value: u16) {
+    #[cfg(feature = "atmega32u4")]
+    if timer == 4 {
+        pwm4::set_duty(channel, value);
+        return;
+    }
+
     let Some(regs) = timer_regs(timer) else {
         return;
     };
@@ -224,6 +308,12 @@ pub fn set_duty(timer: u8, channel: u8, value: u16) {
 /// channels are ignored.
 #[inline]
 pub fn set_com(timer: u8, channel: u8, enabled: bool) {
+    #[cfg(feature = "atmega32u4")]
+    if timer == 4 {
+        pwm4::set_com(channel, enabled);
+        return;
+    }
+
     if channel > 2 {
         return;
     }
@@ -248,6 +338,12 @@ pub fn set_com(timer: u8, channel: u8, enabled: bool) {
 /// Unknown timers are ignored.
 #[inline]
 pub fn stop(timer: u8) {
+    #[cfg(feature = "atmega32u4")]
+    if timer == 4 {
+        pwm4::stop();
+        return;
+    }
+
     let Some(regs) = timer_regs(timer) else {
         return;
     };

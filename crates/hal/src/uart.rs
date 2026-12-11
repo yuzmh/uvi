@@ -7,7 +7,8 @@
 //!
 //! Each USART is configured for 8 data bits, no parity, one stop bit and the
 //! normal (non-doubled) speed mode. All operations are blocking and enable no
-//! interrupts.
+//! interrupts. The `ATmega32U4` exposes only USART1, which is addressed as
+//! instance 0.
 
 use crate::irq;
 use crate::pac::device;
@@ -31,16 +32,41 @@ pub const DATA_OVERRUN: u8 = 0x08;
 pub const PARITY_ERROR: u8 = 0x04;
 
 /// The register block layout shared by every USART instance.
+#[cfg(any(feature = "atmega328p", feature = "atmega2560"))]
 type Regs = device::usart0::RegisterBlock;
+
+/// The register block layout of the single `ATmega32U4` USART.
+#[cfg(all(
+    feature = "atmega32u4",
+    not(feature = "atmega328p"),
+    not(feature = "atmega2560")
+))]
+type Regs = device::usart1::RegisterBlock;
 
 /// The largest value that fits into the 12-bit `UBRR` register.
 const UBRR_MAX: u16 = 0x0FFF;
+
+/// `RXEN` bit of `UCSR` B.
+const RXEN: u8 = 0x10;
+
+/// `TXEN` bit of `UCSR` B.
+const TXEN: u8 = 0x08;
+
+/// `UCSZ1` and `UCSZ0` select 8 data bits; async, no parity, one stop bit.
+const UCSR_C_8N1: u8 = 0x06;
 
 /// Returns the register block of the selected USART instance.
 #[inline]
 const fn regs(id: u8) -> Option<&'static Regs> {
     let ptr = match id {
+        #[cfg(any(feature = "atmega328p", feature = "atmega2560"))]
         0 => device::USART0::ptr().cast::<Regs>(),
+        #[cfg(all(
+            feature = "atmega32u4",
+            not(feature = "atmega328p"),
+            not(feature = "atmega2560")
+        ))]
+        0 => device::USART1::ptr().cast::<Regs>(),
         #[cfg(all(feature = "atmega2560", not(feature = "atmega328p")))]
         1 => device::USART1::ptr().cast::<Regs>(),
         #[cfg(all(feature = "atmega2560", not(feature = "atmega328p")))]
@@ -55,10 +81,164 @@ const fn regs(id: u8) -> Option<&'static Regs> {
     Some(unsafe { &*ptr })
 }
 
+/// Reads `UCSR` A, the status and control register with the flag bits.
+#[cfg(any(feature = "atmega328p", feature = "atmega2560"))]
+#[inline]
+fn status_bits(regs: &Regs) -> u8 {
+    regs.ucsr0a().read().bits()
+}
+
+/// Reads `UCSR` A, the status and control register with the flag bits.
+#[cfg(all(
+    feature = "atmega32u4",
+    not(feature = "atmega328p"),
+    not(feature = "atmega2560")
+))]
+#[inline]
+fn status_bits(regs: &Regs) -> u8 {
+    regs.ucsr1a().read().bits()
+}
+
+/// Writes `UCSR` A.
+#[cfg(any(feature = "atmega328p", feature = "atmega2560"))]
+#[inline]
+fn write_status(regs: &Regs, bits: u8) {
+    // SAFETY: `UCSR` A accepts any byte; the caller supplies valid control
+    // bits.
+    regs.ucsr0a().write(|w| unsafe { w.bits(bits) });
+}
+
+/// Writes `UCSR` A.
+#[cfg(all(
+    feature = "atmega32u4",
+    not(feature = "atmega328p"),
+    not(feature = "atmega2560")
+))]
+#[inline]
+fn write_status(regs: &Regs, bits: u8) {
+    // SAFETY: `UCSR` A accepts any byte; the caller supplies valid control
+    // bits.
+    regs.ucsr1a().write(|w| unsafe { w.bits(bits) });
+}
+
+/// Writes `UCSR` B.
+#[cfg(any(feature = "atmega328p", feature = "atmega2560"))]
+#[inline]
+fn write_control(regs: &Regs, bits: u8) {
+    // SAFETY: `UCSR` B accepts any byte; the caller supplies valid control
+    // bits.
+    regs.ucsr0b().write(|w| unsafe { w.bits(bits) });
+}
+
+/// Writes `UCSR` B.
+#[cfg(all(
+    feature = "atmega32u4",
+    not(feature = "atmega328p"),
+    not(feature = "atmega2560")
+))]
+#[inline]
+fn write_control(regs: &Regs, bits: u8) {
+    // SAFETY: `UCSR` B accepts any byte; the caller supplies valid control
+    // bits.
+    regs.ucsr1b().write(|w| unsafe { w.bits(bits) });
+}
+
+/// Writes `UCSR` C.
+#[cfg(any(feature = "atmega328p", feature = "atmega2560"))]
+#[inline]
+fn write_format(regs: &Regs, bits: u8) {
+    // SAFETY: `UCSR` C accepts any byte; the caller supplies valid control
+    // bits.
+    regs.ucsr0c().write(|w| unsafe { w.bits(bits) });
+}
+
+/// Writes `UCSR` C.
+#[cfg(all(
+    feature = "atmega32u4",
+    not(feature = "atmega328p"),
+    not(feature = "atmega2560")
+))]
+#[inline]
+fn write_format(regs: &Regs, bits: u8) {
+    // SAFETY: `UCSR` C accepts any byte; the caller supplies valid control
+    // bits.
+    regs.ucsr1c().write(|w| unsafe { w.bits(bits) });
+}
+
+/// Writes the 12-bit `UBRR` divisor.
+#[cfg(any(feature = "atmega328p", feature = "atmega2560"))]
+#[inline]
+fn write_ubrr(regs: &Regs, ubrr: u16) {
+    // SAFETY: the caller keeps `ubrr` inside the 12-bit field.
+    regs.ubrr0().write(|w| unsafe { w.bits(ubrr) });
+}
+
+/// Writes the 12-bit `UBRR` divisor.
+#[cfg(all(
+    feature = "atmega32u4",
+    not(feature = "atmega328p"),
+    not(feature = "atmega2560")
+))]
+#[inline]
+fn write_ubrr(regs: &Regs, ubrr: u16) {
+    // SAFETY: the caller keeps `ubrr` inside the 12-bit field.
+    regs.ubrr1().write(|w| unsafe { w.bits(ubrr) });
+}
+
+/// Reads the received byte.
+#[cfg(any(feature = "atmega328p", feature = "atmega2560"))]
+#[inline]
+fn read_data(regs: &Regs) -> u8 {
+    regs.udr0().read().bits()
+}
+
+/// Reads the received byte.
+#[cfg(all(
+    feature = "atmega32u4",
+    not(feature = "atmega328p"),
+    not(feature = "atmega2560")
+))]
+#[inline]
+fn read_data(regs: &Regs) -> u8 {
+    regs.udr1().read().bits()
+}
+
+/// Writes one byte to the data register.
+#[cfg(any(feature = "atmega328p", feature = "atmega2560"))]
+#[inline]
+fn write_data(regs: &Regs, byte: u8) {
+    // SAFETY: `UDR` is a plain data register that accepts any byte value.
+    regs.udr0().write(|w| unsafe { w.bits(byte) });
+}
+
+/// Writes one byte to the data register.
+#[cfg(all(
+    feature = "atmega32u4",
+    not(feature = "atmega328p"),
+    not(feature = "atmega2560")
+))]
+#[inline]
+fn write_data(regs: &Regs, byte: u8) {
+    // SAFETY: `UDR` is a plain data register that accepts any byte value.
+    regs.udr1().write(|w| unsafe { w.bits(byte) });
+}
+
 /// Returns the `(tx, rx)` Arduino pin numbers of a USART instance.
 ///
 /// Returns `None` for an id that the selected MCU does not provide.
 #[cfg(feature = "atmega328p")]
+#[must_use]
+pub const fn pins(id: u8) -> Option<(u8, u8)> {
+    match id {
+        0 => Some((1, 0)),
+        _ => None,
+    }
+}
+
+/// Returns the `(tx, rx)` Arduino pin numbers of a USART instance.
+///
+/// Returns `None` for an id that the selected MCU does not provide.
+#[cfg(feature = "atmega32u4")]
 #[must_use]
 pub const fn pins(id: u8) -> Option<(u8, u8)> {
     match id {
@@ -97,31 +277,17 @@ pub fn init(id: u8, ubrr: u16) -> bool {
         return false;
     }
 
-    regs.ucsr0b()
-        .write(|w| w.txen0().clear_bit().rxen0().clear_bit());
-    regs.ucsr0a().write(|w| w.u2x0().clear_bit());
+    write_control(regs, 0);
+    write_status(regs, 0);
 
     irq::free(|| {
         // SAFETY: the 12-bit `UBRR` field accepts any value that was checked
         // against `UBRR_MAX`, so reserved bits stay clear.
-        regs.ubrr0().write(|w| unsafe { w.bits(ubrr) });
+        write_ubrr(regs, ubrr);
     });
 
-    regs.ucsr0c().write(|w| {
-        w.umsel0()
-            .usart_async()
-            .upm0()
-            .disabled()
-            .usbs0()
-            .stop1()
-            .ucsz0()
-            .chr8()
-            .ucpol0()
-            .rising_edge()
-    });
-
-    regs.ucsr0b()
-        .write(|w| w.txen0().set_bit().rxen0().set_bit());
+    write_format(regs, UCSR_C_8N1);
+    write_control(regs, RXEN | TXEN);
 
     true
 }
@@ -144,7 +310,7 @@ pub fn set_baud(id: u8, ubrr: u16) -> bool {
     irq::free(|| {
         // SAFETY: the 12-bit `UBRR` field accepts any value that was checked
         // against `UBRR_MAX`, so reserved bits stay clear.
-        regs.ubrr0().write(|w| unsafe { w.bits(ubrr) });
+        write_ubrr(regs, ubrr);
     });
 
     true
@@ -156,7 +322,7 @@ pub fn set_baud(id: u8, ubrr: u16) -> bool {
 #[inline]
 #[must_use]
 pub fn available(id: u8) -> bool {
-    regs(id).is_some_and(|regs| regs.ucsr0a().read().rxc0().bit_is_set())
+    regs(id).is_some_and(|regs| status_bits(regs) & RX_COMPLETE != 0)
 }
 
 /// Blocks until a byte has been received and returns it.
@@ -170,9 +336,9 @@ pub fn read(id: u8) -> u8 {
         return 0;
     };
 
-    while regs.ucsr0a().read().rxc0().bit_is_clear() {}
+    while status_bits(regs) & RX_COMPLETE == 0 {}
 
-    regs.udr0().read().bits()
+    read_data(regs)
 }
 
 /// Returns the raw `UCSR` status bits.
@@ -181,7 +347,7 @@ pub fn read(id: u8) -> u8 {
 #[inline]
 #[must_use]
 pub fn status(id: u8) -> u8 {
-    regs(id).map_or(0, |regs| regs.ucsr0a().read().bits())
+    regs(id).map_or(0, status_bits)
 }
 
 /// Blocks until the data register is empty and writes one byte.
@@ -193,10 +359,9 @@ pub fn write(id: u8, byte: u8) {
         return;
     };
 
-    while regs.ucsr0a().read().udre0().bit_is_clear() {}
+    while status_bits(regs) & DATA_EMPTY == 0 {}
 
-    // SAFETY: `UDR` is a plain data register that accepts any byte value.
-    regs.udr0().write(|w| unsafe { w.bits(byte) });
+    write_data(regs, byte);
 }
 
 /// Waits until the shift register has finished the last frame.
@@ -209,11 +374,11 @@ pub fn flush(id: u8) {
         return;
     };
 
-    while regs.ucsr0a().read().txc0().bit_is_clear() {}
+    while status_bits(regs) & TX_COMPLETE == 0 {}
 
     // Writing a one to `TXC` clears it; the remaining bits stay zero because
     // the doubled-speed and multi-processor modes are never enabled.
-    regs.ucsr0a().write(|w| w.txc0().set_bit());
+    write_status(regs, TX_COMPLETE);
 }
 
 /// Disables the transmitter and receiver.
@@ -225,6 +390,5 @@ pub fn disable(id: u8) {
         return;
     };
 
-    regs.ucsr0b()
-        .write(|w| w.txen0().clear_bit().rxen0().clear_bit());
+    write_control(regs, 0);
 }

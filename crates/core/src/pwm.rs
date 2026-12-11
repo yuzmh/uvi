@@ -12,8 +12,11 @@
 //! time.
 //!
 //! 8-bit timers (0 and 2) run in phase-correct PWM with `TOP = 255`, so their
-//! frequency is `CPU / (2 * N * 256)`. 16-bit timers (1, 3, 4 and 5) run fast
-//! PWM mode 14 with `ICR` as `TOP`, picking the prescaler with the least error.
+//! frequency is `CPU / (2 * N * 256)`. 16-bit timers (1, 3, plus 4 and 5 on the
+//! `ATmega2560`) run fast PWM mode 14 with `ICR` as `TOP`, picking the
+//! prescaler with the least error. The `ATmega32U4` Timer4 is a 10-bit
+//! high-speed timer with a fixed `TOP` of 1023, so its frequency is
+//! `CPU / (N * 1024)` and its pins are 6 (`OC4D`) and 13 (`OC4A`).
 
 use una_hal::clock::CPU_HZ;
 use una_hal::irq;
@@ -25,9 +28,16 @@ use crate::{Error, Frequency, Percent, Result};
 /// Prescaler dividers and their `CS` clock-select values, fastest first.
 const PRESCALERS: [(u32, u8); 5] = [(1, 1), (8, 2), (64, 3), (256, 4), (1024, 5)];
 
-/// Number of timer/counter instances on the selected MCU.
+/// Number of timer/counter slots on the selected MCU.
+///
+/// The `ATmega32U4` has no Timer2, so its five slots are indexed directly by
+/// the timer numbers 0, 1, 3 and 4.
 #[cfg(feature = "atmega328p")]
 const TIMER_SLOTS: usize = 3;
+
+/// Number of timer/counter slots on the selected MCU.
+#[cfg(feature = "atmega32u4")]
+const TIMER_SLOTS: usize = 5;
 
 /// Number of timer/counter instances on the selected MCU.
 #[cfg(feature = "atmega2560")]
@@ -73,14 +83,16 @@ fn compute(timer: u8, hz: u32) -> Result<(u8, u16, u32)> {
     let cpu = CPU_HZ;
 
     if !hw::is_wide(timer) {
+        // Timers without a TOP register have a fixed period. An 8-bit timer
+        // uses phase-correct PWM (two timer clocks per step); the 10-bit
+        // high-speed Timer4 of the ATmega32U4 uses single-slope fast PWM.
+        let (top, period) = hw::fixed_timing(timer).ok_or(Error::InvalidFrequency)?;
+
         for &(divider, clock_select) in &PRESCALERS {
-            // Phase-correct PWM with TOP = 255: f = CPU / (2 * N * 256).
-            // Take the fastest setting whose frequency does not exceed the
-            // request.
-            let actual = cpu / (2 * divider * 256);
+            let actual = cpu / (divider * period);
 
             if actual <= hz {
-                return Ok((clock_select, 255, actual));
+                return Ok((clock_select, top, actual));
             }
         }
 
@@ -274,7 +286,7 @@ impl Pwm {
         let value = if self.wide {
             ((u32::from(self.top) + 1) * percent / 100).min(u32::from(self.top))
         } else {
-            percent * 255 / 100
+            (percent * u32::from(self.top) / 100).min(u32::from(self.top))
         };
 
         u16::try_from(value).map_err(|_| Error::InvalidArgument)
