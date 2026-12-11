@@ -10,7 +10,10 @@
 
 #![no_std]
 #![cfg_attr(target_arch = "avr", feature(asm_experimental_arch))]
-#![cfg_attr(all(target_arch = "avr", feature = "time"), feature(abi_avr_interrupt))]
+#![cfg_attr(
+    all(target_arch = "avr", feature = "timer"),
+    feature(abi_avr_interrupt)
+)]
 #![deny(unsafe_op_in_unsafe_fn)]
 #![warn(missing_docs)]
 
@@ -36,8 +39,8 @@ pub mod gpio;
 #[cfg(all(target_arch = "avr", feature = "delay"))]
 pub mod delay;
 
-#[cfg(all(target_arch = "avr", feature = "time"))]
-pub mod time;
+#[cfg(all(target_arch = "avr", feature = "timer"))]
+pub mod timer;
 
 #[cfg(all(target_arch = "avr", feature = "uart"))]
 pub mod uart;
@@ -54,8 +57,8 @@ pub mod adc;
 #[cfg(all(target_arch = "avr", feature = "pwm"))]
 pub mod pwm;
 
-#[cfg(all(target_arch = "avr", feature = "eep"))]
-pub mod eep;
+#[cfg(all(target_arch = "avr", feature = "eeprom"))]
+pub mod eeprom;
 
 #[cfg(all(target_arch = "avr", feature = "watchdog"))]
 pub mod watchdog;

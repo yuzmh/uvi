@@ -9,7 +9,7 @@
 
 use una_hal::spi as hal;
 
-use crate::pin::{Mode, Pin};
+use crate::gpio::{Mode, Pin};
 use crate::{Error, Frequency, Result};
 
 /// `(sck, miso, mosi, cs)` pin numbers for the selected MCU.

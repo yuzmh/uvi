@@ -20,7 +20,7 @@
 //! wears out the memory quickly, so prefer [`Eeprom::update`] for configuration
 //! values that usually do not change.
 
-use una_hal::eep as hw;
+use una_hal::eeprom as hw;
 
 use crate::{Error, Result};
 

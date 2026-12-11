@@ -29,7 +29,9 @@ units, validation, and `Error` mapping belong in `una-core`.
 
 `una-core` owns:
 
-- `Pin`, `Mode` and pin ownership.
+- `Pin`, `Mode` and pin ownership. Modes: input, output, input pull-up,
+  input pull-down, open-drain, and open-drain with pull-up. Unsupported
+  combinations return `Error::UnsupportedMode`.
 - `Uart`, `Spi`, `SpiPins`, `SpiMode`, `I2c`.
 - `Adc`, `Pwm`.
 - `Eeprom`, `Watchdog`, `Power`, `SleepMode`, `Peripheral`.
@@ -47,9 +49,9 @@ Each raw module is feature-gated and architecture-gated. Current AVR modules:
 - `gpio`: pin map, mode, read, write, toggle.
 - `clock`: CPU frequency constants.
 - `delay`: busy-wait microseconds.
-- `time`: Timer0 millisecond source, Timer1 raw counter (`timer` feature).
+- `timer`: Timer0 millisecond source, Timer1 raw counter (`timer` feature).
 - `uart`, `spi`, `i2c`, `adc`, `pwm`: raw register operations.
-- `eep`, `watchdog`, `power`: raw system operations.
+- `eeprom`, `watchdog`, `power`: raw system operations.
 - `irq`: critical sections and global interrupt control.
 - `pac`: selected `avr-device` register definitions.
 
@@ -73,9 +75,9 @@ Unused drivers contribute no code.
 
 ## File naming
 
-Short, focused names. Long concepts use abbreviations (`sched`, `elec`, `eep`,
-`irq`, `vec`, `unsup`), while ordinary five-letter names (`clock`, `delay`,
-`power`, `watchdog`) stay unchanged.
+Short, focused names. Long concepts use abbreviations (`sched`, `elec`, `vec`,
+`unsup`), while ordinary five-letter names (`clock`, `delay`, `power`,
+`watchdog`) stay unchanged.
 
 ## Validation
 

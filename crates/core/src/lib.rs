@@ -26,13 +26,13 @@ pub use units::{Baud, Bytes, Current, Frequency, Percent, Power, Time, Units, Vo
 pub mod clock;
 
 #[cfg(all(feature = "gpio", target_arch = "avr"))]
-pub mod pin;
+pub mod gpio;
 
 #[cfg(all(feature = "delay", target_arch = "avr"))]
 pub mod delay;
 
 #[cfg(all(feature = "timer", target_arch = "avr"))]
-pub mod time;
+pub mod timer;
 
 #[cfg(all(feature = "uart", target_arch = "avr"))]
 pub mod uart;
@@ -50,7 +50,7 @@ pub mod adc;
 pub mod pwm;
 
 #[cfg(all(feature = "eeprom", target_arch = "avr"))]
-pub mod eep;
+pub mod eeprom;
 
 #[cfg(all(feature = "watchdog", target_arch = "avr"))]
 pub mod watchdog;

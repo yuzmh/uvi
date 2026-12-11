@@ -11,7 +11,7 @@
 
 use una_hal::i2c as hal;
 
-use crate::pin::{Mode, Pin};
+use crate::gpio::{Mode, Pin};
 use crate::{Error, Frequency, Result};
 
 /// `(sda, scl)` Arduino pin numbers of the TWI peripheral.

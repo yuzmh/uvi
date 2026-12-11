@@ -23,13 +23,13 @@ pub use una_macros::{irq, main, ram, setup, trap, update};
 pub use una_core::clock::Clock;
 
 #[cfg(all(feature = "gpio", target_arch = "avr"))]
-pub use una_core::pin::{Mode, Pin};
+pub use una_core::gpio::{Mode, Pin};
 
 #[cfg(all(feature = "delay", target_arch = "avr"))]
 pub use una_core::delay::delay;
 
 #[cfg(all(feature = "timer", target_arch = "avr"))]
-pub use una_core::time::{HwTimer, Instant, Timer};
+pub use una_core::timer::{HwTimer, Instant, Timer};
 
 #[cfg(all(feature = "uart", target_arch = "avr"))]
 pub use una_core::uart::Uart;
@@ -47,7 +47,7 @@ pub use una_core::adc::Adc;
 pub use una_core::pwm::Pwm;
 
 #[cfg(all(feature = "eeprom", target_arch = "avr"))]
-pub use una_core::eep::Eeprom;
+pub use una_core::eeprom::Eeprom;
 
 #[cfg(all(feature = "watchdog", target_arch = "avr"))]
 pub use una_core::watchdog::Watchdog;

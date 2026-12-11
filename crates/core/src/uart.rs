@@ -9,7 +9,7 @@
 
 use una_hal::uart as hal;
 
-use crate::pin::{Mode, Pin};
+use crate::gpio::{Mode, Pin};
 use crate::{Baud, Error, Result};
 
 /// The largest value that fits into the 12-bit `UBRR` register.

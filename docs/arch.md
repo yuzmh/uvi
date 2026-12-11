@@ -91,6 +91,6 @@ values. Unsupported hardware capabilities are absent from the compiled API.
 ## Naming
 
 Files use short, focused names. Long concepts are abbreviated when the
-abbreviation is clearer (`sched`, `elec`, `eep`, `irq`, `vec`), while common
+abbreviation is clearer (`sched`, `elec`, `irq`, `vec`), while common
 five-letter names such as `clock`, `delay`, `power`, and `watchdog` stay
 spelled normally.

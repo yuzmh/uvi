@@ -44,6 +44,15 @@ The 1 ms time base uses Timer0 compare-match A, so PWM pins 4 and 13 are
 rejected when both `timer` and `pwm` are enabled. `HwTimer` uses Timer1; see
 the PWM section for the shared-resource caveat.
 
+## Pin modes
+
+`Mode` exposes `Input`, `Output`, `InputPullup`, `InputPulldown`,
+`OutputOpenDrain`, and `OutputOpenDrainPullup`. AVR has no internal pull-down,
+so `InputPulldown` returns `Error::UnsupportedMode`; the pin is released again
+before the error is returned. Open-drain modes are implemented by switching
+between output-low and high-impedance, optionally with the internal pull-up.
+`toggle` switches an open-drain pin between those two states.
+
 ## Clock
 
 The AVR clock is selected by fuses and is fixed at run time. `una-hal` reads

@@ -185,6 +185,18 @@ pub unsafe fn read_pin(pin: Pin) -> bool {
     unsafe { read(pin.port) & pin.mask != 0 }
 }
 
+/// Returns `true` when the pin is configured as an output.
+///
+/// # Safety
+///
+/// The caller must own the pin and ensure no other driver accesses its port.
+#[inline]
+#[must_use]
+pub unsafe fn is_output(pin: Pin) -> bool {
+    // SAFETY: `pin.port + 1` is the matching `DDRx` register address.
+    unsafe { read(pin.port + 1) & pin.mask != 0 }
+}
+
 /// Toggles a pin through the `PINx` write-one-to-toggle register.
 ///
 /// # Safety

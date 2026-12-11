@@ -19,7 +19,7 @@ use una_hal::clock::CPU_HZ;
 use una_hal::irq;
 use una_hal::pwm as hw;
 
-use crate::pin::{Mode, Pin};
+use crate::gpio::{Mode, Pin};
 use crate::{Error, Frequency, Percent, Result};
 
 /// Prescaler dividers and their `CS` clock-select values, fastest first.

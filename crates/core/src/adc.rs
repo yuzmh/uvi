@@ -2,7 +2,7 @@
 
 use una_hal::adc as hw;
 
-use crate::pin::{Mode, Pin};
+use crate::gpio::{Mode, Pin};
 use crate::{Error, Result};
 
 /// A blocking single-ended analog input.

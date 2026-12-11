@@ -8,6 +8,8 @@ use una::{Clock, HwTimer, Mode, Pin, Pwm, Timer, Uart, Units, setup, update};
 struct State {
     serial: Uart,
     led: Pin,
+    open: Pin,
+    pull: Pin,
     timer: Timer,
     pwm: Pwm,
     hw_timer: HwTimer,
@@ -28,6 +30,21 @@ fn setup() -> State {
     let Ok(led) = Pin::new(13, Mode::Output) else {
         halt();
     };
+    let Ok(open) = Pin::new(8, Mode::OutputOpenDrain) else {
+        halt();
+    };
+    let Ok(pull) = Pin::new(7, Mode::OutputOpenDrainPullup) else {
+        halt();
+    };
+
+    if Pin::new(6, Mode::InputPulldown).is_ok() {
+        halt();
+    }
+
+    let Ok(_input) = Pin::new(6, Mode::Input) else {
+        halt();
+    };
+
     let Ok(pwm_pin) = Pin::new(3, Mode::Input) else {
         halt();
     };
@@ -38,6 +55,8 @@ fn setup() -> State {
     State {
         serial,
         led,
+        open,
+        pull,
         timer: Timer::after(5.ms()),
         pwm,
         hw_timer: HwTimer::new(),
@@ -67,6 +86,13 @@ fn update(state: &mut State) {
     state.led.high();
     state.led.toggle();
     state.led.low();
+
+    state.open.high();
+    state.open.toggle();
+    state.open.low();
+    state.pull.high();
+    state.pull.toggle();
+    state.pull.low();
 
     let _ = una::Instant::now();
 

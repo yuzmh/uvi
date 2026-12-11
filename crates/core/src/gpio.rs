@@ -11,6 +11,12 @@ const PIN_COUNT: usize = gpio::PIN_COUNT as usize;
 static mut OWNED: [u8; PIN_COUNT.div_ceil(8)] = [0; PIN_COUNT.div_ceil(8)];
 
 /// The electrical mode of a pin.
+///
+/// AVR has no internal pull-down and no dedicated open-drain driver. Requesting
+/// [`Mode::InputPulldown`] returns [`Error::UnsupportedMode`]. Open-drain modes
+/// are provided by switching the pin between output-low and high-impedance,
+/// which is electrically equivalent when an external or internal pull-up is
+/// present.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 #[repr(u8)]
 pub enum Mode {
@@ -20,6 +26,29 @@ pub enum Mode {
     Output,
     /// Input with the internal pull-up enabled.
     InputPullup,
+    /// Input with an internal pull-down.
+    ///
+    /// Not available on AVR; configuring this mode returns
+    /// [`Error::UnsupportedMode`].
+    InputPulldown,
+    /// Open-drain output released high, driven low.
+    OutputOpenDrain,
+    /// Open-drain output released high through the internal pull-up.
+    OutputOpenDrainPullup,
+}
+
+impl Mode {
+    /// Returns `true` for the open-drain modes.
+    #[inline]
+    const fn is_open_drain(self) -> bool {
+        matches!(self, Self::OutputOpenDrain | Self::OutputOpenDrainPullup)
+    }
+
+    /// Returns `true` when the released state should enable the pull-up.
+    #[inline]
+    const fn released_pullup(self) -> bool {
+        matches!(self, Self::OutputOpenDrainPullup)
+    }
 }
 
 /// A uniquely owned GPIO pin.
@@ -35,8 +64,10 @@ impl Pin {
     ///
     /// # Errors
     ///
-    /// Returns [`Error::InvalidPin`] for an unknown pin number and
-    /// [`Error::PinInUse`] when another handle owns the pin.
+    /// Returns [`Error::InvalidPin`] for an unknown pin number,
+    /// [`Error::PinInUse`] when another handle owns the pin, and
+    /// [`Error::UnsupportedMode`] when the mode is unavailable on the selected
+    /// device.
     pub fn new(number: u8, mode: Mode) -> Result<Self> {
         let hw = gpio::map(number).ok_or(Error::InvalidPin)?;
 
@@ -55,24 +86,54 @@ impl Pin {
     }
 
     /// Drives the pin high.
+    ///
+    /// For open-drain modes this releases the pin; a pull-up is enabled for
+    /// [`Mode::OutputOpenDrainPullup`].
     #[inline]
     pub fn high(&mut self) {
         // SAFETY: this handle owns the pin.
-        unsafe { gpio::write_pin(self.hw, true) }
+        unsafe {
+            if self.mode.is_open_drain() {
+                gpio::mode(self.hw, false, self.mode.released_pullup());
+            } else {
+                gpio::write_pin(self.hw, true);
+            }
+        }
     }
 
     /// Drives the pin low.
+    ///
+    /// For open-drain modes this actively pulls the line low.
     #[inline]
     pub fn low(&mut self) {
         // SAFETY: this handle owns the pin.
-        unsafe { gpio::write_pin(self.hw, false) }
+        unsafe {
+            if self.mode.is_open_drain() {
+                gpio::mode(self.hw, true, false);
+            } else {
+                gpio::write_pin(self.hw, false);
+            }
+        }
     }
 
-    /// Inverts the pin atomically.
+    /// Inverts the pin.
+    ///
+    /// Push-pull and input modes use the atomic `PINx` toggle register.
+    /// Open-drain modes switch between driven-low and released-high.
     #[inline]
     pub fn toggle(&mut self) {
         // SAFETY: this handle owns the pin.
-        unsafe { gpio::toggle(self.hw) }
+        unsafe {
+            if self.mode.is_open_drain() {
+                if gpio::is_output(self.hw) {
+                    gpio::mode(self.hw, false, self.mode.released_pullup());
+                } else {
+                    gpio::mode(self.hw, true, false);
+                }
+            } else {
+                gpio::toggle(self.hw);
+            }
+        }
     }
 
     /// Drives the pin high or low.
@@ -97,14 +158,16 @@ impl Pin {
     ///
     /// # Errors
     ///
-    /// Currently infallible; the result keeps room for devices that cannot
-    /// support every mode.
+    /// Returns [`Error::UnsupportedMode`] for modes the selected device cannot
+    /// implement, such as an internal pull-down on AVR. The previous mode stays
+    /// active in that case.
     #[inline]
     pub fn mode(&mut self, mode: Mode) -> Result<()> {
         let (output, pullup) = match mode {
-            Mode::Input => (false, false),
+            Mode::Input | Mode::OutputOpenDrain => (false, false),
             Mode::Output => (true, false),
-            Mode::InputPullup => (false, true),
+            Mode::InputPullup | Mode::OutputOpenDrainPullup => (false, true),
+            Mode::InputPulldown => return Err(Error::UnsupportedMode),
         };
 
         // SAFETY: this handle owns the pin.
