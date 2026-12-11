@@ -1,5 +1,8 @@
 //! `ATmega2560` metadata.
 
+/// Human-readable chip name.
+pub(super) const NAME: &str = "ATmega2560";
+
 #[cfg(feature = "adc")]
 use super::Adc;
 #[cfg(feature = "adc")]
@@ -27,20 +30,31 @@ pub(super) const PIN_COUNT: u8 = 70;
 #[cfg(feature = "pwm")]
 pub(super) const TIMER_SLOTS: usize = 6;
 
+#[cfg(feature = "gpio")]
 const PINA: u16 = 0x20;
 /// Number of USART instances.
 #[cfg(feature = "uart")]
 pub(super) const UART_COUNT: u8 = 4;
 
+#[cfg(feature = "gpio")]
 const PINB: u16 = 0x23;
+#[cfg(feature = "gpio")]
 const PINC: u16 = 0x26;
+#[cfg(feature = "gpio")]
 const PIND: u16 = 0x29;
+#[cfg(feature = "gpio")]
 const PINE: u16 = 0x2C;
+#[cfg(feature = "gpio")]
 const PINF: u16 = 0x2F;
+#[cfg(feature = "gpio")]
 const PING: u16 = 0x32;
+#[cfg(feature = "gpio")]
 const PINH: u16 = 0x100;
+#[cfg(feature = "gpio")]
 const PINJ: u16 = 0x103;
+#[cfg(feature = "gpio")]
 const PINK: u16 = 0x106;
+#[cfg(feature = "gpio")]
 const PINL: u16 = 0x109;
 
 /// Maps an Arduino-style pin number.

@@ -27,7 +27,7 @@ millisecond time base and uses Timer1 for `HwTimer` where available.
 | `Time`     | always             | Duration in whole microseconds               |
 | `Instant`  | `timer`            | Wrapping 32-bit millisecond timestamp        |
 | `Timer`    | `timer`            | Periodic or one-shot software timer          |
-| `HwTimer`  | `timer`            | Timer1 counter; 8-bit on ATtiny85/84         |
+| `HwTimer`  | `timer`            | Timer1 counter; 8-bit on ATtiny85            |
 | `Schedule` | always, `una-core` | Low-level deadline scheduler used by `Timer` |
 
 ## Free functions
@@ -77,36 +77,38 @@ A one-shot timer reports `true` once and then stays inactive until reset.
 
 ## `HwTimer`
 
-`HwTimer` is available on every supported MCU. On the ATtiny85 and ATtiny84 the
-counter is the 8-bit Timer1, so `count()` returns a value in `0..=255`. On those two parts the type is not exported; use
-`Instant` and `Timer` for timing.
+`HwTimer` is available on every supported MCU. On the ATtiny85 the counter is
+the 8-bit Timer1, so `count()` returns a value in `0..=255`. On the other parts
+it is a 16-bit counter. Constructing an `HwTimer` claims Timer1, so it conflicts
+with Timer1 PWM and with the servo bank.
 
-| Method                          | Description                          |
-| ------------------------------- | ------------------------------------ |
-| `HwTimer::new()`                | Stops Timer1 and clears its counter. |
-| `freq(Frequency) -> Result<()>` | Selects the closest prescaler.       |
-| `get_freq() -> Frequency`       | Returns the actual tick frequency.   |
-| `start()`                       | Connects the clock.                  |
-| `stop()`                        | Disconnects the clock.               |
-| `reset()`                       | Clears the counter.                  |
-| `count() -> u16`                | Reads the counter atomically.        |
+| Method                           | Description                           |
+| -------------------------------- | ------------------------------------- |
+| `HwTimer::new() -> Result<Self>` | Claims Timer1 and clears its counter. |
+| `freq(Frequency) -> Result<()>`  | Selects the closest prescaler.        |
+| `get_freq() -> Frequency`        | Returns the actual tick frequency.    |
+| `start()`                        | Connects the clock.                   |
+| `stop()`                         | Disconnects the clock.                |
+| `reset()`                        | Clears the counter.                   |
+| `count() -> u16`                 | Reads the counter atomically.         |
 
 Prescalers are 1, 8, 64, 256, and 1024. Frequencies below `CPU_HZ / 1024` or
 zero return `Error::InvalidFrequency`. The timer runs in normal mode and wraps
 from `0xFFFF` to zero.
 
-`HwTimer` owns Timer1; do not use Timer1 PWM at the same time.
+`HwTimer` owns Timer1; creating one while Timer1 PWM or a servo bank owns the
+timer returns `Error::Conflict`. Dropping the handle releases Timer1.
 
 ## Resource conflicts
 
 | Resource     | Rule                                                       |
 | ------------ | ---------------------------------------------------------- |
 | Timer0       | Reserved by `timer`; Timer0 PWM returns `Error::Conflict`. |
-| Timer1       | Shared by `HwTimer` and PWM; use one at a time.            |
+| Timer1       | Shared by `HwTimer`, `Servo`, and PWM; use one at a time.  |
 | Other timers | Available for PWM.                                         |
 
-On the ATtiny85 and ATtiny84, `HwTimer` uses the 8-bit Timer1 and therefore
-wraps every 256 ticks.
+On the ATtiny85, `HwTimer` uses the 8-bit Timer1 and therefore wraps every 256
+ticks.
 
 ## Example
 

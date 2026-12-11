@@ -21,6 +21,7 @@
 use una_hal::clock::CPU_HZ;
 use una_hal::irq;
 use una_hal::pwm as hw;
+use una_hal::timer_alloc;
 
 use crate::gpio::{Mode, Pin};
 use crate::{Error, Frequency, Percent, Result};
@@ -174,7 +175,18 @@ impl Pwm {
 
                 Ok((state.top, state.actual))
             } else {
-                let (clock_select, top, actual) = compute(timer, hz)?;
+                if !timer_alloc::claim(timer) {
+                    return Err(Error::Conflict);
+                }
+
+                let (clock_select, top, actual) = match compute(timer, hz) {
+                    Ok(settings) => settings,
+                    Err(error) => {
+                        timer_alloc::release(timer);
+                        return Err(error);
+                    }
+                };
+
                 hw::configure(timer, clock_select, top);
 
                 state.requested = hz;
@@ -312,6 +324,7 @@ impl Drop for Pwm {
                 state.actual = 0;
                 state.top = 0;
                 hw::stop(timer);
+                timer_alloc::release(timer);
             }
         });
     }

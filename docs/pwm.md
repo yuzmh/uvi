@@ -31,6 +31,10 @@ independent per channel.
 
 The constructor leaves the output disconnected. Call `start` to drive the pin.
 
+`Pwm` claims its timer while at least one channel is alive. Creating a PWM
+channel for a timer already owned by `Servo` or `HwTimer` returns
+`Error::Conflict`, and so does creating those drivers while Timer1 PWM exists.
+
 ## PWM pins
 
 ### ATmega328P

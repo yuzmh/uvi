@@ -76,6 +76,39 @@ pub use una_core::watchdog::Watchdog;
 #[cfg(all(feature = "power", target_arch = "avr"))]
 pub use una_core::power::{Peripheral, Power, SleepMode};
 
+#[cfg(feature = "math")]
+pub use una_core::math;
+
+#[cfg(feature = "pid")]
+pub use una_core::pid::Pid;
+
+#[cfg(feature = "filter")]
+pub use una_core::filter::{Ema, Hysteresis, Median, MovingAverage};
+
+#[cfg(feature = "ramp")]
+pub use una_core::ramp::{Ramp, Slew};
+
+#[cfg(feature = "button")]
+pub use una_core::button::Button;
+
+#[cfg(all(feature = "button", feature = "timer", target_arch = "avr"))]
+pub use una_core::button::ButtonPin;
+
+#[cfg(feature = "encoder")]
+pub use una_core::encoder::{Direction, Encoder};
+
+#[cfg(all(feature = "encoder", feature = "gpio", target_arch = "avr"))]
+pub use una_core::encoder::EncoderPins;
+
+#[cfg(all(feature = "stepper", target_arch = "avr"))]
+pub use una_core::stepper::{StepDir, Stepper};
+
+#[cfg(all(feature = "tone", target_arch = "avr"))]
+pub use una_core::tone::{Note, Tone, midi};
+
+#[cfg(all(feature = "servo", target_arch = "avr"))]
+pub use una_core::servo::{SERVO_CHANNELS, Servo};
+
 #[cfg(target_arch = "avr")]
 pub use una_hal::irq;
 #[cfg(target_arch = "avr")]

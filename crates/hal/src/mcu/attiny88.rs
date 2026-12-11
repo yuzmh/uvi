@@ -4,6 +4,9 @@
 //! `PC0..PC7` are 16..23 and `PD0..PD7` are 24..31. The device has no USART,
 //! so the `uart` feature is rejected at compile time.
 
+/// Human-readable chip name.
+pub(super) const NAME: &str = "ATtiny88";
+
 #[cfg(feature = "adc")]
 use super::Adc;
 #[cfg(feature = "adc")]
@@ -31,13 +34,17 @@ pub(super) const PIN_COUNT: u8 = 28;
 #[cfg(feature = "pwm")]
 pub(super) const TIMER_SLOTS: usize = 2;
 
+#[cfg(feature = "gpio")]
 const PINA: u16 = 0x2C;
 /// Number of USART instances.
 #[cfg(feature = "uart")]
 pub(super) const UART_COUNT: u8 = 0;
 
+#[cfg(feature = "gpio")]
 const PINB: u16 = 0x23;
+#[cfg(feature = "gpio")]
 const PINC: u16 = 0x26;
+#[cfg(feature = "gpio")]
 const PIND: u16 = 0x29;
 
 /// Maps a port-based pin number.

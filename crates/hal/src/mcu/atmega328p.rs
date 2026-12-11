@@ -1,5 +1,8 @@
 //! `ATmega328P` metadata.
 
+/// Human-readable chip name.
+pub(super) const NAME: &str = "ATmega328P";
+
 #[cfg(feature = "adc")]
 use super::Adc;
 #[cfg(feature = "adc")]
@@ -27,12 +30,15 @@ pub(super) const PIN_COUNT: u8 = 20;
 #[cfg(feature = "pwm")]
 pub(super) const TIMER_SLOTS: usize = 3;
 
+#[cfg(feature = "gpio")]
 const PIND: u16 = 0x29;
 /// Number of USART instances.
 #[cfg(feature = "uart")]
 pub(super) const UART_COUNT: u8 = 1;
 
+#[cfg(feature = "gpio")]
 const PINB: u16 = 0x23;
+#[cfg(feature = "gpio")]
 const PINC: u16 = 0x26;
 
 /// Maps an Arduino-style pin number.

@@ -6,8 +6,14 @@
 //! low-level register layer in `una-hal`.
 
 #![no_std]
-#![cfg_attr(target_arch = "avr", feature(asm_experimental_arch))]
-#![cfg_attr(all(target_arch = "avr", feature = "uart"), feature(abi_avr_interrupt))]
+#![cfg_attr(
+    all(target_arch = "avr", feature = "gpio"),
+    feature(asm_experimental_arch)
+)]
+#![cfg_attr(
+    all(target_arch = "avr", any(feature = "uart", feature = "servo")),
+    feature(abi_avr_interrupt)
+)]
 #![deny(unsafe_op_in_unsafe_fn)]
 #![warn(missing_docs)]
 
@@ -15,6 +21,14 @@ mod elec;
 mod err;
 mod sched;
 mod unit;
+
+#[cfg(any(
+    feature = "math",
+    feature = "pid",
+    feature = "filter",
+    feature = "tone"
+))]
+mod arith;
 pub mod units;
 
 #[cfg(any(
@@ -80,3 +94,51 @@ pub mod watchdog;
 
 #[cfg(all(feature = "power", target_arch = "avr"))]
 pub mod power;
+
+#[cfg(feature = "math")]
+pub mod math;
+
+#[cfg(feature = "pid")]
+pub mod pid;
+
+#[cfg(feature = "filter")]
+pub mod filter;
+
+#[cfg(feature = "ramp")]
+pub mod ramp;
+
+#[cfg(feature = "button")]
+pub mod button;
+
+#[cfg(feature = "encoder")]
+pub mod encoder;
+
+#[cfg(all(feature = "stepper", target_arch = "avr"))]
+pub mod stepper;
+
+#[cfg(all(feature = "tone", target_arch = "avr"))]
+pub mod tone;
+
+#[cfg(all(feature = "servo", target_arch = "avr"))]
+pub mod servo;
+
+#[cfg(all(feature = "servo", target_arch = "avr"))]
+mod servo_bank;
+
+#[cfg(all(feature = "servo", target_arch = "avr"))]
+mod servo_isr;
+
+#[cfg(feature = "pid")]
+pub use pid::Pid;
+
+#[cfg(feature = "filter")]
+pub use filter::{Ema, Hysteresis, Median, MovingAverage};
+
+#[cfg(feature = "ramp")]
+pub use ramp::{Ramp, Slew};
+
+#[cfg(feature = "button")]
+pub use button::Button;
+
+#[cfg(feature = "encoder")]
+pub use encoder::{Direction, Encoder};

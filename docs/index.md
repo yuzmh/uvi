@@ -87,4 +87,6 @@ selected MCU exposes pin 13.
 - [Installation](install.md)
 - [Concepts](concepts.md)
 - [GPIO](gpio.md)
+- [PID](pid.md)
+- [Servo](servo.md)
 - [Features and support](features.md)

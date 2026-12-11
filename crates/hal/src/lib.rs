@@ -45,6 +45,9 @@ compile_error!("the selected ATtiny has no SPI peripheral; disable the `spi` fea
 #[cfg(all(target_arch = "avr", feature = "adc", feature = "atmega32u2"))]
 compile_error!("the ATmega32U2 has no ADC; disable the `adc` feature");
 
+#[cfg(all(target_arch = "avr", feature = "servo", feature = "attiny85"))]
+compile_error!("the ATtiny85 has no 16-bit timer for `servo`; disable the `servo` feature");
+
 #[cfg(target_arch = "avr")]
 mod mcu;
 
@@ -55,6 +58,15 @@ pub mod irq;
 #[cfg(target_arch = "avr")]
 pub mod pac;
 
+/// Returns the name of the selected MCU.
+#[cfg(target_arch = "avr")]
+#[must_use]
+pub const fn chip_name() -> &'static str {
+    mcu::name()
+}
+#[cfg(target_arch = "avr")]
+pub mod timer_alloc;
+
 #[cfg(all(target_arch = "avr", feature = "gpio"))]
 pub mod gpio;
 
@@ -63,6 +75,9 @@ pub mod delay;
 
 #[cfg(all(target_arch = "avr", feature = "timer"))]
 pub mod timer;
+
+#[cfg(all(target_arch = "avr", feature = "servo"))]
+pub mod servo;
 
 #[cfg(all(target_arch = "avr", feature = "timer"))]
 mod timer_isr;

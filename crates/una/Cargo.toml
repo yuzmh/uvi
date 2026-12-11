@@ -23,6 +23,14 @@ default = [
     "watchdog",
     "power",
     "pin-ownership",
+    "math",
+    "pid",
+    "filter",
+    "ramp",
+    "button",
+    "encoder",
+    "stepper",
+    "tone",
 ]
 
 atmega328p = ["una-core/atmega328p", "una-hal/atmega328p", "una-macros/atmega328p"]
@@ -51,3 +59,13 @@ eeprom = ["una-core/eeprom"]
 flash = ["una-core/flash"]
 watchdog = ["una-core/watchdog"]
 power = ["una-core/power"]
+
+math = ["una-core/math"]
+pid = ["una-core/pid"]
+filter = ["una-core/filter"]
+ramp = ["una-core/ramp"]
+button = ["gpio", "una-core/button"]
+encoder = ["gpio", "una-core/encoder"]
+stepper = ["gpio", "delay", "una-core/stepper"]
+tone = ["gpio", "delay", "una-core/tone"]
+servo = ["gpio", "timer", "una-core/servo"]

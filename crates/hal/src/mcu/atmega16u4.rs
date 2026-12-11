@@ -1,5 +1,8 @@
 //! `ATmega16U4` metadata.
 
+/// Human-readable chip name.
+pub(super) const NAME: &str = "ATmega16U4";
+
 #[cfg(feature = "adc")]
 use super::Adc;
 #[cfg(feature = "adc")]
@@ -31,10 +34,15 @@ pub(super) const TIMER_SLOTS: usize = 5;
 #[cfg(feature = "uart")]
 pub(super) const UART_COUNT: u8 = 1;
 
+#[cfg(feature = "gpio")]
 const PINB: u16 = 0x23;
+#[cfg(feature = "gpio")]
 const PINC: u16 = 0x26;
+#[cfg(feature = "gpio")]
 const PIND: u16 = 0x29;
+#[cfg(feature = "gpio")]
 const PINE: u16 = 0x2C;
+#[cfg(feature = "gpio")]
 const PINF: u16 = 0x2F;
 
 /// Maps an Arduino-style pin number.

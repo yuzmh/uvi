@@ -57,7 +57,17 @@ producing an error code.
 | `Eeprom`                  | `OutOfRange`, `Timeout`                                         |
 | `Flash`                   | `OutOfRange`, `InvalidArgument`, `Unsupported`                  |
 | `Watchdog`                | `InvalidArgument`                                               |
+| `HwTimer::new`            | `Conflict`                                                      |
 | `HwTimer::freq`           | `InvalidFrequency`                                              |
+| `Servo::new`              | `InvalidPin`, `Conflict`, `UnsupportedMode`, `Unsupported`      |
+| `Servo::write_us`         | `OutOfRange`                                                    |
+| `Servo::write_degrees`    | `OutOfRange`                                                    |
+| `Servo::set_range`        | `InvalidArgument`                                               |
+| `ButtonPin::new`          | `PinInUse`, `UnsupportedMode`                                   |
+| `EncoderPins::new`        | `PinInUse`, `UnsupportedMode`                                   |
+| `Stepper::new`            | `PinInUse`, `UnsupportedMode`                                   |
+| `StepDir::new`            | `PinInUse`, `UnsupportedMode`                                   |
+| `Tone::new`               | `PinInUse`, `UnsupportedMode`                                   |
 
 ## Example
 

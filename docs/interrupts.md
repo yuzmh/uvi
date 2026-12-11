@@ -71,6 +71,10 @@ Vector names come from the avr-libc device headers and the selected PAC. The
 full set for the selected MCU is available through `avr-device` and the `irq`
 macro.
 
+The `uart` driver owns the USART receive and data-register-empty vectors, and the
+`servo` bank owns `TIMER1_COMPA` and `TIMER1_COMPB`. Do not bind those vectors
+yourself while the corresponding driver is enabled.
+
 ## Interrupt safety
 
 - Keep handlers short.

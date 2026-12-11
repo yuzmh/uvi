@@ -4,6 +4,9 @@
 //! second USART, SPI and TWI instances exist in hardware but only the primary
 //! instance is exposed by the framework; USART1 is exposed on PB3/PB4.
 
+/// Human-readable chip name.
+pub(super) const NAME: &str = "ATmega328PB";
+
 #[cfg(feature = "adc")]
 use super::Adc;
 #[cfg(feature = "adc")]
@@ -31,12 +34,15 @@ pub(super) const PIN_COUNT: u8 = 20;
 #[cfg(feature = "pwm")]
 pub(super) const TIMER_SLOTS: usize = 5;
 
+#[cfg(feature = "gpio")]
 const PIND: u16 = 0x29;
 /// Number of USART instances.
 #[cfg(feature = "uart")]
 pub(super) const UART_COUNT: u8 = 2;
 
+#[cfg(feature = "gpio")]
 const PINB: u16 = 0x23;
+#[cfg(feature = "gpio")]
 const PINC: u16 = 0x26;
 
 /// Maps an Arduino-style pin number.

@@ -3,6 +3,9 @@
 //! Pins use a port-based numbering: `PA0..PA7` are 0..7, `PB0..PB7` are 8..15,
 //! `PC0..PC7` are 16..23 and `PD0..PD7` are 24..31.
 
+/// Human-readable chip name.
+pub(super) const NAME: &str = "ATmega1284P";
+
 #[cfg(feature = "adc")]
 use super::Adc;
 #[cfg(feature = "adc")]
@@ -30,13 +33,17 @@ pub(super) const PIN_COUNT: u8 = 32;
 #[cfg(feature = "pwm")]
 pub(super) const TIMER_SLOTS: usize = 4;
 
+#[cfg(feature = "gpio")]
 const PINA: u16 = 0x20;
 /// Number of USART instances.
 #[cfg(feature = "uart")]
 pub(super) const UART_COUNT: u8 = 2;
 
+#[cfg(feature = "gpio")]
 const PINB: u16 = 0x23;
+#[cfg(feature = "gpio")]
 const PINC: u16 = 0x26;
+#[cfg(feature = "gpio")]
 const PIND: u16 = 0x29;
 
 /// Maps a port-based pin number.

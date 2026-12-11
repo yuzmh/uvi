@@ -4,10 +4,12 @@
 
 ```rust
 use una::{
-    Adc, Baud, Bytes, Clock, Current, Eeprom, ElectricPower, Error, Flash,
-    Frequency, HwTimer, I2c, Instant, Mode, Percent, Peripheral, Pin, Power,
-    Pwm, Result, SleepMode, Spi, SpiMode, SpiPins, Time, Timer, Units, Uart,
-    Voltage, Watchdog,
+    Adc, Baud, Button, ButtonPin, Bytes, Clock, Current, Direction, Eeprom,
+    ElectricPower, Ema, Encoder, EncoderPins, Error, Flash, Frequency,
+    HwTimer, Hysteresis, I2c, Instant, Median, Mode, MovingAverage, Note,
+    Percent, Peripheral, Pid, Pin, Power, Pwm, Ramp, Result, Servo,
+    SERVO_CHANNELS, SleepMode, Slew, Spi, SpiMode, SpiPins, StepDir, Stepper,
+    Time, Timer, Tone, Units, Uart, Voltage, Watchdog, midi,
 };
 ```
 
@@ -44,6 +46,15 @@ use una::{irq, pac};
 | `Flash`                                           | `una_core::flash`    |
 | `Watchdog`                                        | `una_core::watchdog` |
 | `Power`, `SleepMode`, `Peripheral`                | `una_core::power`    |
+| `Pid`                                             | `una_core::pid`      |
+| `Ema`, `MovingAverage`, `Median`, `Hysteresis`    | `una_core::filter`   |
+| `Ramp`, `Slew`                                    | `una_core::ramp`     |
+| `Button`, `ButtonPin`                             | `una_core::button`   |
+| `Encoder`, `EncoderPins`, `Direction`             | `una_core::encoder`  |
+| `Stepper`, `StepDir`                              | `una_core::stepper`  |
+| `Tone`, `Note`, `midi`                            | `una_core::tone`     |
+| `Servo`, `SERVO_CHANNELS`                         | `una_core::servo`    |
+| `clamp`, `map`, `lerp`, ...                       | `una_core::math`     |
 | `Time`, `Frequency`, `Baud`                       | `una_core::units`    |
 | `Voltage`, `Current`, `Power`, `Percent`, `Bytes` | `una_core::units`    |
 | `Units`                                           | `una_core::units`    |
@@ -63,6 +74,8 @@ use una::{irq, pac};
 | I2C        | `una_hal::i2c`         |
 | ADC        | `una_hal::adc`         |
 | PWM        | `una_hal::pwm`         |
+| Servo      | `una_hal::servo`       |
+| Timers     | `una_hal::timer_alloc` |
 | EEPROM     | `una_hal::eeprom`      |
 | Flash      | `una_hal::flash`       |
 | Watchdog   | `una_hal::watchdog`    |
@@ -77,7 +90,7 @@ use una::{irq, pac};
 | `gpio`     | `Pin`, `Mode`, `pin!`                                |
 | `delay`    | `delay`                                              |
 | `clock`    | `Clock`                                              |
-| `timer`    | `Instant`, `Timer`, `HwTimer` (8-bit on ATtiny85/84) |
+| `timer`    | `Instant`, `Timer`, `HwTimer` (8-bit on ATtiny85)    |
 | `uart`     | `Uart`, `RX_CAPACITY`, `TX_CAPACITY`, implies `gpio` |
 | `spi`      | `Spi`, `SpiPins`, `SpiMode`, implies `gpio`          |
 | `i2c`      | `I2c`, implies `gpio`                                |
@@ -87,6 +100,15 @@ use una::{irq, pac};
 | `flash`    | `Flash`                                              |
 | `watchdog` | `Watchdog`                                           |
 | `power`    | `Power`, `SleepMode`, `Peripheral`                   |
+| `math`     | `clamp`, `map`, `lerp`, `wrap`, ...                  |
+| `pid`      | `Pid`                                                |
+| `filter`   | `Ema`, `MovingAverage`, `Median`, `Hysteresis`       |
+| `ramp`     | `Ramp`, `Slew`                                       |
+| `button`   | `Button`, `ButtonPin` (implies `gpio`)               |
+| `encoder`  | `Encoder`, `EncoderPins` (implies `gpio`)            |
+| `stepper`  | `Stepper`, `StepDir` (implies `gpio`, `delay`)       |
+| `tone`     | `Tone`, `Note`, `midi` (implies `gpio`, `delay`)     |
+| `servo`    | `Servo` (implies `gpio`, `timer`)                    |
 
 ## MCU features
 

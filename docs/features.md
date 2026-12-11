@@ -30,32 +30,43 @@ selected feature; see [Installation](install.md).
 
 ## Feature set
 
-| Feature           | Default | Public API                          |
-| ----------------- | ------- | ----------------------------------- |
-| `gpio`            | yes     | `Pin`, `Mode`, `pin!`               |
-| `delay`           | yes     | `delay`                             |
-| `clock`           | yes     | `Clock`                             |
-| `timer`           | no      | `Instant`, `Timer`, `HwTimer`       |
-| `uart`            | no      | `Uart` (interrupt-driven, buffered) |
-| `spi`             | no      | `Spi`, `SpiPins`, `SpiMode`         |
-| `i2c`             | no      | `I2c`                               |
-| `adc`             | no      | `Adc`                               |
-| `pwm`             | yes     | `Pwm`                               |
-| `eeprom`          | yes     | `Eeprom`                            |
-| `flash`           | no      | `Flash`                             |
-| `watchdog`        | yes     | `Watchdog`                          |
-| `power`           | yes     | `Power`, `SleepMode`, `Peripheral`  |
-| `pin-ownership`   | yes     | `Pin::new` claims the pin           |
-| `uart-buffers-32` | no      | 32-byte UART buffers                |
+| Feature           | Default | Public API                                     |
+| ----------------- | ------- | ---------------------------------------------- |
+| `gpio`            | yes     | `Pin`, `Mode`, `pin!`                          |
+| `delay`           | yes     | `delay`                                        |
+| `clock`           | yes     | `Clock`                                        |
+| `timer`           | no      | `Instant`, `Timer`, `HwTimer`                  |
+| `uart`            | no      | `Uart` (interrupt-driven, buffered)            |
+| `spi`             | no      | `Spi`, `SpiPins`, `SpiMode`                    |
+| `i2c`             | no      | `I2c`                                          |
+| `adc`             | no      | `Adc`                                          |
+| `pwm`             | yes     | `Pwm`                                          |
+| `eeprom`          | yes     | `Eeprom`                                       |
+| `flash`           | no      | `Flash`                                        |
+| `watchdog`        | yes     | `Watchdog`                                     |
+| `power`           | yes     | `Power`, `SleepMode`, `Peripheral`             |
+| `math`            | yes     | `clamp`, `map`, `lerp`, ...                    |
+| `pid`             | yes     | `Pid`                                          |
+| `filter`          | yes     | `Ema`, `MovingAverage`, `Median`, `Hysteresis` |
+| `ramp`            | yes     | `Ramp`, `Slew`                                 |
+| `button`          | yes     | `Button`, `ButtonPin`                          |
+| `encoder`         | yes     | `Encoder`, `EncoderPins`                       |
+| `stepper`         | yes     | `Stepper`, `StepDir`                           |
+| `tone`            | yes     | `Tone`, `Note`, `midi`                         |
+| `servo`           | no      | `Servo`                                        |
+| `pin-ownership`   | yes     | `Pin::new` claims the pin                      |
+| `uart-buffers-32` | no      | 32-byte UART buffers                           |
 
 `timer` is opt-in because it reserves Timer0 as the millisecond time base.
 `flash` is opt-in because writes and erases are unsafe and require boot-section
-execution. `pin-ownership` can be disabled to remove the pin bitmap, `Drop`
-impl and `PinInUse` checks. `uart-buffers-32` doubles the UART buffers.
+execution. `servo` is opt-in because it reserves Timer1 and is unavailable on the
+ATtiny85. `pin-ownership` can be disabled to remove the pin bitmap, `Drop`
+implementation and `PinInUse` checks. `uart-buffers-32` doubles the UART
+buffers. The `ButtonPin` wrapper also needs `timer`; the pure `Button` type does
+not.
 
-`HwTimer` is part of `timer`. On the ATtiny85 and ATtiny84 its counter is the
-8-bit Timer1, so `count()` stays in `0..=255`; on the other parts it is a 16-bit
-counter.
+`HwTimer` is part of `timer`. On the ATtiny85 its counter is the 8-bit Timer1,
+so `count()` stays in `0..=255`; on the other parts it is a 16-bit counter.
 
 `uart`, `spi`, `i2c`, `adc`, and `pwm` imply `gpio`. The facade forwards those
 implications so `Pin` remains available in a `--no-default-features` build.
@@ -67,8 +78,9 @@ scheduling primitives.
 
 These features are available on all ten MCUs:
 
-`gpio`, `delay`, `clock`, `timer`, `pwm`, `eeprom`, `flash`, `watchdog`, and
-`power`.
+`gpio`, `delay`, `clock`, `timer`, `pwm`, `eeprom`, `flash`, `watchdog`,
+`power`, `math`, `pid`, `filter`, `ramp`, `button`, `encoder`, `stepper`, and
+`tone`.
 
 The remaining features are restricted:
 
@@ -78,6 +90,7 @@ The remaining features are restricted:
 | `spi`   | ATtiny85, ATtiny84                  |
 | `i2c`   | ATtiny85, ATtiny84, ATmega32U2/16U2 |
 | `adc`   | ATmega32U2/16U2                     |
+| `servo` | ATtiny85                            |
 
 Enabling an unavailable feature is a compile error. The default set contains
 only features available on every MCU, so an ATtiny or ATmega16U2/32U2 build
@@ -107,7 +120,7 @@ is therefore a compile error on that part, and `Pwm::new` returns
 | ATmega32U2  | USART1         | yes | no  | no          | no pins mapped    | 1 KiB  | 32 KiB  | yes       |
 | ATmega1284P | USART0, USART1 | yes | yes | 8 channels  | timers 0..3       | 4 KiB  | 128 KiB | yes       |
 | ATtiny85    | no             | no  | no  | 4 channels  | timer 0           | 512 B  | 8 KiB   | no        |
-| ATtiny84    | no             | no  | no  | 8 channels  | timers 0, 1       | 512 B  | 8 KiB   | no        |
+| ATtiny84    | no             | no  | no  | 8 channels  | timers 0, 1       | 512 B  | 8 KiB   | yes       |
 | ATtiny88    | no             | yes | yes | 8 channels  | timers 0, 1       | 512 B  | 8 KiB   | yes       |
 
 Pin numbers and the pin associated with each peripheral are listed in
@@ -134,7 +147,8 @@ panic. Dynamic failures return `Result<T, Error>`. See [Errors](errors.md).
 ## Timing and validation
 
 The Timer0 time base and `HwTimer` are covered by host tests for scheduling logic
-and AVR compilation. `HwTimer` is absent on the ATtiny85 and ATtiny84. QEMU does
+and AVR compilation. `HwTimer` is absent on the ATtiny85 and `Servo` is
+unavailable there. QEMU does
 not model GPIO readback or Timer0/Timer2 compare interrupts accurately, so QEMU
 verifies startup, UART, register programming, and API flow, not real-time
 behaviour. Board-level timing requires physical hardware.

@@ -4,6 +4,9 @@
 //! 8..11. The device has no USART, SPI or TWI (only the USI, which is not
 //! exposed), so those features are rejected at compile time.
 
+/// Human-readable chip name.
+pub(super) const NAME: &str = "ATtiny84";
+
 #[cfg(feature = "adc")]
 use super::Adc;
 #[cfg(feature = "adc")]
@@ -31,11 +34,13 @@ pub(super) const PIN_COUNT: u8 = 12;
 #[cfg(feature = "pwm")]
 pub(super) const TIMER_SLOTS: usize = 2;
 
+#[cfg(feature = "gpio")]
 const PINA: u16 = 0x39;
 /// Number of USART instances.
 #[cfg(feature = "uart")]
 pub(super) const UART_COUNT: u8 = 0;
 
+#[cfg(feature = "gpio")]
 const PINB: u16 = 0x36;
 
 /// Maps a port-based pin number.
@@ -136,9 +141,9 @@ pub(super) const fn timer(id: u8) -> Option<Timer> {
             #[cfg(feature = "pwm")]
             top: 0x44,
             #[cfg(any(feature = "pwm", feature = "timer"))]
-            wide: false,
+            wide: true,
             #[cfg(feature = "pwm")]
-            fixed: Some((255, 512)),
+            fixed: None,
         }),
         _ => None,
     }

@@ -2,6 +2,7 @@
 
 use una_hal::clock::CPU_HZ;
 use una_hal::timer as hw;
+use una_hal::timer_alloc;
 
 use crate::{Error, Frequency, Result};
 use crate::{Schedule, Time};
@@ -108,16 +109,24 @@ pub struct HwTimer {
 }
 
 impl HwTimer {
-    /// Creates a stopped timer with its counter at zero.
+    /// Claims Timer1 and creates a stopped timer with its counter at zero.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`Error::Conflict`] when Timer1 is already owned by PWM, a servo
+    /// bank, or another [`HwTimer`].
     #[inline]
-    #[must_use]
-    pub fn new() -> Self {
+    pub fn new() -> Result<Self> {
+        if !timer_alloc::claim(1) {
+            return Err(Error::Conflict);
+        }
+
         hw::hw_new();
 
-        Self {
+        Ok(Self {
             freq: Frequency::from_hz(CPU_HZ),
             clock_select: 1,
-        }
+        })
     }
 
     /// Configures the tick frequency with the closest prescaler.
@@ -173,11 +182,6 @@ impl HwTimer {
 impl Drop for HwTimer {
     fn drop(&mut self) {
         self.stop();
-    }
-}
-
-impl Default for HwTimer {
-    fn default() -> Self {
-        Self::new()
+        timer_alloc::release(1);
     }
 }

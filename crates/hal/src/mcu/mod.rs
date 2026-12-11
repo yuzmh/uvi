@@ -165,6 +165,26 @@ pub const fn timer_slots() -> usize {
     chip::TIMER_SLOTS
 }
 
+/// Data-space address of `TIMSK1`, or the Timer1 interrupt mask on parts that
+/// only have a shared `TIMSK`.
+#[cfg(feature = "servo")]
+pub const fn timer1_mask() -> u16 {
+    #[cfg(feature = "attiny84")]
+    {
+        0x2C
+    }
+
+    #[cfg(feature = "attiny85")]
+    {
+        0x59
+    }
+
+    #[cfg(not(any(feature = "attiny84", feature = "attiny85")))]
+    {
+        0x6F
+    }
+}
+
 /// Number of board pins.
 #[cfg(feature = "gpio")]
 pub const fn pin_count() -> u8 {
@@ -361,3 +381,9 @@ use attiny84 as chip;
 mod attiny88;
 #[cfg(feature = "attiny88")]
 use attiny88 as chip;
+
+/// Returns the name of the selected MCU.
+#[must_use]
+pub const fn name() -> &'static str {
+    chip::NAME
+}

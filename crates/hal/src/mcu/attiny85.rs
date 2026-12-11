@@ -5,6 +5,9 @@
 //! are rejected at compile time. Timer1 is 8-bit and not exposed as a PWM time
 //! base; PWM uses Timer0 on PB0 and PB1.
 
+/// Human-readable chip name.
+pub(super) const NAME: &str = "ATtiny85";
+
 #[cfg(feature = "adc")]
 use super::Adc;
 #[cfg(feature = "adc")]
@@ -36,6 +39,7 @@ pub(super) const TIMER_SLOTS: usize = 2;
 #[cfg(feature = "uart")]
 pub(super) const UART_COUNT: u8 = 0;
 
+#[cfg(feature = "gpio")]
 const PINB: u16 = 0x36;
 
 /// Maps a port-based pin number.

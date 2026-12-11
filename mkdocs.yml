@@ -24,6 +24,16 @@ nav:
   - Errors: errors.md
   - GPIO: gpio.md
   - Time: time.md
+  - Control:
+      - Math: math.md
+      - Filters: filters.md
+      - PID: pid.md
+      - Ramping: ramp.md
+      - Buttons: button.md
+      - Encoders: encoder.md
+      - Steppers: stepper.md
+      - Tone: tone.md
+      - Servo: servo.md
   - UART: uart.md
   - SPI: spi.md
   - I2C: i2c.md

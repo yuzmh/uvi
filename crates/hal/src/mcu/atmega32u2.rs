@@ -5,6 +5,9 @@
 //! The device has no ADC and no TWI. PWM outputs are not mapped because the
 //! package pin functions differ between the 16U2 and 32U2.
 
+/// Human-readable chip name.
+pub(super) const NAME: &str = "ATmega32U2";
+
 #[cfg(feature = "adc")]
 use super::Adc;
 #[cfg(feature = "eeprom")]
@@ -44,8 +47,11 @@ const EEPROM_BYTES: u16 = 1024;
 #[cfg(feature = "uart")]
 pub(super) const UART_COUNT: u8 = 1;
 
+#[cfg(feature = "gpio")]
 const PINB: u16 = 0x23;
+#[cfg(feature = "gpio")]
 const PINC: u16 = 0x26;
+#[cfg(feature = "gpio")]
 const PIND: u16 = 0x29;
 
 /// Maps a port-based pin number.
