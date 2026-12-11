@@ -61,5 +61,32 @@ pub use pac::device;
 #[cfg(feature = "gpio")]
 pub use gpio::{Mode, Pin};
 
+#[cfg(feature = "delay")]
+pub use delay::delay;
+
 #[cfg(feature = "timer")]
 pub use time::{HwTimer, Instant, Timer};
+
+#[cfg(feature = "uart")]
+pub use uart::Uart;
+
+#[cfg(feature = "spi")]
+pub use spi::{Spi, SpiMode, SpiPins};
+
+#[cfg(feature = "i2c")]
+pub use i2c::I2c;
+
+#[cfg(feature = "adc")]
+pub use adc::Adc;
+
+#[cfg(feature = "pwm")]
+pub use pwm::Pwm;
+
+#[cfg(feature = "eeprom")]
+pub use eeprom::Eeprom;
+
+#[cfg(feature = "watchdog")]
+pub use watchdog::Watchdog;
+
+#[cfg(feature = "power")]
+pub use power::{Peripheral, Power, SleepMode};

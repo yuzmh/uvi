@@ -43,16 +43,17 @@ fn check_address(address: u8) -> Result<u8> {
     Ok(address)
 }
 
-/// Computes `TWBR` and the prescaler code for an SCL frequency.
+/// Computes `TWBR`, the prescaler code, and the actual SCL frequency.
 ///
 /// The prescaler is the smallest of 1, 4, 16 and 64 that keeps `TWBR` inside
 /// its 8-bit range.
-fn settings(freq: Frequency) -> Result<(u8, u8)> {
+fn settings(freq: Frequency) -> Result<(u8, u8, Frequency)> {
     const PRESCALERS: [(u8, u32); 4] = [(0, 1), (1, 4), (2, 16), (3, 64)];
+    const MAX_SCL: u32 = 400_000;
 
     let target = freq.as_hz();
 
-    if target == 0 {
+    if target == 0 || target > MAX_SCL {
         return Err(Error::InvalidFrequency);
     }
 
@@ -63,7 +64,9 @@ fn settings(freq: Frequency) -> Result<(u8, u8)> {
         let twbr = offset / (2 * prescaler);
 
         if twbr <= 255 {
-            return Ok((twbr as u8, code));
+            let actual = CPU_HZ / (16 + 2 * twbr * prescaler);
+
+            return Ok((twbr as u8, code, Frequency::from_hz(actual)));
         }
     }
 
@@ -114,7 +117,7 @@ impl I2c {
             return Err(Error::InvalidArgument);
         }
 
-        let (twbr, prescaler) = settings(freq)?;
+        let (twbr, prescaler, actual) = settings(freq)?;
 
         pins.0.mode(Mode::Input)?;
         pins.1.mode(Mode::Input)?;
@@ -122,7 +125,7 @@ impl I2c {
         let i2c = Self {
             regs: device::TWI::ptr(),
             _pins: pins,
-            freq,
+            freq: actual,
         };
         i2c.init_hardware(twbr, prescaler);
 
@@ -140,17 +143,17 @@ impl I2c {
     /// Returns [`Error::InvalidFrequency`] when the frequency is zero or
     /// cannot be reached. The previous frequency stays active in that case.
     pub fn freq(&mut self, freq: Frequency) -> Result<()> {
-        let (twbr, prescaler) = settings(freq)?;
+        let (twbr, prescaler, actual) = settings(freq)?;
 
         apply_frequency(self.regs(), twbr, prescaler);
-        self.freq = freq;
+        self.freq = actual;
 
         Ok(())
     }
 
-    /// Returns the configured SCL frequency.
+    /// Returns the actual SCL frequency.
     ///
-    /// The actual clock may be slightly faster than requested because `TWBR`
+    /// The actual clock can be slightly slower than requested because `TWBR`
     /// is truncated.
     pub fn get_freq(&self) -> Frequency {
         self.freq
@@ -368,6 +371,12 @@ impl I2c {
     /// Disables the peripheral, applies the divider and enables it again.
     fn init_hardware(&self, twbr: u8, prescaler: u8) {
         apply_frequency(self.regs(), twbr, prescaler);
+    }
+}
+
+impl Drop for I2c {
+    fn drop(&mut self) {
+        self.regs().twcr().write(|w| w.twen().clear_bit());
     }
 }
 

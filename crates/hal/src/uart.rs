@@ -293,3 +293,11 @@ impl Uart {
             .write(|w| w.txen0().set_bit().rxen0().set_bit());
     }
 }
+
+impl Drop for Uart {
+    fn drop(&mut self) {
+        self.regs()
+            .ucsr0b()
+            .write(|w| w.txen0().clear_bit().rxen0().clear_bit());
+    }
+}

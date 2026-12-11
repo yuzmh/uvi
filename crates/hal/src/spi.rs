@@ -11,7 +11,6 @@ use una_core::{Error, Frequency, Result};
 
 use crate::clock::CPU_HZ;
 use crate::gpio::{Mode, Pin};
-use crate::interrupts;
 use crate::pac::device;
 
 /// The register block of the SPI peripheral.
@@ -24,20 +23,6 @@ const PIN_NUMBERS: (u8, u8, u8, u8) = (13, 12, 11, 10);
 /// `(sck, miso, mosi, cs)` pin numbers for the selected MCU.
 #[cfg(feature = "atmega2560")]
 const PIN_NUMBERS: (u8, u8, u8, u8) = (52, 50, 51, 53);
-
-/// Data register of the port that contains the chip-select pin.
-///
-/// The CS pin is PB2 (Arduino 10) on the ATmega328P and PB0 (Arduino 53) on
-/// the ATmega2560; both ports have their data register at `0x25`.
-const CS_PORT: u16 = 0x25;
-
-/// Bit of the chip-select pin inside [`CS_PORT`].
-#[cfg(feature = "atmega328p")]
-const CS_BIT: u8 = 2;
-
-/// Bit of the chip-select pin inside [`CS_PORT`].
-#[cfg(feature = "atmega2560")]
-const CS_BIT: u8 = 0;
 
 /// Clock divisors in the order of preference, fastest first.
 ///
@@ -80,7 +65,7 @@ pub enum SpiMode {
 /// An SPI master.
 pub struct Spi {
     regs: *const Regs,
-    _pins: SpiPins,
+    pins: SpiPins,
     freq: Frequency,
     mode: SpiMode,
 }
@@ -117,15 +102,15 @@ impl Spi {
 
         let (spr, double, actual) = settings(freq)?;
 
-        write_cs(true);
         pins.cs.mode(Mode::Output)?;
         pins.sck.mode(Mode::Output)?;
         pins.mosi.mode(Mode::Output)?;
         pins.miso.mode(Mode::Input)?;
+        pins.cs.high();
 
         let spi = Self {
             regs: device::SPI::ptr(),
-            _pins: pins,
+            pins,
             freq: actual,
             mode: SpiMode::Mode0,
         };
@@ -174,11 +159,8 @@ impl Spi {
     }
 
     /// Drives the chip-select line. `true` selects a device (line low).
-    ///
-    /// The port bit is updated with interrupts disabled so a handler that
-    /// touches the same port cannot lose the update.
     pub fn select(&mut self, selected: bool) {
-        write_cs(!selected);
+        self.pins.cs.write(!selected);
     }
 
     /// Clocks in one byte while sending `0xFF`.
@@ -241,6 +223,12 @@ impl Spi {
     }
 }
 
+impl Drop for Spi {
+    fn drop(&mut self) {
+        self.regs().spcr().write(|w| w.spe().clear_bit());
+    }
+}
+
 /// Returns `(CPOL, CPHA)` for an SPI mode.
 fn polarity_phase(mode: SpiMode) -> (bool, bool) {
     match mode {
@@ -288,26 +276,4 @@ fn apply_mode(regs: &Regs, mode: SpiMode) {
 
     regs.spcr()
         .modify(|_, w| w.cpol().bit(cpol).cpha().bit(cpha));
-}
-
-/// Drives the chip-select pin, where `high` deasserts it.
-fn write_cs(high: bool) {
-    interrupts::free(|| {
-        let port = CS_PORT as *mut u8;
-
-        // SAFETY: `CS_PORT` is the data register of the port that holds the
-        // validated CS pin. The read-modify-write only changes `CS_BIT`, and
-        // it runs with interrupts disabled.
-        unsafe {
-            let mut value = core::ptr::read_volatile(port);
-
-            if high {
-                value |= 1 << CS_BIT;
-            } else {
-                value &= !(1 << CS_BIT);
-            }
-
-            core::ptr::write_volatile(port, value);
-        }
-    });
 }
