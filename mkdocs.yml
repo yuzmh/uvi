@@ -1,0 +1,43 @@
+site_name: una
+site_description: A minimal, direct and fast embedded Rust framework
+site_author: una contributors
+repo_url: https://github.com/una-rs/una
+repo_name: una-rs/una
+edit_uri: edit/main/docs/
+use_directory_urls: true
+
+theme:
+  name: readthedocs
+  highlightjs: true
+  hljs_languages:
+    - rust
+    - toml
+    - bash
+  navigation_depth: 2
+  collapse_navigation: false
+
+nav:
+  - Overview: index.md
+  - Installation: install.md
+  - Concepts: concepts.md
+  - GPIO: gpio.md
+  - Time: time.md
+  - Serial buses: serial.md
+  - Analog: analog.md
+  - Memory: memory.md
+  - System: system.md
+  - Interrupts and entry points: interrupts.md
+  - Features and support: features.md
+  - License: license.md
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - def_list
+  - fenced_code
+  - tables
+  - toc:
+      permalink: true
+      toc_depth: 3
+
+copyright: Copyright &copy; 2026 una contributors. MIT licensed.

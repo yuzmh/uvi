@@ -1,11 +1,29 @@
 # una
 
-`una` is a minimal embedded Rust framework. It combines an Arduino-like top
-level with a deliberately thin, direct register layer.
+`una` is a minimal embedded Rust framework for AVR microcontrollers. It combines
+a small, direct public API with a zero-cost register layer that is designed to
+be extended to other embedded architectures.
+
+The framework currently supports the **ATmega328P** (Arduino Uno) and
+**ATmega2560** (Arduino Mega 2560).
+
+## Design
+
+- `#![no_std]`, no heap, no `alloc`, no hidden scheduler.
+- Low-level register operations in `una-hal`; ownership, validation, units, and
+  errors in `una-core`.
+- Compile-time configuration and static dispatch.
+- Exclusive pin ownership with compile-time pin validation.
+- Direct register access with a deliberate PAC escape hatch.
+- Small Flash, SRAM, and stack footprints.
+
+## Quick start
 
 ```rust
 #![no_std]
 #![no_main]
+
+use core::panic::PanicInfo;
 
 use una::{Mode, Pin, Timer, Units, pin, setup, update};
 
@@ -28,76 +46,44 @@ fn update(state: &mut State) {
         state.led.toggle();
     }
 }
+
+#[panic_handler]
+fn panic(_: &PanicInfo) -> ! {
+    loop {}
+}
 ```
 
-This example requires the `timer` feature in addition to an MCU feature.
-`pin!(13, Mode::Output)` validates the pin number at compile time and panics
-only if the pin is already owned at run time.
+`pin!(13, Mode::Output)` checks the board pin number at compile time.
 
 ## Workspace
 
 | Crate | Responsibility |
 | --- | --- |
-| `una` | Small public facade and re-exports |
-| `una-core` | High-level API, typed units, errors, scheduling |
-| `una-hal` | Low-level, zero-cost register operations |
+| `una` | Public facade, MCU selection, feature forwarding |
+| `una-core` | High-level drivers, units, errors, scheduling |
+| `una-hal` | Low-level zero-cost register operations |
 | `una-macros` | Entry points, interrupt bindings, compile-time checks |
 
-`una-core` owns the public types and policies. `una-hal` contains only raw
-operations with plain integers and small handles, so further architectures can
-be added behind the same interfaces. See `docs/arch.md`, `docs/caps.md`, and
-`docs/roadmap.md`.
-
-## Toolchain
-
-The repository pins a nightly toolchain with `rust-src`. AVR linking needs an
-AVR GCC toolchain; `scripts/tool.sh` documents one way to obtain it without
-root.
-
-Build an example:
-
-```sh
-cd examples/uno-blink
-cargo build --release
-```
-
-Run it in QEMU:
-
-```sh
-qemu-system-avr -M arduino-uno \
-  -bios target/avr-none/release/uno-blink.elf \
-  -serial stdio -display none
-```
-
 ## Features
+
+Default features are `gpio`, `delay`, `clock`, `uart`, `spi`, `i2c`, `adc`,
+`pwm`, `eeprom`, `watchdog`, and `power`. The `timer` and `flash` features are
+opt-in: the time base reserves Timer0, and flash writes require the
+boot-loader section.
 
 Exactly one MCU feature must be selected for firmware:
 
 - `atmega328p`
 - `atmega2560`
 
-Default functionality is `gpio`, `delay`, `clock`, `uart`, `spi`, `i2c`, `adc`,
-`pwm`, `eeprom`, `watchdog`, and `power`. `timer` and `flash` are opt-in
-because the time base reserves Timer0 and flash writes require the boot-loader
-section.
+## Documentation
 
-## Checks
+The user manual is built with MkDocs and the Read the Docs theme:
 
 ```sh
-cargo test -p una-core
-cargo clippy --workspace --all-targets --all-features -- \
-  -D warnings -W clippy::pedantic -W clippy::nursery
-scripts/check.sh
+mkdocs serve
 ```
 
-`scripts/check.sh` additionally builds both AVR targets, all feature
-combinations, examples, firmware sizes, and QEMU smoke tests.
+## License
 
-## Design rules
-
-- No heap, no `alloc`, no hidden scheduler, no runtime dispatch.
-- Low-level HAL, high-level core, tiny facade.
-- Register access is direct and volatile; unused drivers contribute no code.
-- Pins and peripherals have exclusive ownership.
-- Invalid dynamic values return compact errors; static mistakes are compile
-  errors.
+MIT. See `LICENSE`.
