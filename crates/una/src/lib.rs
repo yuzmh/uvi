@@ -31,6 +31,30 @@ pub use una_core::delay::delay;
 #[cfg(all(feature = "time", target_arch = "avr"))]
 pub use una_core::time::{HwTimer, Instant, Timer};
 
+#[cfg(all(feature = "uart", target_arch = "avr"))]
+pub use una_core::uart::Uart;
+
+#[cfg(all(feature = "spi", target_arch = "avr"))]
+pub use una_core::spi::{Spi, SpiMode, SpiPins};
+
+#[cfg(all(feature = "i2c", target_arch = "avr"))]
+pub use una_core::i2c::I2c;
+
+#[cfg(all(feature = "adc", target_arch = "avr"))]
+pub use una_core::adc::Adc;
+
+#[cfg(all(feature = "pwm", target_arch = "avr"))]
+pub use una_core::pwm::Pwm;
+
+#[cfg(all(feature = "ee", target_arch = "avr"))]
+pub use una_core::eep::Eeprom;
+
+#[cfg(all(feature = "wdt", target_arch = "avr"))]
+pub use una_core::watchdog::Watchdog;
+
+#[cfg(all(feature = "pwr", target_arch = "avr"))]
+pub use una_core::power::{Peripheral, Power, SleepMode};
+
 #[cfg(target_arch = "avr")]
 pub use una_hal::irq;
 #[cfg(target_arch = "avr")]
