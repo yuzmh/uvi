@@ -11,8 +11,8 @@ use syn::ItemFn;
 use crate::util::{self, UpdateKind};
 
 /// Renames the setup function to `__una_setup`.
-pub(crate) fn setup(args: TokenStream, mut function: ItemFn) -> syn::Result<TokenStream> {
-    util::reject_args(&args, "setup")?;
+pub fn setup(args: &TokenStream, mut function: ItemFn) -> syn::Result<TokenStream> {
+    util::reject_args(args, "setup")?;
     util::check_common_signature(&function, "setup", false)?;
     util::check_no_inputs(&function, "setup")?;
 
@@ -26,8 +26,8 @@ pub(crate) fn setup(args: TokenStream, mut function: ItemFn) -> syn::Result<Toke
 }
 
 /// Renames the update function and emits the `main` entry wrapper.
-pub(crate) fn update(args: TokenStream, mut function: ItemFn) -> syn::Result<TokenStream> {
-    util::reject_args(&args, "update")?;
+pub fn update(args: &TokenStream, mut function: ItemFn) -> syn::Result<TokenStream> {
+    util::reject_args(args, "update")?;
     util::check_common_signature(&function, "update", false)?;
     util::check_unit_return(&function, "update")?;
 
@@ -67,8 +67,8 @@ pub(crate) fn update(args: TokenStream, mut function: ItemFn) -> syn::Result<Tok
 }
 
 /// Exports a user-written entry point as `main` in `.init9`.
-pub(crate) fn main(args: TokenStream, mut function: ItemFn) -> syn::Result<TokenStream> {
-    util::reject_args(&args, "main")?;
+pub fn main(args: &TokenStream, mut function: ItemFn) -> syn::Result<TokenStream> {
+    util::reject_args(args, "main")?;
     util::check_common_signature(&function, "main", true)?;
     util::check_no_inputs(&function, "main")?;
     util::check_never_return(&function, "main")?;

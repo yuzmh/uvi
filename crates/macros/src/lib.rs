@@ -43,7 +43,7 @@ fn expand(result: syn::Result<proc_macro2::TokenStream>) -> TokenStream {
 #[proc_macro_attribute]
 pub fn setup(args: TokenStream, input: TokenStream) -> TokenStream {
     let function = parse_macro_input!(input as syn::ItemFn);
-    expand(entry::setup(args.into(), function))
+    expand(entry::setup(&args.into(), function))
 }
 
 /// Marks the repeated update function and emits the firmware entry point.
@@ -81,7 +81,7 @@ pub fn setup(args: TokenStream, input: TokenStream) -> TokenStream {
 #[proc_macro_attribute]
 pub fn update(args: TokenStream, input: TokenStream) -> TokenStream {
     let function = parse_macro_input!(input as syn::ItemFn);
-    expand(entry::update(args.into(), function))
+    expand(entry::update(&args.into(), function))
 }
 
 /// Exports a manually written entry point.
@@ -95,7 +95,7 @@ pub fn update(args: TokenStream, input: TokenStream) -> TokenStream {
 #[proc_macro_attribute]
 pub fn main(args: TokenStream, input: TokenStream) -> TokenStream {
     let function = parse_macro_input!(input as syn::ItemFn);
-    expand(entry::main(args.into(), function))
+    expand(entry::main(&args.into(), function))
 }
 
 /// Binds a hardware interrupt handler to a vector name.
@@ -119,7 +119,7 @@ pub fn main(args: TokenStream, input: TokenStream) -> TokenStream {
 #[proc_macro_attribute]
 pub fn irq(args: TokenStream, input: TokenStream) -> TokenStream {
     let function = parse_macro_input!(input as syn::ItemFn);
-    expand(irq::expand(args.into(), function))
+    expand(irq::expand(args.into(), &function))
 }
 
 /// Reports that CPU traps do not exist on classic AVR.

@@ -35,6 +35,7 @@ impl Schedule {
     ///
     /// A zero period is treated as one millisecond so the schedule cannot
     /// become a busy loop.
+    #[must_use]
     #[inline]
     pub const fn every(now: u32, period_ms: u32) -> Self {
         let period = if period_ms > PERIOD_MASK {
@@ -52,6 +53,7 @@ impl Schedule {
     }
 
     /// Starts a one-shot schedule that expires after `delay_ms`.
+    #[must_use]
     #[inline]
     pub const fn after(now: u32, delay_ms: u32) -> Self {
         let delay = if delay_ms > PERIOD_MASK {
@@ -67,25 +69,29 @@ impl Schedule {
     }
 
     /// Returns `true` if the schedule is active.
-    #[inline(always)]
+    #[must_use]
+    #[inline]
     pub const fn is_active(self) -> bool {
         self.period & ACTIVE != 0
     }
 
     /// Returns `true` if the schedule repeats.
-    #[inline(always)]
+    #[must_use]
+    #[inline]
     pub const fn is_periodic(self) -> bool {
         self.period & PERIODIC != 0
     }
 
     /// Returns the configured period or one-shot delay in milliseconds.
-    #[inline(always)]
+    #[must_use]
+    #[inline]
     pub const fn period_ms(self) -> u32 {
         self.period & PERIOD_MASK
     }
 
     /// Returns the absolute deadline in the wrapping clock's ticks.
-    #[inline(always)]
+    #[must_use]
+    #[inline]
     pub const fn deadline(self) -> u32 {
         self.next
     }
@@ -97,7 +103,7 @@ impl Schedule {
     /// is resynchronized to `now + period` instead of firing repeatedly in a
     /// tight loop. A one-shot schedule becomes inactive after firing.
     #[inline]
-    pub fn ready(&mut self, now: u32) -> bool {
+    pub const fn ready(&mut self, now: u32) -> bool {
         if !self.is_active() {
             return false;
         }
@@ -123,7 +129,7 @@ impl Schedule {
 
     /// Restarts the schedule from `now`, preserving its period and kind.
     #[inline]
-    pub fn reset(&mut self, now: u32) {
+    pub const fn reset(&mut self, now: u32) {
         let period = self.period_ms();
 
         self.next = now.wrapping_add(period);
@@ -132,7 +138,7 @@ impl Schedule {
 
     /// Stops the schedule until [`Schedule::reset`] or [`Schedule::set_period`].
     #[inline]
-    pub fn stop(&mut self) {
+    pub const fn stop(&mut self) {
         self.period &= !ACTIVE;
     }
 
@@ -140,7 +146,7 @@ impl Schedule {
     ///
     /// A zero period is treated as one millisecond for periodic schedules.
     #[inline]
-    pub fn set_period(&mut self, now: u32, period_ms: u32) {
+    pub const fn set_period(&mut self, now: u32, period_ms: u32) {
         let periodic = self.is_periodic();
         let mut period = if period_ms > PERIOD_MASK {
             PERIOD_MASK

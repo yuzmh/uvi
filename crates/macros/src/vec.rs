@@ -2,8 +2,8 @@
 //!
 //! The tables are generated from the avr-libc device headers:
 //!
-//! * ATmega328P: `avr/iom328p.h`
-//! * ATmega2560: `avr/iomxx0_1.h` (included by `avr/iom2560.h`)
+//! * `ATmega328P`: `avr/iom328p.h`
+//! * `ATmega2560`: `avr/iomxx0_1.h` (included by `avr/iom2560.h`)
 //!
 //! Each entry is the vector name without the `_vect_num` suffix and its
 //! numeric index. Vector 0 is the reset vector and is intentionally absent:
@@ -11,32 +11,32 @@
 
 /// The AVR microcontroller selected through Cargo features.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(crate) enum Mcu {
-    /// ATmega328P, as used by the Arduino Uno.
+pub enum Mcu {
+    /// `ATmega328P`, as used by the Arduino Uno.
     Atmega328p,
-    /// ATmega2560, as used by the Arduino Mega 2560.
+    /// `ATmega2560`, as used by the Arduino Mega 2560.
     Atmega2560,
 }
 
 impl Mcu {
     /// Returns the feature name of the selected MCU.
-    pub(crate) fn name(self) -> &'static str {
+    pub const fn name(self) -> &'static str {
         match self {
-            Mcu::Atmega328p => "atmega328p",
-            Mcu::Atmega2560 => "atmega2560",
+            Self::Atmega328p => "atmega328p",
+            Self::Atmega2560 => "atmega2560",
         }
     }
 
     /// Returns the interrupt vector table of the selected MCU.
     fn table(self) -> &'static [(&'static str, u8)] {
         match self {
-            Mcu::Atmega328p => ATMEGA328P_VECTORS,
-            Mcu::Atmega2560 => ATMEGA2560_VECTORS,
+            Self::Atmega328p => ATMEGA328P_VECTORS,
+            Self::Atmega2560 => ATMEGA2560_VECTORS,
         }
     }
 }
 
-/// ATmega328P interrupt vectors (25 peripheral vectors).
+/// `ATmega328P` interrupt vectors (25 peripheral vectors).
 static ATMEGA328P_VECTORS: &[(&str, u8)] = &[
     ("INT0", 1),
     ("INT1", 2),
@@ -65,7 +65,7 @@ static ATMEGA328P_VECTORS: &[(&str, u8)] = &[
     ("SPM_READY", 25),
 ];
 
-/// ATmega2560 interrupt vectors (56 peripheral vectors).
+/// `ATmega2560` interrupt vectors (56 peripheral vectors).
 static ATMEGA2560_VECTORS: &[(&str, u8)] = &[
     ("INT0", 1),
     ("INT1", 2),
@@ -126,7 +126,7 @@ static ATMEGA2560_VECTORS: &[(&str, u8)] = &[
 ];
 
 /// Looks up an interrupt vector number by name.
-pub(crate) fn lookup(mcu: Mcu, name: &str) -> Option<u8> {
+pub fn lookup(mcu: Mcu, name: &str) -> Option<u8> {
     mcu.table()
         .iter()
         .find(|(vector_name, _)| *vector_name == name)
@@ -137,7 +137,7 @@ pub(crate) fn lookup(mcu: Mcu, name: &str) -> Option<u8> {
 ///
 /// The `una` crate forwards its `atmega328p` and `atmega2560` features, so the
 /// macro crate always sees exactly the feature set of the firmware.
-pub(crate) fn selected_mcu() -> Result<Mcu, &'static str> {
+pub const fn selected_mcu() -> Result<Mcu, &'static str> {
     match (cfg!(feature = "atmega328p"), cfg!(feature = "atmega2560")) {
         (true, false) => Ok(Mcu::Atmega328p),
         (false, true) => Ok(Mcu::Atmega2560),

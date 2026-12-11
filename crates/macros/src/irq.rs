@@ -9,12 +9,12 @@ use crate::util;
 use crate::vec;
 
 /// Resolves the vector name and emits the `avr-interrupt` wrapper.
-pub(crate) fn expand(args: TokenStream, function: ItemFn) -> syn::Result<TokenStream> {
+pub fn expand(args: TokenStream, function: &ItemFn) -> syn::Result<TokenStream> {
     let name = parse_name(args, function.sig.ident.span())?;
 
-    util::check_common_signature(&function, "irq", true)?;
-    util::check_no_inputs(&function, "irq")?;
-    check_return(&function)?;
+    util::check_common_signature(function, "irq", true)?;
+    util::check_no_inputs(function, "irq")?;
+    check_return(function)?;
 
     let mcu = vec::selected_mcu()
         .map_err(|message| syn::Error::new(function.sig.ident.span(), message))?;
