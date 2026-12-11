@@ -14,20 +14,20 @@ una-hal.workspace = true
 una-macros.workspace = true
 
 [features]
-default = ["pin", "dly", "clk"]
+default = ["gpio", "delay", "clock"]
 
 atmega328p = ["una-core/atmega328p", "una-hal/atmega328p", "una-macros/atmega328p"]
 atmega2560 = ["una-core/atmega2560", "una-hal/atmega2560", "una-macros/atmega2560"]
 
-clk = ["una-core/clk"]
-pin = ["una-core/pin"]
-dly = ["una-core/dly"]
-time = ["una-core/time"]
+clock = ["una-core/clock"]
+gpio = ["una-core/gpio"]
+delay = ["una-core/delay"]
+timer = ["una-core/timer"]
 uart = ["una-core/uart"]
 spi = ["una-core/spi"]
 i2c = ["una-core/i2c"]
 adc = ["una-core/adc"]
 pwm = ["una-core/pwm"]
-ee = ["una-core/ee"]
-wdt = ["una-core/wdt"]
-pwr = ["una-core/pwr"]
+eeprom = ["una-core/eeprom"]
+watchdog = ["una-core/watchdog"]
+power = ["una-core/power"]

@@ -19,16 +19,16 @@ pub use una_core::{
 };
 pub use una_macros::{irq, main, ram, setup, trap, update};
 
-#[cfg(all(feature = "clk", target_arch = "avr"))]
+#[cfg(all(feature = "clock", target_arch = "avr"))]
 pub use una_core::clock::Clock;
 
-#[cfg(all(feature = "pin", target_arch = "avr"))]
+#[cfg(all(feature = "gpio", target_arch = "avr"))]
 pub use una_core::pin::{Mode, Pin};
 
-#[cfg(all(feature = "dly", target_arch = "avr"))]
+#[cfg(all(feature = "delay", target_arch = "avr"))]
 pub use una_core::delay::delay;
 
-#[cfg(all(feature = "time", target_arch = "avr"))]
+#[cfg(all(feature = "timer", target_arch = "avr"))]
 pub use una_core::time::{HwTimer, Instant, Timer};
 
 #[cfg(all(feature = "uart", target_arch = "avr"))]
@@ -46,13 +46,13 @@ pub use una_core::adc::Adc;
 #[cfg(all(feature = "pwm", target_arch = "avr"))]
 pub use una_core::pwm::Pwm;
 
-#[cfg(all(feature = "ee", target_arch = "avr"))]
+#[cfg(all(feature = "eeprom", target_arch = "avr"))]
 pub use una_core::eep::Eeprom;
 
-#[cfg(all(feature = "wdt", target_arch = "avr"))]
+#[cfg(all(feature = "watchdog", target_arch = "avr"))]
 pub use una_core::watchdog::Watchdog;
 
-#[cfg(all(feature = "pwr", target_arch = "avr"))]
+#[cfg(all(feature = "power", target_arch = "avr"))]
 pub use una_core::power::{Peripheral, Power, SleepMode};
 
 #[cfg(target_arch = "avr")]

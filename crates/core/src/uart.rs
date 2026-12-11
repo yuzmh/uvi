@@ -16,14 +16,14 @@ use crate::{Baud, Error, Result};
 const UBRR_MAX: u32 = 0x0FFF;
 
 /// Returns the configured CPU clock in hertz.
-#[cfg(feature = "clk")]
+#[cfg(feature = "clock")]
 #[inline]
 const fn cpu_hz() -> u32 {
     crate::clock::Clock::cpu().as_hz()
 }
 
 /// Returns the configured CPU clock in hertz.
-#[cfg(not(feature = "clk"))]
+#[cfg(not(feature = "clock"))]
 #[inline]
 const fn cpu_hz() -> u32 {
     una_hal::clock::CPU_HZ

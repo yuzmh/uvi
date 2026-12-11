@@ -34,7 +34,7 @@ fn update(state: &mut State) {
 }
 ```
 
-This example requires the `time` feature in addition to an MCU feature.
+This example requires the `timer` feature in addition to an MCU feature.
 
 ## Workspace
 
@@ -77,8 +77,8 @@ Exactly one MCU feature must be selected for firmware:
 - `atmega328p`
 - `atmega2560`
 
-Default functionality is `pin`, `dly`, and `clk`. Optional drivers are
-`time`, `uart`, `spi`, `i2c`, `adc`, `pwm`, `ee`, `wdt`, and `pwr`.
+Default functionality is `gpio`, `delay`, and `clock`. Optional drivers are
+`timer`, `uart`, `spi`, `i2c`, `adc`, `pwm`, `eeprom`, `watchdog`, and `power`.
 
 ## Checks
 

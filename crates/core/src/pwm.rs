@@ -146,7 +146,7 @@ impl Pwm {
     pub fn new(pin: Pin, freq: Frequency) -> Result<Self> {
         let (timer, channel) = hw::map(pin.number()).ok_or(Error::InvalidPin)?;
 
-        #[cfg(feature = "time")]
+        #[cfg(feature = "timer")]
         if timer == 0 {
             return Err(Error::Conflict);
         }

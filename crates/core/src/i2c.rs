@@ -29,14 +29,14 @@ const PRESCALERS: [(u8, u32); 4] = [(0, 1), (1, 4), (2, 16), (3, 64)];
 const MAX_SCL: u32 = 400_000;
 
 /// Returns the configured CPU clock in hertz.
-#[cfg(feature = "clk")]
+#[cfg(feature = "clock")]
 #[inline]
 const fn cpu_hz() -> u32 {
     crate::clock::Clock::cpu().as_hz()
 }
 
 /// Returns the configured CPU clock in hertz.
-#[cfg(not(feature = "clk"))]
+#[cfg(not(feature = "clock"))]
 #[inline]
 const fn cpu_hz() -> u32 {
     una_hal::clock::CPU_HZ

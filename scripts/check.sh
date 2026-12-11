@@ -26,12 +26,12 @@ cargo clippy --workspace --all-targets --all-features -- \
     -D warnings -W clippy::pedantic -W clippy::nursery
 
 echo "== AVR library builds =="
-mcu_build atmega328p atmega328p "pin,dly,clk"
-mcu_build atmega328p atmega328p "pin,dly,clk,time"
-mcu_build atmega328p atmega328p "pin,dly,clk,time,uart,spi,i2c,adc,pwm,ee,wdt,pwr"
-mcu_build atmega2560 atmega2560 "pin,dly,clk"
-mcu_build atmega2560 atmega2560 "pin,dly,clk,time"
-mcu_build atmega2560 atmega2560 "pin,dly,clk,time,uart,spi,i2c,adc,pwm,ee,wdt,pwr"
+mcu_build atmega328p atmega328p "gpio,delay,clock"
+mcu_build atmega328p atmega328p "gpio,delay,clock,timer"
+mcu_build atmega328p atmega328p "gpio,delay,clock,timer,uart,spi,i2c,adc,pwm,eeprom,watchdog,power"
+mcu_build atmega2560 atmega2560 "gpio,delay,clock"
+mcu_build atmega2560 atmega2560 "gpio,delay,clock,timer"
+mcu_build atmega2560 atmega2560 "gpio,delay,clock,timer,uart,spi,i2c,adc,pwm,eeprom,watchdog,power"
 
 echo "== examples =="
 for example in uno-gpio uno-manual uno-blink mega-blink uno-serial mega-serial uno-irq uno-selftest; do

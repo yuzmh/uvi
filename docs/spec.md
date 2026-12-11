@@ -47,7 +47,7 @@ Each raw module is feature-gated and architecture-gated. Current AVR modules:
 - `gpio`: pin map, mode, read, write, toggle.
 - `clock`: CPU frequency constants.
 - `delay`: busy-wait microseconds.
-- `time`: Timer0 millisecond source, Timer1 raw counter.
+- `time`: Timer0 millisecond source, Timer1 raw counter (`timer` feature).
 - `uart`, `spi`, `i2c`, `adc`, `pwm`: raw register operations.
 - `eep`, `watchdog`, `power`: raw system operations.
 - `irq`: critical sections and global interrupt control.
@@ -65,7 +65,7 @@ Unused drivers contribute no code.
   `irq::free`.
 - Pin ownership is a compact bitmap indexed by board pin number in the
   high-level core.
-- Timer0 is the time base when `time` is enabled; PWM on Timer0 returns
+- Timer0 is the time base when `timer` is enabled; PWM on Timer0 returns
   `Error::Conflict`.
 - Timer1 is shared between `HwTimer` and PWM; document the conflict.
 - No `unwrap`, `expect`, `panic!`, `todo!`, `unimplemented!`, or `allow`
@@ -86,6 +86,6 @@ cargo clippy --workspace --all-targets --all-features -- \
 
 export PATH="$HOME/.local/avr-toolchain/usr/bin:$PATH"
 RUSTFLAGS="-C target-cpu=atmega328p" cargo build -p una --target avr-none \
-  --release -F atmega328p,pin,dly,clk,time,uart,spi,i2c,adc,pwm,ee,wdt,pwr \
+  --release -F atmega328p,gpio,delay,clock,timer,uart,spi,i2c,adc,pwm,eeprom,watchdog,power \
   -Zbuild-std=core
 ```

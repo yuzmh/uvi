@@ -22,16 +22,16 @@ pub use err::{Error, Result};
 pub use sched::Schedule;
 pub use units::{Baud, Bytes, Current, Frequency, Percent, Power, Time, Units, Voltage};
 
-#[cfg(all(feature = "clk", target_arch = "avr"))]
+#[cfg(all(feature = "clock", target_arch = "avr"))]
 pub mod clock;
 
-#[cfg(all(feature = "pin", target_arch = "avr"))]
+#[cfg(all(feature = "gpio", target_arch = "avr"))]
 pub mod pin;
 
-#[cfg(all(feature = "dly", target_arch = "avr"))]
+#[cfg(all(feature = "delay", target_arch = "avr"))]
 pub mod delay;
 
-#[cfg(all(feature = "time", target_arch = "avr"))]
+#[cfg(all(feature = "timer", target_arch = "avr"))]
 pub mod time;
 
 #[cfg(all(feature = "uart", target_arch = "avr"))]
@@ -49,11 +49,11 @@ pub mod adc;
 #[cfg(all(feature = "pwm", target_arch = "avr"))]
 pub mod pwm;
 
-#[cfg(all(feature = "ee", target_arch = "avr"))]
+#[cfg(all(feature = "eeprom", target_arch = "avr"))]
 pub mod eep;
 
-#[cfg(all(feature = "wdt", target_arch = "avr"))]
+#[cfg(all(feature = "watchdog", target_arch = "avr"))]
 pub mod watchdog;
 
-#[cfg(all(feature = "pwr", target_arch = "avr"))]
+#[cfg(all(feature = "power", target_arch = "avr"))]
 pub mod power;
