@@ -125,7 +125,6 @@ impl Mode {
 #[derive(Debug)]
 pub struct Pin {
     hw: gpio::Pin,
-    number: u8,
     mode: Mode,
 }
 
@@ -147,6 +146,7 @@ impl Pin {
     /// [`Error::PinInUse`] when another handle owns the pin, and
     /// [`Error::UnsupportedMode`] when the mode is unavailable on the selected
     /// device.
+    #[inline]
     pub fn new(number: u8, mode: Mode) -> Result<Self> {
         let hw = gpio::map(number).ok_or(Error::InvalidPin)?;
 
@@ -156,7 +156,6 @@ impl Pin {
 
         let mut pin = Self {
             hw,
-            number,
             mode: Mode::Input,
         };
 
@@ -269,13 +268,13 @@ impl Pin {
     #[inline]
     #[must_use]
     pub const fn number(&self) -> u8 {
-        self.number
+        self.hw.number
     }
 }
 
 impl Drop for Pin {
     fn drop(&mut self) {
-        release(self.number);
+        release(self.hw.number);
     }
 }
 
@@ -314,6 +313,7 @@ impl<const N: u8> StaticPin<N> {
 }
 
 /// Claims a pin in the ownership bitmap.
+#[inline]
 fn claim(number: u8) -> bool {
     let byte = number as usize / 8;
     let flag = 1u8 << (number % 8);
@@ -332,6 +332,7 @@ fn claim(number: u8) -> bool {
 }
 
 /// Releases a pin from the ownership bitmap.
+#[inline]
 fn release(number: u8) {
     let byte = number as usize / 8;
     let flag = 1u8 << (number % 8);

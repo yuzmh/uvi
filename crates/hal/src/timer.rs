@@ -109,7 +109,11 @@ pub fn init() {
 #[inline]
 #[must_use]
 pub fn millis() -> u32 {
-    init();
+    // SAFETY: `READY` is a single byte. A stale `false` only runs the
+    // initialisation path again, which is idempotent.
+    if !unsafe { READY } {
+        init();
+    }
 
     irq::free(|| {
         // SAFETY: the read runs with interrupts disabled, so the ISR cannot
