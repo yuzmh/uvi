@@ -26,6 +26,9 @@ use avr_device as _;
 ))]
 compile_error!("select exactly one MCU feature: `atmega328p` or `atmega2560`");
 
+#[cfg(all(target_arch = "avr", feature = "atmega328p", feature = "atmega2560"))]
+compile_error!("`atmega328p` and `atmega2560` are mutually exclusive");
+
 #[cfg(target_arch = "avr")]
 pub mod clock;
 #[cfg(target_arch = "avr")]

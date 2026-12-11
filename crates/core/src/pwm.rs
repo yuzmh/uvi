@@ -6,7 +6,7 @@
 //! or changing the frequency while another channel shares the timer, returns
 //! [`Error::Conflict`].
 //!
-//! Timer0 is the millisecond time base when the `time` feature is enabled, so
+//! Timer0 is the millisecond time base when the `timer` feature is enabled, so
 //! its PWM pins return [`Error::Conflict`] in that configuration. Timer1 is
 //! also used by the `HwTimer` driver; do not drive a Timer1 PWM pin at the same
 //! time.
@@ -142,7 +142,7 @@ impl Pwm {
     /// Returns [`Error::InvalidPin`] for a pin without a compare channel,
     /// [`Error::InvalidFrequency`] when the timer cannot generate the request,
     /// and [`Error::Conflict`] when another channel owns the timer at a
-    /// different frequency or when Timer0 is reserved by the `time` feature.
+    /// different frequency or when Timer0 is reserved by the `timer` feature.
     pub fn new(pin: Pin, freq: Frequency) -> Result<Self> {
         let (timer, channel) = hw::map(pin.number()).ok_or(Error::InvalidPin)?;
 

@@ -48,12 +48,13 @@ the PWM section for the shared-resource caveat.
 
 `Mode` exposes `Input`, `Output`, `InputPullup`, `InputPulldown`, `Analog`,
 `OutputOpenDrain`, and `OutputOpenDrainPullup`. AVR has no internal pull-down,
-so `InputPulldown` returns `Error::UnsupportedMode`; the pin is released again
-before the error is returned. `Analog` disables the digital input buffer when
-the `adc` feature is enabled and the pin has an ADC channel. Open-drain modes
-are implemented by switching between output-low and high-impedance, optionally
-with the internal pull-up. `toggle` switches an open-drain pin between those
-two states.
+so `InputPulldown` returns `Error::UnsupportedMode`. In `Pin::new` the failed
+temporary handle releases the pin; in `Pin::mode` the previous mode stays active
+and the pin remains owned. `Analog` disables the digital input buffer when the
+`adc` feature is enabled and the pin has an ADC channel. Open-drain modes are
+implemented by switching between output-low and high-impedance, optionally with
+the internal pull-up. `toggle` switches an open-drain pin between those two
+states.
 
 ## Flash
 

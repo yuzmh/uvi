@@ -27,12 +27,12 @@ Status values used below:
 | Require an MCU feature | `implemented` | `crates/una/src/lib.rs` and `crates/hal/src/lib.rs` emit `compile_error!` when neither MCU feature is selected |
 | Default feature set | `implemented` | `default = ["gpio", "delay", "clock"]` in `crates/una/Cargo.toml` |
 | Feature forwarding | `implemented` | `una` forwards each driver feature to `una-core`; `una-core` forwards the corresponding raw module to `una-hal` |
-| `flash` feature | `future` | Declared in all three manifests and gated in `una-core::flash` / `una-hal::flash`, but no `Flash` type exists; enabling it in `una` currently fails to compile |
+| `flash` feature | `implemented` | `una_core::flash::Flash` / `una_hal::flash`; safe `read`, `unsafe` boot-section `erase_page`/`write_page`, page alignment and length validation; `scripts/check.sh` builds it on both MCUs |
 
-Selecting both MCU features is not supported. The facade/HAL only reject the
-"neither" case explicitly; selecting both produces duplicate definitions in
-`una-hal` (`PIN_COUNT`, `PIN_B`, `PIN_C`, `PIN_D`, `map`). The macro crate
-rejects both for `#[irq]`.
+Selecting both MCU features is rejected on AVR with a targeted
+`compile_error!` in `una`, `una-core`, and `una-hal`. Host-side
+`--all-features` tooling does not compile the AVR modules; the AVR targets
+always build with exactly one MCU feature in `scripts/check.sh`.
 
 ### 1.2 GPIO
 
@@ -47,6 +47,7 @@ Public facade: `una::{Pin, Mode}`. Core: `una_core::gpio`. HAL:
 | Push-pull output mode | `implemented` | `Mode::Output`; DDR = 1, PORT = 0 (starts low) |
 | Input with pull-up | `implemented with AVR limits` | `Mode::InputPullup`; DDR = 0, PORT = 1; uses the internal pull-up only |
 | Input with pull-down | `not applicable on ATmega328P/2560` | `Mode::InputPulldown`; `una_hal::gpio::configure` returns `false` and `Pin::mode` returns `Error::UnsupportedMode` |
+| Analog input | `implemented with AVR limits` | `Mode::Analog`; input mode with the digital buffer disabled when the `adc` feature is enabled and the pin has an ADC channel; otherwise `Error::UnsupportedMode` |
 | Open-drain output | `implemented with AVR limits` | `Mode::OutputOpenDrain`; emulated by switching DDR between 0 (released) and 1 with PORT = 0 (driven low) |
 | Open-drain output with pull-up | `implemented with AVR limits` | `Mode::OutputOpenDrainPullup`; released state is DDR = 0, PORT = 1; driven-low state is DDR = 1, PORT = 0 |
 | Drive high | `implemented` | `Pin::high()`; open-drain modes release the line, with pull-up for `OutputOpenDrainPullup` |
@@ -131,7 +132,7 @@ enabled because Timer0 is the millisecond time base.
 | EEPROM | `implemented with AVR limits` | `una_core::eeprom::Eeprom`; feature `eeprom`; 1024 bytes on the ATmega328P, 4096 bytes on the ATmega2560; byte `read`, `write`, `update`; blocking erase-and-write cycle (about 3.4 ms) |
 | EEPROM block access | `future` | Only byte access is exposed; a block helper or interrupt-driven API could be added |
 | EEPROM interrupt-driven writes | `future` | The driver polls the controller and blocks; it does not use the EEPROM-ready interrupt |
-| Flash program memory | `future` | `una_core::flash` and `una_hal::flash` are doc-only stubs; no `Flash` type; the `flash` feature is declared but `una::Flash` is unresolved; `SPM` must execute from the boot loader section |
+| Flash program memory | `implemented with AVR limits` | `una_core::flash::Flash`; feature `flash`; `read`, `len`, `page_size`; `unsafe erase_page`/`erase` and `write_page`/`write` require boot-section execution; page size 128/256 bytes |
 | Watchdog | `implemented with AVR limits` | `una_core::watchdog::Watchdog`; feature `watchdog`; reset output only, nominal 16 ms..8 s from the uncalibrated 128 kHz oscillator |
 | Watchdog interrupt mode | `future` | `start`, `timeout`, and `set` preserve an existing `WDIE` bit, but there is no API to enable or handle watchdog interrupts |
 | Sleep modes | `implemented with AVR limits` | `una_core::power::{Power, SleepMode}`; feature `power`; `Idle`, `AdcNoiseReduction`, `PowerDown`, `PowerSave`, `Standby`, `ExtendedStandby` map to `SMCR` values |
@@ -173,7 +174,7 @@ enabled because Timer0 is the millisecond time base.
 | `adc` | no | `Adc` | `implemented with AVR limits` |
 | `pwm` | no | `Pwm` | `implemented with AVR limits` |
 | `eeprom` | no | `Eeprom` | `implemented with AVR limits` |
-| `flash` | no | none; `una::Flash` is unresolved | `future` |
+| `flash` | no | `Flash` | `implemented with AVR limits` |
 | `watchdog` | no | `Watchdog` | `implemented with AVR limits` |
 | `power` | no | `Power`, `SleepMode`, `Peripheral` | `implemented with AVR limits` |
 | `atmega328p` | no | MCU selection | `implemented` |
@@ -257,12 +258,14 @@ no `Usb` type or `usb` feature.
 
 ### Flash program memory
 
-The AVR can read program memory with `LPM`/`ELPM` and write it with `SPM`, but
-`SPM` must execute from the boot loader section and depends on the boot
-section/fuse configuration. The repository has only doc-comment stubs in
-`crates/core/src/flash.rs` and `crates/hal/src/flash.rs`; there is no `Flash`
-type and the `flash` feature is not buildable through the facade. Flash support
-is therefore `future`.
+`Flash` reads program memory with `LPM`/`ELPM`. Page erase and write use `SPM`,
+which must execute from the boot-loader section and depends on the boot
+section/fuse configuration. The API is split accordingly: `read` is safe and
+range-checked, while `erase_page`/`write_page` (aliases `erase`/`write`) are
+`unsafe` and require page-aligned addresses and exact page-sized data. The HAL
+is in `crates/hal/src/flash.rs`; validation and the public type are in
+`crates/core/src/flash.rs`. The `flash` feature is built by `scripts/check.sh`
+on both MCUs.
 
 ### GPIO speed and drive strength
 
@@ -304,7 +307,7 @@ reimplemented.
 | `adc` | `map(pin) -> Option<channel>`, `init`, `select`, `disable`, `read` | `AVcc` reference, `/128` clock, 10-bit right-adjusted result, `DIDR` digital-input disable |
 | `pwm` | `map(pin) -> Option<(timer, channel)>`, `is_wide`, `configure`, `set_duty`, `set_com`, `stop` | 8-bit phase-correct `TOP = 255`; 16-bit fast PWM mode 14 with `ICR` as `TOP`; timer numbering 0..5; timer-wide frequency |
 | `eeprom` | `capacity`, `ready`, `wait_ready`, `read`, `write` | 1024/4096 bytes, `EEMPE`/`EEPE` timed sequence, roughly 3.4 ms blocking cycle |
-| `flash` | `capacity`, read, write/erase, busy/ready | Doc-only stub today; AVR `LPM`/`ELPM` and boot-section `SPM` would be the model |
+| `flash` | `capacity`, `page_size`, `read`, `erase_page`, `write_page` | AVR `LPM`/`ELPM` and boot-section `SPM`; 128/256-byte pages; bounded `SPMEN` polling |
 | `watchdog` | `read`, `config`, `set`, `feed`, `WDE`, `WDCE`, `WDIE` | `WDTCSR` timed unlock sequence, 128 kHz nominal oscillator, 16 ms..8 s prescaler table |
 | `power` | `sleep(mode)`, `set_pr0(mask, enabled)`, `set_pr1(mask, enabled)` | `SMCR` sleep-mode values, `PRR`/`PRR0`/`PRR1` masks |
 | `irq` | `enable`, `disable`, `are_enabled`, `free` | AVR `SREG`, `sei`, `cli`; critical sections save/restore the status register |
@@ -382,31 +385,11 @@ Results:
 - `./scripts/check.sh`: passed with `== all checks passed ==`. That script runs
   formatting, host tests, host clippy, AVR library builds for both MCUs, all
   examples, firmware-size checks, and QEMU smoke tests. Its full-driver builds
-  use the feature set `gpio,delay,clock,timer,uart,spi,i2c,adc,pwm,eeprom,watchdog,power`;
-  `flash` is absent from those builds.
-- Targeted AVR builds excluding `flash` also passed:
-  ```sh
-  RUSTFLAGS="-C target-cpu=atmega328p" cargo build -p una --target avr-none \
-      --release --no-default-features \
-      -F atmega328p,gpio,delay,clock,timer,uart,spi,i2c,adc,pwm,eeprom,watchdog,power \
-      -Zbuild-std=core
-
-  RUSTFLAGS="-C target-cpu=atmega2560" cargo build -p una --target avr-none \
-      --release --no-default-features \
-      -F atmega2560,gpio,delay,clock,timer,uart,spi,i2c,adc,pwm,eeprom,watchdog,power \
-      -Zbuild-std=core
-  ```
-- A build with `flash` was attempted and failed:
-  ```sh
-  RUSTFLAGS="-C target-cpu=atmega328p" cargo build -p una --target avr-none \
-      --release --no-default-features -F atmega328p,flash -Zbuild-std=core
-  ```
-  Result: `error[E0432]: unresolved import una_core::flash::Flash`. This is a
-  real gap, not a QEMU or toolchain limitation. Do not claim that `flash`
-  works.
-- A build with both MCU features was attempted and failed with duplicate
-  definitions in `una-hal` (`PIN_COUNT`, `PIN_B`, `PIN_C`, `PIN_D`, `map`).
-  Selecting exactly one MCU feature is required.
+  use the feature set
+  `gpio,delay,clock,timer,uart,spi,i2c,adc,pwm,eeprom,flash,watchdog,power`.
+- Targeted AVR full-feature builds pass for both MCUs, including `flash`.
+- Selecting both MCU features is rejected on AVR by targeted `compile_error!`
+  diagnostics in `una`, `una-core`, and `una-hal`.
 
 QEMU smoke output observed by `scripts/check.sh`:
 
@@ -435,26 +418,16 @@ UART, wrote and toggled GPIO pins, created a PWM channel, and exercised the
 compare interrupt fired, or that the PWM waveform is correct on a real board.
 No hardware execution was performed for this document.
 
-## 6. Known discrepancies
+## 6. Resolved discrepancies
 
-These are code/doc mismatches found while writing the matrix; the matrix above
-uses the source as the source of truth.
+The matrix above reflects the current source. Earlier gaps found while drafting
+it have been fixed:
 
-1. **`flash` is declared but not implemented.** `crates/una/src/lib.rs`
-   re-exports `una_core::flash::Flash`, but `crates/core/src/flash.rs` and
-   `crates/hal/src/flash.rs` contain only module documentation. Enabling the
-   `flash` feature fails with `E0432`. `README.md` omits `flash` from its
-   optional-driver list, and `scripts/check.sh` never builds it.
-2. **`pwm.rs` names the wrong feature.** `crates/core/src/pwm.rs` refers to a
-   `time` feature in its module documentation and in the `Pwm::new` error
-   documentation. The actual feature is `timer`.
-3. **Selecting both MCUs is not cleanly rejected.** The facade and HAL only
-   emit `compile_error!` when neither MCU feature is selected. Selecting both
-   produces duplicate definitions in `una-hal` instead of a targeted error.
-   The macro crate does reject both for `#[irq]`.
-4. **`docs/hw.md` is slightly too broad about `InputPulldown` release.**
-   `Pin::new(..., Mode::InputPulldown)` drops the temporary handle after the
-   error, so the ownership claim is released. Calling `Pin::mode` on an
-   existing handle leaves the previous mode active and keeps the pin claimed.
-   The hardware document says "the pin is released again before the error is
-   returned," which is only accurate for construction.
+1. `Flash` is implemented in `una-hal` and `una-core`; the `flash` feature is
+   built in `scripts/check.sh` on both MCUs.
+2. `Pwm` documentation uses the `timer` feature name.
+3. Selecting both MCU features is rejected on AVR with a targeted
+   `compile_error!`.
+4. `docs/hw.md` distinguishes pin construction from changing the mode of an
+   existing handle for `InputPulldown`.
+
