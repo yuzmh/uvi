@@ -8,12 +8,12 @@ macro_rules! servoirqs {
     ($frame:literal, $pulse:literal) => {
         #[unsafe(export_name = $frame)]
         pub extern "avr-interrupt" fn frame() {
-            crate::servobank::frame_tick();
+            crate::servo::bank::frame_tick();
         }
 
         #[unsafe(export_name = $pulse)]
         pub extern "avr-interrupt" fn pulse() {
-            crate::servobank::pulse_tick();
+            crate::servo::bank::pulse_tick();
         }
     };
 }

@@ -6,7 +6,7 @@
 use una_hal::clock::CPU_HZ;
 use una_hal::gpio;
 use una_hal::irq;
-use una_hal::timerclaim;
+use una_hal::timers;
 
 use crate::{Error, Result};
 
@@ -53,11 +53,11 @@ const TICKS_PER_US_Q10: u32 = CPU_HZ * 128 / 1_000_000;
 
 /// Keeps the frame handler alive through LTO.
 #[used]
-static KEEP_FRAME: extern "avr-interrupt" fn() = crate::servoirq::frame;
+static KEEP_FRAME: extern "avr-interrupt" fn() = crate::servo::irq::frame;
 
 /// Keeps the pulse handler alive through LTO.
 #[used]
-static KEEP_PULSE: extern "avr-interrupt" fn() = crate::servoirq::pulse;
+static KEEP_PULSE: extern "avr-interrupt" fn() = crate::servo::irq::pulse;
 
 /// Returns the `OCR1A` value for a 20 ms frame at divide-by-8.
 ///
@@ -116,7 +116,7 @@ pub fn add(hw: gpio::Pin) -> Result<u8> {
         unsafe { ACTIVE == 0 }
     });
 
-    if first && !timerclaim::claim(1) {
+    if first && !timers::claim(1) {
         return Err(Error::Conflict);
     }
 
@@ -160,7 +160,7 @@ pub fn add(hw: gpio::Pin) -> Result<u8> {
 
     if allocation.is_err() && first {
         una_hal::servo::stop();
-        timerclaim::release(1);
+        timers::release(1);
     }
 
     allocation
@@ -201,7 +201,7 @@ pub fn remove(slot: u8) {
 
             if ACTIVE == 0 {
                 una_hal::servo::stop();
-                timerclaim::release(1);
+                timers::release(1);
             }
         }
     });

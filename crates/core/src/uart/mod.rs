@@ -11,11 +11,15 @@
 //! beyond one ring buffer per USART instance. Baud rates are validated and
 //! converted in this layer; register access lives in the low-level HAL.
 
-use una_hal::irq;
+use una_hal::irq as interrupts;
 use una_hal::uart as hal;
 
+mod baud;
+mod irq;
+
+use self::baud::ubrr_value;
+
 use crate::gpio::{Mode, Pin};
-use crate::uartbaud::ubrr_value;
 use crate::{Baud, Error, Result};
 
 /// Ring-buffer capacity selectable at compile time.
@@ -189,7 +193,7 @@ unsafe fn tx_empty(id: u8) -> bool {
 fn reset(id: u8) {
     let index = slot(id);
 
-    irq::free(|| {
+    interrupts::free(|| {
         // SAFETY: index is in range and no interrupt can observe a partial
         // reset.
         unsafe {
@@ -363,7 +367,7 @@ impl Uart {
     /// receive errors as [`Uart::read`] when a buffered frame was corrupted.
     pub fn try_read(&mut self) -> Result<u8> {
         let id = self.id;
-        let frame = irq::free(|| {
+        let frame = interrupts::free(|| {
             // SAFETY: interrupts are disabled and the index is in range.
             unsafe {
                 if (*core::ptr::addr_of_mut!(RX_OVERFLOW))[slot(id)] {
@@ -415,7 +419,7 @@ impl Uart {
             return Ok(());
         }
 
-        let queued = irq::free(|| {
+        let queued = interrupts::free(|| {
             // SAFETY: interrupts are disabled and the index is in range.
             unsafe { tx_push(id, byte) }
         });

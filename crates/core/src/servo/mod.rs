@@ -16,7 +16,8 @@
 use crate::Result;
 use crate::gpio::Pin;
 
-use crate::servobank as bank;
+mod bank;
+mod irq;
 
 /// Number of servo channels the bank can drive.
 pub const SERVO_CHANNELS: usize = 8;
