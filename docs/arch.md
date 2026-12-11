@@ -70,6 +70,17 @@ pin stays claimed for the driver's lifetime. A second claim returns
 Timer-wide PWM frequency and channel counts are kept in a small static record.
 Conflicting frequencies return `Error::Conflict`.
 
+## Validation limits
+
+The QEMU `arduino-uno`/`arduino-mega-2560-v3` models are useful for checking
+startup, UART, GPIO writes, timer register programming, and firmware size. They
+do not model GPIO readback, Timer0/Timer2 compare interrupts, or general
+interrupt delivery reliably. `scripts/check.sh` therefore checks UART banners
+and the `uno-selftest` stages rather than claiming that the Timer0 interrupt ran
+in QEMU. The interrupt entry points are verified separately in the ELF with
+`avr-nm`/`avr-objdump`, and the scheduling logic is host-tested. Real-hardware
+timing still requires a board.
+
 ## Errors and allocation
 
 `Error` is a one-byte `repr(u8)` enum. Library code never formats, allocates,
