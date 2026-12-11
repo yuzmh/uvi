@@ -38,6 +38,8 @@ fn update(state: &mut State) {
 }
 ```
 
+This example requires the `timer` feature in addition to an MCU feature.
+
 ## Workspace
 
 | Crate | Responsibility |

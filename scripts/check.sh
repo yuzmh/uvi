@@ -7,24 +7,23 @@ source "$(dirname "$0")/env.sh"
 mcu_build() {
     local mcu="$1"
     local cpu="$2"
-    shift 2
-    local features="$1"
-    shift
+    local features="$3"
+    shift 3
 
     echo "== AVR $mcu: $features =="
     RUSTFLAGS="-C target-cpu=$cpu" \
-        cargo +nightly build -p una --target avr-none --release \
+        cargo build -p una --target avr-none --release \
         --no-default-features -F "$mcu,$features" -Zbuild-std=core "$@"
 }
 
 echo "== formatting =="
-cargo +nightly fmt --all -- --check
+cargo fmt --all -- --check
 
 echo "== host tests =="
-cargo +nightly test -p una-core
+cargo test -p una-core
 
 echo "== host clippy =="
-cargo +nightly clippy -p una-core --all-targets -- -D warnings
+cargo clippy -p una-core --all-targets -- -D warnings
 
 echo "== AVR library builds =="
 mcu_build atmega328p atmega328p "gpio,delay"
@@ -35,35 +34,48 @@ mcu_build atmega2560 atmega2560 "gpio,delay,timer"
 mcu_build atmega2560 atmega2560 "gpio,delay,timer,uart,spi,i2c,adc,pwm,eeprom,watchdog,power"
 
 echo "== examples =="
-for example in uno-blink mega-blink uno-serial; do
+for example in uno-blink mega-blink uno-serial mega-serial uno-selftest; do
     echo "-- $example"
-    (cd "examples/$example" && cargo +nightly build --release)
+    (cd "examples/$example" && cargo build --release)
 done
 
 echo "== firmware sizes =="
 for elf in \
     examples/uno-blink/target/avr-none/release/uno-blink.elf \
     examples/mega-blink/target/avr-none/release/mega-blink.elf \
-    examples/uno-serial/target/avr-none/release/uno-serial.elf
+    examples/uno-serial/target/avr-none/release/uno-serial.elf \
+    examples/uno-selftest/target/avr-none/release/uno-selftest.elf
 do
     if [[ -f "$elf" ]]; then
         avr-size "$elf"
     fi
 done
 
-echo "== QEMU smoke test =="
-output="$(
-    timeout 3 \
-        qemu-system-avr -M arduino-uno \
-        -bios examples/uno-serial/target/avr-none/release/uno-serial.elf \
-        -serial stdio -display none 2>/dev/null || true
-)"
-printf '%s' "$output" | head -c 120
-printf '\n'
+qemu_check() {
+    local machine="$1"
+    local elf="$2"
+    local expected="$3"
+    local output
 
-case "$output" in
-    *una*) echo "QEMU: firmware reached the update loop" ;;
-    *) echo "QEMU: expected UART output was not observed" >&2; exit 1 ;;
-esac
+    output="$(
+        timeout 3 qemu-system-avr -M "$machine" -bios "$elf" \
+            -serial stdio -display none 2>/dev/null || true
+    )"
+    printf '%s' "$output" | head -c 160
+    printf '\n'
+
+    case "$output" in
+        *"$expected"*) echo "QEMU $machine: observed '$expected'" ;;
+        *) echo "QEMU $machine: expected '$expected' was not observed" >&2; exit 1 ;;
+    esac
+}
+
+echo "== QEMU smoke tests =="
+qemu_check arduino-uno \
+    examples/uno-serial/target/avr-none/release/uno-serial.elf "una"
+qemu_check arduino-mega-2560-v3 \
+    examples/mega-serial/target/avr-none/release/mega-serial.elf "una mega"
+qemu_check arduino-uno \
+    examples/uno-selftest/target/avr-none/release/uno-selftest.elf "SELFTEST OK"
 
 echo "== all checks passed =="
