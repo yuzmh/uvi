@@ -34,35 +34,11 @@ pub use una_core::clock::Clock;
 #[cfg(all(feature = "gpio", target_arch = "avr"))]
 pub use una_core::gpio::{Mode, Pin};
 
-/// Creates a [`Pin`] and rejects an invalid pin number at compile time.
-///
-/// The pin number must be a constant expression. The macro expands to
-/// `Pin::new(number, mode)` and panics if the pin is already owned. Use
-/// [`Pin::new`] directly when a fallible runtime path is required.
-///
-/// ```
-/// use una::{pin, Mode};
-///
-/// let led = pin!(13, Mode::Output);
-/// # let _ = led;
-/// ```
 #[cfg(all(feature = "gpio", target_arch = "avr"))]
-#[macro_export]
-macro_rules! pin {
-    ($number:expr, $mode:expr) => {{
-        const _: () = assert!(
-            $crate::Pin::is_valid($number),
-            "una: pin number does not exist on the selected MCU"
-        );
+pub use una_core::pin;
 
-        match $crate::Pin::new($number, $mode) {
-            ::core::result::Result::Ok(pin) => pin,
-            ::core::result::Result::Err(_) => {
-                ::core::panic!("una: pin is already in use")
-            }
-        }
-    }};
-}
+#[cfg(all(feature = "gpio", target_arch = "avr"))]
+pub use una_core::pins;
 
 #[cfg(all(feature = "delay", target_arch = "avr"))]
 pub use una_core::delay::delay;

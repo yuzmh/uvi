@@ -4,6 +4,59 @@ use una_hal::gpio;
 
 use crate::{Error, Result};
 
+/// Creates a group of [`Pin`](crate::gpio::Pin) values with compile-time
+/// checked board numbers.
+///
+/// Each entry is `(number, mode)`. The result is an array, so it can be
+/// destructured directly. The pin numbers must be constant expressions.
+///
+/// ```ignore
+/// # use una_core::gpio::Mode;
+/// # use una_core::pins;
+/// let [led, button] = pins![
+///     (13, Mode::Output),
+///     (2, Mode::InputPullup),
+/// ];
+/// ```
+#[cfg(all(feature = "gpio", target_arch = "avr"))]
+#[macro_export]
+macro_rules! pins {
+    ($(($number:expr, $mode:expr)),+ $(,)?) => {{
+        [$( $crate::pin!($number, $mode) ),+]
+    }};
+}
+
+/// Creates a [`Pin`](crate::gpio::Pin) and rejects an invalid pin number at
+/// compile time.
+///
+/// The pin number must be a constant expression. The macro expands to
+/// [`Pin::new`](crate::gpio::Pin::new) and panics if the pin is already owned.
+/// Use `Pin::new` directly when a fallible runtime path is required.
+///
+/// ```ignore
+/// # use una_core::gpio::Mode;
+/// # use una_core::pin;
+/// let led = pin!(13, Mode::Output);
+/// # let _ = led;
+/// ```
+#[cfg(all(feature = "gpio", target_arch = "avr"))]
+#[macro_export]
+macro_rules! pin {
+    ($number:expr, $mode:expr) => {{
+        const _: () = assert!(
+            $crate::gpio::Pin::is_valid($number),
+            "una: pin number does not exist on the selected MCU"
+        );
+
+        match $crate::gpio::Pin::new($number, $mode) {
+            ::core::result::Result::Ok(pin) => pin,
+            ::core::result::Result::Err(_) => {
+                ::core::panic!("una: pin is already in use")
+            }
+        }
+    }};
+}
+
 /// Number of pins on the selected board.
 const PIN_COUNT: usize = gpio::PIN_COUNT as usize;
 

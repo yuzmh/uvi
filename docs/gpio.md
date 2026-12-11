@@ -86,6 +86,17 @@ The number must be a constant expression. An invalid number is a compile error.
 The macro expands to `Pin::new` and panics only if the pin is already owned at
 run time. Use `Pin::new` when a fallible path is required.
 
+Multiple pins can be claimed at once with `pins!`:
+
+```rust
+use una::{Mode, pins};
+
+let [led, button] = pins![
+    (13, Mode::Output),
+    (2, Mode::InputPullup),
+];
+```
+
 ## Board pin maps
 
 ### ATmega328P

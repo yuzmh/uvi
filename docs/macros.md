@@ -10,7 +10,8 @@
 | `#[irq(NAME)]` | attribute | Bind a hardware interrupt vector. |
 | `#[trap]` | attribute | Rejected on classic AVR. |
 | `#[ram]` | attribute | Rejected on classic AVR. |
-| `pin!` | function-like | Compile-time checked pin construction. |
+| `pin!` | function-like | Compile-time checked single pin. |
+| `pins!` | function-like | Compile-time checked group of pins. |
 
 ## `#[setup]`
 
@@ -114,6 +115,20 @@ against `Pin::is_valid`, then calls `Pin::new`. An invalid pin is a compile
 error; an ownership conflict panics at run time.
 
 Use `Pin::new` when the pin number is dynamic or when a `Result` is required.
+
+## `pins!`
+
+```rust
+use una::{Mode, pins};
+
+let [led, button] = pins![
+    (13, Mode::Output),
+    (2, Mode::InputPullup),
+];
+```
+
+Each entry is `(number, mode)`. Every number is checked at compile time. The
+result is an array of `Pin` values.
 
 ## Entry-point conflicts
 
