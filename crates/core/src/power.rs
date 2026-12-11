@@ -22,13 +22,16 @@ pub enum SleepMode {
     /// match, or the watchdog can wake the MCU. This is the lowest-power mode
     /// that retains memory.
     PowerDown = 2,
-    /// Stops the main clock but keeps timer counter 2 running.
+    /// Stops the main clock but keeps the asynchronous timer running.
+    ///
+    /// Timer counter 2 keeps running on the `ATmega328P` and `ATmega2560`;
+    /// timer counter 4 keeps running on the `ATmega32U4`.
     PowerSave = 3,
     /// Stops the main clock while the crystal oscillator keeps running, which
     /// allows a fast wake-up.
     Standby = 6,
-    /// Like [`SleepMode::Standby`] and additionally keeps timer counter 2
-    /// running.
+    /// Like [`SleepMode::Standby`] and additionally keeps the asynchronous
+    /// timer running.
     ExtendedStandby = 7,
 }
 
@@ -43,24 +46,26 @@ pub enum Peripheral {
     /// The two-wire (I2C) interface.
     Twi,
     /// USART 0.
+    #[cfg(any(feature = "atmega328p", feature = "atmega2560"))]
     Usart0,
     /// Timer/counter 0.
     Timer0,
     /// Timer/counter 1.
     Timer1,
     /// Timer/counter 2.
+    #[cfg(any(feature = "atmega328p", feature = "atmega2560"))]
     Timer2,
     /// Timer/counter 3.
-    #[cfg(feature = "atmega2560")]
+    #[cfg(any(feature = "atmega32u4", feature = "atmega2560"))]
     Timer3,
     /// Timer/counter 4.
-    #[cfg(feature = "atmega2560")]
+    #[cfg(any(feature = "atmega32u4", feature = "atmega2560"))]
     Timer4,
     /// Timer/counter 5.
     #[cfg(feature = "atmega2560")]
     Timer5,
     /// USART 1.
-    #[cfg(feature = "atmega2560")]
+    #[cfg(any(feature = "atmega32u4", feature = "atmega2560"))]
     Usart1,
     /// USART 2.
     #[cfg(feature = "atmega2560")]
@@ -107,7 +112,7 @@ impl Power {
             hw::set_pr0(peripheral.mask(), enabled);
         }
 
-        #[cfg(feature = "atmega2560")]
+        #[cfg(any(feature = "atmega32u4", feature = "atmega2560"))]
         {
             if peripheral.in_prr1() {
                 hw::set_pr1(peripheral.mask(), enabled);
@@ -133,6 +138,23 @@ impl Peripheral {
         }
     }
 
+    /// Returns the mask of the power-reduction bit on the `ATmega32U4`.
+    ///
+    /// `PRR0` and `PRR1` use independent bit numbering, so several entries
+    /// share a mask; [`Peripheral::in_prr1`] selects the register.
+    #[cfg(feature = "atmega32u4")]
+    const fn mask(self) -> u8 {
+        match self {
+            Self::Adc => 0x01,
+            Self::Usart1 => 0x02,
+            Self::Spi => 0x04,
+            Self::Timer1 | Self::Timer3 => 0x08,
+            Self::Timer0 => 0x20,
+            Self::Twi => 0x80,
+            Self::Timer4 => 0x10,
+        }
+    }
+
     /// Returns the mask of the power-reduction bit on the `ATmega2560`.
     ///
     /// `PRR0` and `PRR1` use independent bit numbering, so several entries
@@ -149,6 +171,12 @@ impl Peripheral {
             Self::Timer2 => 0x40,
             Self::Twi => 0x80,
         }
+    }
+
+    /// Returns `true` when the reduction bit lives in `PRR1`.
+    #[cfg(feature = "atmega32u4")]
+    const fn in_prr1(self) -> bool {
+        matches!(self, Self::Timer3 | Self::Timer4)
     }
 
     /// Returns `true` when the reduction bit lives in `PRR1`.

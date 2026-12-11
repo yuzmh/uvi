@@ -9,12 +9,18 @@
 
 #[cfg(all(
     target_arch = "avr",
-    not(any(feature = "atmega328p", feature = "atmega2560"))
+    not(any(feature = "atmega328p", feature = "atmega32u4", feature = "atmega2560"))
 ))]
-compile_error!("select exactly one MCU feature: `atmega328p` or `atmega2560`");
+compile_error!("select exactly one MCU feature: `atmega328p`, `atmega32u4` or `atmega2560`");
+
+#[cfg(all(target_arch = "avr", feature = "atmega328p", feature = "atmega32u4"))]
+compile_error!("`atmega328p` and `atmega32u4` are mutually exclusive");
 
 #[cfg(all(target_arch = "avr", feature = "atmega328p", feature = "atmega2560"))]
 compile_error!("`atmega328p` and `atmega2560` are mutually exclusive");
+
+#[cfg(all(target_arch = "avr", feature = "atmega32u4", feature = "atmega2560"))]
+compile_error!("`atmega32u4` and `atmega2560` are mutually exclusive");
 
 pub use una_core::{
     Baud, Bytes, Current, Error, Frequency, Percent, Power as ElectricPower, Result, Time, Units,

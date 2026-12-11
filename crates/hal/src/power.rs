@@ -42,7 +42,7 @@ pub fn sleep(mode: u8) {
 }
 
 /// Sets or clears `mask` in the power reduction register (`PRR` on the
-/// `ATmega328P`, `PRR0` on the `ATmega2560`).
+/// `ATmega328P`, `PRR0` on the `ATmega32U4` and `ATmega2560`).
 ///
 /// `enabled = true` sets the bits, which **removes** the clock and power from
 /// the matching peripherals. `mask` is a raw `PRR` bit mask; the peripheral to
@@ -57,7 +57,7 @@ pub fn set_pr0(mask: u8, enabled: bool) {
         #[cfg(feature = "atmega328p")]
         let register = cpu().prr();
 
-        #[cfg(feature = "atmega2560")]
+        #[cfg(any(feature = "atmega32u4", feature = "atmega2560"))]
         let register = cpu().prr0();
 
         let next = apply(register.read().bits(), mask, enabled);
@@ -68,18 +68,19 @@ pub fn set_pr0(mask: u8, enabled: bool) {
     });
 }
 
-/// Sets or clears `mask` in `PRR1` on the `ATmega2560`.
+/// Sets or clears `mask` in `PRR1` on the `ATmega32U4` and `ATmega2560`.
 ///
 /// `enabled = true` sets the bits, which **removes** the clock and power from
-/// the matching peripherals. `mask` is a raw `PRR1` bit mask covering timer
-/// counters 3..5 and USARTs 1..3. The peripheral to bit mapping is documented
-/// in `una-core`.
+/// the matching peripherals. `mask` is a raw `PRR1` bit mask. On the
+/// `ATmega2560` it covers timer counters 3..5 and USARTs 1..3; on the
+/// `ATmega32U4` it covers timer counters 3 and 4 and the USB controller. The
+/// peripheral to bit mapping is documented in `una-core`.
 ///
 /// # Side effects
 ///
 /// Runs inside a critical section so the read-modify-write cannot race with an
 /// interrupt that touches the same register.
-#[cfg(feature = "atmega2560")]
+#[cfg(any(feature = "atmega32u4", feature = "atmega2560"))]
 pub fn set_pr1(mask: u8, enabled: bool) {
     irq::free(|| {
         let register = cpu().prr1();

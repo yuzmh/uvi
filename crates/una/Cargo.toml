@@ -17,6 +17,7 @@ una-macros.workspace = true
 default = ["gpio", "delay", "clock"]
 
 atmega328p = ["una-core/atmega328p", "una-hal/atmega328p", "una-macros/atmega328p"]
+atmega32u4 = ["una-core/atmega32u4", "una-hal/atmega32u4", "una-macros/atmega32u4"]
 atmega2560 = ["una-core/atmega2560", "una-hal/atmega2560", "una-macros/atmega2560"]
 
 clock = ["una-core/clock"]

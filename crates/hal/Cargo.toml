@@ -15,6 +15,7 @@ avr-device = { workspace = true, optional = true }
 default = []
 
 atmega328p = ["dep:avr-device", "avr-device/atmega328p"]
+atmega32u4 = ["dep:avr-device", "avr-device/atmega32u4"]
 atmega2560 = ["dep:avr-device", "avr-device/atmega2560"]
 
 gpio = []

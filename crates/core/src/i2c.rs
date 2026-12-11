@@ -19,6 +19,10 @@ use crate::{Error, Frequency, Result};
 const PIN_NUMBERS: (u8, u8) = (18, 19);
 
 /// `(sda, scl)` Arduino pin numbers of the TWI peripheral.
+#[cfg(feature = "atmega32u4")]
+const PIN_NUMBERS: (u8, u8) = (2, 3);
+
+/// `(sda, scl)` Arduino pin numbers of the TWI peripheral.
 #[cfg(all(feature = "atmega2560", not(feature = "atmega328p")))]
 const PIN_NUMBERS: (u8, u8) = (20, 21);
 
@@ -112,8 +116,9 @@ pub struct I2c {
 impl I2c {
     /// Creates a TWI master.
     ///
-    /// `pins` is `(sda, scl)` and must be `(18, 19)` on the `ATmega328P` or
-    /// `(20, 21)` on the `ATmega2560`. Both pins are configured as inputs; the
+    /// `pins` is `(sda, scl)` and must be `(18, 19)` on the `ATmega328P`,
+    /// `(2, 3)` on the `ATmega32U4`, or `(20, 21)` on the `ATmega2560`. Both
+    /// pins are configured as inputs; the
     /// bus relies on external pull-up resistors and the peripheral drives the
     /// lines low itself.
     ///

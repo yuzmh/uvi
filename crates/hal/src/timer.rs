@@ -186,6 +186,14 @@ pub extern "avr-interrupt" fn timer0_compare_a() {
 }
 
 /// Timer0 compare-match A interrupt.
+#[cfg(feature = "atmega32u4")]
+#[unsafe(export_name = "__vector_21")]
+pub extern "avr-interrupt" fn timer0_compare_a() {
+    // SAFETY: this is the only writer of MILLIS.
+    unsafe { MILLIS = MILLIS.wrapping_add(1) }
+}
+
+/// Timer0 compare-match A interrupt.
 #[cfg(feature = "atmega2560")]
 #[unsafe(export_name = "__vector_21")]
 pub extern "avr-interrupt" fn timer0_compare_a() {

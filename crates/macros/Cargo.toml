@@ -19,4 +19,5 @@ syn.workspace = true
 [features]
 default = []
 atmega328p = []
+atmega32u4 = []
 atmega2560 = []
