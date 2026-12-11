@@ -11,7 +11,15 @@ const TICKS_PER_MS: u32 = CPU_HZ / 1_000;
 const PRESCALER: u32 = if TICKS_PER_MS / 64 <= 256 { 64 } else { 256 };
 
 /// Compare value for a 1 ms tick.
-const COMPARE: u8 = (TICKS_PER_MS / PRESCALER).saturating_sub(1) as u8;
+const COMPARE: u8 = {
+    let value = (TICKS_PER_MS / PRESCALER).saturating_sub(1);
+
+    if value > u8::MAX as u32 {
+        u8::MAX
+    } else {
+        value.to_le_bytes()[0]
+    }
+};
 
 /// `CS` value for prescaler 64.
 const CS_64: u8 = 0b011;
@@ -74,6 +82,7 @@ pub fn init() {
 
 /// Returns the wrapped millisecond counter.
 #[inline]
+#[must_use]
 pub fn millis() -> u32 {
     init();
 
@@ -102,6 +111,7 @@ pub fn hw_new() {
 ///
 /// Returns the clock-select bits and the actual frequency.
 #[inline]
+#[must_use]
 pub fn hw_set_freq(hz: u32) -> Option<(u8, u32)> {
     if hz == 0 || hz < CPU_HZ / 1024 {
         return None;
@@ -162,6 +172,7 @@ pub fn hw_reset() {
 
 /// Reads the Timer1 counter atomically.
 #[inline]
+#[must_use]
 pub fn hw_count() -> u16 {
     irq::free(|| timer1().tcnt1().read().bits())
 }
@@ -183,15 +194,15 @@ pub extern "avr-interrupt" fn timer0_compare_a() {
 }
 
 /// Returns the Timer0 register block.
-#[inline(always)]
-fn timer0() -> &'static tc0::RegisterBlock {
+#[inline]
+const fn timer0() -> &'static tc0::RegisterBlock {
     // SAFETY: TC0::ptr is a fixed, valid MMIO address.
     unsafe { &*TC0::ptr() }
 }
 
 /// Returns the Timer1 register block.
-#[inline(always)]
-fn timer1() -> &'static tc1::RegisterBlock {
+#[inline]
+const fn timer1() -> &'static tc1::RegisterBlock {
     // SAFETY: TC1::ptr is a fixed, valid MMIO address.
     unsafe { &*TC1::ptr() }
 }

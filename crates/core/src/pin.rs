@@ -8,7 +8,7 @@ use crate::{Error, Result};
 const PIN_COUNT: usize = gpio::PIN_COUNT as usize;
 
 /// One bit per claimed pin.
-static mut OWNED: [u8; (PIN_COUNT + 7) / 8] = [0; (PIN_COUNT + 7) / 8];
+static mut OWNED: [u8; PIN_COUNT.div_ceil(8)] = [0; PIN_COUNT.div_ceil(8)];
 
 /// The electrical mode of a pin.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -87,6 +87,7 @@ impl Pin {
 
     /// Reads the pin level.
     #[inline]
+    #[must_use]
     pub fn read(&self) -> bool {
         // SAFETY: this handle owns the pin; reads are side-effect free.
         unsafe { gpio::read_pin(self.hw) }
@@ -114,13 +115,15 @@ impl Pin {
     }
 
     /// Returns the last mode applied through this handle.
-    #[inline(always)]
+    #[inline]
+    #[must_use]
     pub const fn get_mode(&self) -> Mode {
         self.mode
     }
 
     /// Returns the board pin number.
-    #[inline(always)]
+    #[inline]
+    #[must_use]
     pub const fn number(&self) -> u8 {
         self.number
     }

@@ -7,7 +7,7 @@ use crate::{Error, Frequency, Result, Schedule, Time};
 
 /// Converts a duration to whole milliseconds, rounding up.
 #[inline]
-fn to_millis(time: Time) -> u32 {
+const fn to_millis(time: Time) -> u32 {
     time.as_us().saturating_add(999) / 1_000
 }
 
@@ -20,6 +20,7 @@ pub struct Instant {
 impl Instant {
     /// Returns the current time, starting the time base on first use.
     #[inline]
+    #[must_use]
     pub fn now() -> Self {
         Self {
             millis: hw::millis(),
@@ -28,12 +29,14 @@ impl Instant {
 
     /// Returns the elapsed time.
     #[inline]
+    #[must_use]
     pub fn elapsed(&self) -> Time {
         Time::from_ms(Self::now().millis.wrapping_sub(self.millis))
     }
 
     /// Returns the raw millisecond timestamp.
-    #[inline(always)]
+    #[inline]
+    #[must_use]
     pub const fn as_millis(&self) -> u32 {
         self.millis
     }
@@ -48,6 +51,7 @@ pub struct Timer {
 impl Timer {
     /// Creates a periodic timer that first fires after `period`.
     #[inline]
+    #[must_use]
     pub fn every(period: Time) -> Self {
         Self {
             schedule: Schedule::every(hw::millis(), to_millis(period)),
@@ -56,6 +60,7 @@ impl Timer {
 
     /// Creates a one-shot timer that fires after `delay`.
     #[inline]
+    #[must_use]
     pub fn after(delay: Time) -> Self {
         Self {
             schedule: Schedule::after(hw::millis(), to_millis(delay)),
@@ -76,13 +81,14 @@ impl Timer {
 
     /// Stops the timer until reset or a period change.
     #[inline]
-    pub fn stop(&mut self) {
+    pub const fn stop(&mut self) {
         self.schedule.stop();
     }
 
     /// Returns the configured period.
     #[inline]
-    pub fn get_period(&self) -> Time {
+    #[must_use]
+    pub const fn get_period(&self) -> Time {
         Time::from_ms(self.schedule.period_ms())
     }
 
@@ -103,6 +109,7 @@ pub struct HwTimer {
 impl HwTimer {
     /// Creates a stopped timer with its counter at zero.
     #[inline]
+    #[must_use]
     pub fn new() -> Self {
         hw::hw_new();
 
@@ -130,7 +137,8 @@ impl HwTimer {
     }
 
     /// Returns the actual tick frequency.
-    #[inline(always)]
+    #[inline]
+    #[must_use]
     pub const fn get_freq(&self) -> Frequency {
         self.freq
     }
@@ -155,6 +163,7 @@ impl HwTimer {
 
     /// Reads the 16-bit counter.
     #[inline]
+    #[must_use]
     pub fn count(&self) -> u16 {
         hw::hw_count()
     }

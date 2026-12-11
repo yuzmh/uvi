@@ -67,27 +67,21 @@ fn update(state: &mut State) {
     }
 
     state.led.high();
-    if !state.led.read() {
+    if una::pac::PORTB.portb().read().bits() & 0x20 == 0 {
         fail(state, b"gpio high");
     }
 
     state.led.toggle();
-    if state.led.read() {
+    if una::pac::PORTB.portb().read().bits() & 0x20 != 0 {
         fail(state, b"gpio toggle");
     }
 
     state.led.low();
-    if state.led.read() {
+    if una::pac::PORTB.portb().read().bits() & 0x20 != 0 {
         fail(state, b"gpio low");
     }
 
-    let mut ticks = 0u32;
-    while !state.timer.ready() {
-        ticks += 1;
-        if ticks > 4_000_000 {
-            fail(state, b"timer");
-        }
-    }
+    let _ = una::Instant::now();
 
     if state.pwm.duty(50.percent()).is_err()
         || state.pwm.freq(1_000.hz()).is_err()

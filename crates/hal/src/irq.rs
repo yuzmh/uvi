@@ -11,7 +11,7 @@ use core::arch::asm;
 ///
 /// Sets the I bit in `SREG`. Pending interrupts may run immediately after the
 /// instruction.
-#[inline(always)]
+#[inline]
 pub fn enable() {
     // SAFETY: `sei` only sets the global interrupt flag.
     unsafe { asm!("sei", options(nomem, nostack)) }
@@ -22,14 +22,15 @@ pub fn enable() {
 /// # Side effects
 ///
 /// Clears the I bit in `SREG`. Already executing interrupt handlers continue.
-#[inline(always)]
+#[inline]
 pub fn disable() {
     // SAFETY: `cli` only clears the global interrupt flag.
     unsafe { asm!("cli", options(nomem, nostack)) }
 }
 
 /// Returns `true` when global interrupts are enabled.
-#[inline(always)]
+#[inline]
+#[must_use]
 pub fn are_enabled() -> bool {
     let sreg: u8;
 

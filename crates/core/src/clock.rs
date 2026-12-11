@@ -8,19 +8,22 @@ pub struct Clock;
 
 impl Clock {
     /// Returns the CPU clock frequency.
-    #[inline(always)]
+    #[inline]
+    #[must_use]
     pub const fn cpu() -> Frequency {
         Frequency::from_hz(una_hal::clock::CPU_HZ)
     }
 
     /// Returns the peripheral bus frequency.
-    #[inline(always)]
+    #[inline]
+    #[must_use]
     pub const fn bus() -> Frequency {
         Self::cpu()
     }
 
     /// Returns the number of CPU cycles in one microsecond.
-    #[inline(always)]
+    #[inline]
+    #[must_use]
     pub const fn cycles_per_us() -> u32 {
         una_hal::clock::cycles_per_us()
     }

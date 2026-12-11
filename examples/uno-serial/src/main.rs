@@ -18,9 +18,10 @@ fn setup() -> State {
     let Ok(rx) = Pin::new(0, Mode::Input) else {
         halt();
     };
-    let Ok(serial) = Uart::new(0, (tx, rx), 9_600.baud()) else {
+    let Ok(mut serial) = Uart::new(0, (tx, rx), 9_600.baud()) else {
         halt();
     };
+    let _ = serial.write_all(b"una\r\n");
 
     State {
         serial,

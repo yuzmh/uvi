@@ -51,6 +51,7 @@ pub struct Pin {
 
 /// Maps an Arduino-style pin number to its register location.
 #[cfg(feature = "atmega328p")]
+#[must_use]
 pub const fn map(number: u8) -> Option<Pin> {
     match number {
         0..=7 => Some(Pin {
@@ -71,6 +72,7 @@ pub const fn map(number: u8) -> Option<Pin> {
 
 /// Maps an Arduino-style pin number to its register location.
 #[cfg(feature = "atmega2560")]
+#[must_use]
 pub const fn map(number: u8) -> Option<Pin> {
     let (port, bit) = match number {
         0 => (PIN_E, 0),
@@ -177,6 +179,7 @@ pub unsafe fn write_pin(pin: Pin, high: bool) {
 ///
 /// The caller must own the pin and ensure no other driver accesses its port.
 #[inline]
+#[must_use]
 pub unsafe fn read_pin(pin: Pin) -> bool {
     // SAFETY: `pin.port` is a validated `PINx` register address.
     unsafe { read(pin.port) & pin.mask != 0 }
@@ -198,7 +201,7 @@ pub unsafe fn toggle(pin: Pin) {
 /// # Safety
 ///
 /// `address` must be a valid data-space register.
-#[inline(always)]
+#[inline]
 unsafe fn read(address: u16) -> u8 {
     // SAFETY: guaranteed by the caller.
     unsafe { core::ptr::read_volatile(address as *const u8) }
@@ -209,7 +212,7 @@ unsafe fn read(address: u16) -> u8 {
 /// # Safety
 ///
 /// `address` must be a valid, writable data-space register.
-#[inline(always)]
+#[inline]
 unsafe fn write(address: u16, value: u8) {
     // SAFETY: guaranteed by the caller.
     unsafe { core::ptr::write_volatile(address as *mut u8, value) }
