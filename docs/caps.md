@@ -168,15 +168,15 @@ enabled because Timer0 is the millisecond time base.
 | `delay` | yes | `delay` | `implemented with AVR limits` |
 | `clock` | yes | `Clock` | `implemented with AVR limits` |
 | `timer` | no | `Instant`, `Timer`, `HwTimer` | `implemented with AVR limits` |
-| `uart` | no | `Uart` | `implemented with AVR limits` |
-| `spi` | no | `Spi`, `SpiPins`, `SpiMode` | `implemented with AVR limits` |
-| `i2c` | no | `I2c` | `implemented with AVR limits` |
-| `adc` | no | `Adc` | `implemented with AVR limits` |
-| `pwm` | no | `Pwm` | `implemented with AVR limits` |
-| `eeprom` | no | `Eeprom` | `implemented with AVR limits` |
+| `uart` | yes | `Uart` | `implemented with AVR limits` |
+| `spi` | yes | `Spi`, `SpiPins`, `SpiMode` | `implemented with AVR limits` |
+| `i2c` | yes | `I2c` | `implemented with AVR limits` |
+| `adc` | yes | `Adc` | `implemented with AVR limits` |
+| `pwm` | yes | `Pwm` | `implemented with AVR limits` |
+| `eeprom` | yes | `Eeprom` | `implemented with AVR limits` |
 | `flash` | no | `Flash` | `implemented with AVR limits` |
-| `watchdog` | no | `Watchdog` | `implemented with AVR limits` |
-| `power` | no | `Power`, `SleepMode`, `Peripheral` | `implemented with AVR limits` |
+| `watchdog` | yes | `Watchdog` | `implemented with AVR limits` |
+| `power` | yes | `Power`, `SleepMode`, `Peripheral` | `implemented with AVR limits` |
 | `atmega328p` | no | MCU selection | `implemented` |
 | `atmega2560` | no | MCU selection | `implemented` |
 

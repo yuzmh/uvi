@@ -30,9 +30,10 @@ Exactly one MCU feature is required for firmware:
 atmega328p atmega2560
 ```
 
-Default high-level functionality is `gpio`, `delay`, and `clock`. Optional
-drivers are `timer`, `uart`, `spi`, `i2c`, `adc`, `pwm`, `eeprom`, `flash`,
-`watchdog`, and `power`.
+Default high-level functionality is `gpio`, `delay`, `clock`, `uart`, `spi`,
+`i2c`, `adc`, `pwm`, `eeprom`, `watchdog`, and `power`. `timer` and `flash`
+are opt-in: the time base reserves Timer0, and flash writes require the
+boot-loader section.
 `una` forwards each feature to `una-core`, which forwards the matching raw
 module to `una-hal`.
 

@@ -14,7 +14,19 @@ una-hal.workspace = true
 una-macros.workspace = true
 
 [features]
-default = ["gpio", "delay", "clock"]
+default = [
+    "gpio",
+    "delay",
+    "clock",
+    "uart",
+    "spi",
+    "i2c",
+    "adc",
+    "pwm",
+    "eeprom",
+    "watchdog",
+    "power",
+]
 
 atmega328p = ["una-core/atmega328p", "una-hal/atmega328p", "una-macros/atmega328p"]
 atmega2560 = ["una-core/atmega2560", "una-hal/atmega2560", "una-macros/atmega2560"]

@@ -78,9 +78,10 @@ Exactly one MCU feature must be selected for firmware:
 - `atmega328p`
 - `atmega2560`
 
-Default functionality is `gpio`, `delay`, and `clock`. Optional drivers are
-`timer`, `uart`, `spi`, `i2c`, `adc`, `pwm`, `eeprom`, `flash`, `watchdog`, and
-`power`.
+Default functionality is `gpio`, `delay`, `clock`, `uart`, `spi`, `i2c`, `adc`,
+`pwm`, `eeprom`, `watchdog`, and `power`. `timer` and `flash` are opt-in
+because the time base reserves Timer0 and flash writes require the boot-loader
+section.
 
 ## Checks
 

@@ -3,7 +3,7 @@
 
 use core::panic::PanicInfo;
 
-use una::{Mode, Pin, setup, update};
+use una::{Mode, Pin, pin, setup, update};
 
 struct State {
     led: Pin,
@@ -11,9 +11,7 @@ struct State {
 
 #[setup]
 fn setup() -> State {
-    let Ok(led) = Pin::new(13, Mode::Output) else {
-        halt();
-    };
+    let led = pin!(13, Mode::Output);
 
     State { led }
 }

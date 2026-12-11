@@ -79,6 +79,15 @@ pub struct Pin {
 }
 
 impl Pin {
+    /// Returns `true` when `number` exists on the selected MCU.
+    ///
+    /// This is a `const fn`, so the [`pin!`](crate::pin) macro can reject an
+    /// invalid pin number at compile time.
+    #[must_use]
+    pub const fn is_valid(number: u8) -> bool {
+        gpio::map(number).is_some()
+    }
+
     /// Claims `number` and configures it as `mode`.
     ///
     /// # Errors
