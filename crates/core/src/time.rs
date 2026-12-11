@@ -1,0 +1,173 @@
+//! Monotonic time, software timers, and hardware timers.
+
+use una_hal::clock::CPU_HZ;
+use una_hal::time as hw;
+
+use crate::{Error, Frequency, Result, Schedule, Time};
+
+/// Converts a duration to whole milliseconds, rounding up.
+#[inline]
+fn to_millis(time: Time) -> u32 {
+    time.as_us().saturating_add(999) / 1_000
+}
+
+/// A point in monotonic time.
+#[derive(Clone, Copy, Debug, Eq, Ord, PartialEq, PartialOrd)]
+pub struct Instant {
+    millis: u32,
+}
+
+impl Instant {
+    /// Returns the current time, starting the time base on first use.
+    #[inline]
+    pub fn now() -> Self {
+        Self {
+            millis: hw::millis(),
+        }
+    }
+
+    /// Returns the elapsed time.
+    #[inline]
+    pub fn elapsed(&self) -> Time {
+        Time::from_ms(Self::now().millis.wrapping_sub(self.millis))
+    }
+
+    /// Returns the raw millisecond timestamp.
+    #[inline(always)]
+    pub const fn as_millis(&self) -> u32 {
+        self.millis
+    }
+}
+
+/// A non-blocking software timer with 1 ms resolution.
+#[derive(Clone, Copy, Debug)]
+pub struct Timer {
+    schedule: Schedule,
+}
+
+impl Timer {
+    /// Creates a periodic timer that first fires after `period`.
+    #[inline]
+    pub fn every(period: Time) -> Self {
+        Self {
+            schedule: Schedule::every(hw::millis(), to_millis(period)),
+        }
+    }
+
+    /// Creates a one-shot timer that fires after `delay`.
+    #[inline]
+    pub fn after(delay: Time) -> Self {
+        Self {
+            schedule: Schedule::after(hw::millis(), to_millis(delay)),
+        }
+    }
+
+    /// Returns `true` when the timer has expired.
+    #[inline]
+    pub fn ready(&mut self) -> bool {
+        self.schedule.ready(hw::millis())
+    }
+
+    /// Restarts the timer from now.
+    #[inline]
+    pub fn reset(&mut self) {
+        self.schedule.reset(hw::millis());
+    }
+
+    /// Stops the timer until reset or a period change.
+    #[inline]
+    pub fn stop(&mut self) {
+        self.schedule.stop();
+    }
+
+    /// Returns the configured period.
+    #[inline]
+    pub fn get_period(&self) -> Time {
+        Time::from_ms(self.schedule.period_ms())
+    }
+
+    /// Changes the period and restarts the timer.
+    #[inline]
+    pub fn set_period(&mut self, period: Time) {
+        self.schedule.set_period(hw::millis(), to_millis(period));
+    }
+}
+
+/// A 16-bit hardware timer built on Timer1.
+#[derive(Debug)]
+pub struct HwTimer {
+    freq: Frequency,
+    clock_select: u8,
+}
+
+impl HwTimer {
+    /// Creates a stopped timer with its counter at zero.
+    #[inline]
+    pub fn new() -> Self {
+        hw::hw_new();
+
+        Self {
+            freq: Frequency::from_hz(CPU_HZ),
+            clock_select: 1,
+        }
+    }
+
+    /// Configures the tick frequency with the closest prescaler.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`Error::InvalidFrequency`] when the frequency cannot be
+    /// reached.
+    #[inline]
+    pub fn freq(&mut self, freq: Frequency) -> Result<()> {
+        let (clock_select, actual) =
+            hw::hw_set_freq(freq.as_hz()).ok_or(Error::InvalidFrequency)?;
+
+        self.clock_select = clock_select;
+        self.freq = Frequency::from_hz(actual);
+
+        Ok(())
+    }
+
+    /// Returns the actual tick frequency.
+    #[inline(always)]
+    pub const fn get_freq(&self) -> Frequency {
+        self.freq
+    }
+
+    /// Connects the clock.
+    #[inline]
+    pub fn start(&mut self) {
+        hw::hw_start(self.clock_select);
+    }
+
+    /// Disconnects the clock.
+    #[inline]
+    pub fn stop(&mut self) {
+        hw::hw_stop();
+    }
+
+    /// Resets the counter.
+    #[inline]
+    pub fn reset(&mut self) {
+        hw::hw_reset();
+    }
+
+    /// Reads the 16-bit counter.
+    #[inline]
+    pub fn count(&self) -> u16 {
+        hw::hw_count()
+    }
+}
+
+impl Drop for HwTimer {
+    fn drop(&mut self) {
+        self.stop();
+    }
+}
+
+impl Default for HwTimer {
+    fn default() -> Self {
+        Self::new()
+    }
+}

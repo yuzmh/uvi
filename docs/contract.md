@@ -45,7 +45,7 @@ Macros are always exported from `una_macros` as `setup`, `update`, `main`,
 #[link_section = ".init9"]
 pub extern "C" fn __una_main() -> ! {
     let mut state = __una_setup();
-    ::una::interrupts::enable();
+    ::una::irq::enable();
     loop {
         __una_update(&mut state);
     }

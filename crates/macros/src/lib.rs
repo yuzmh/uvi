@@ -16,9 +16,9 @@ extern crate proc_macro;
 
 mod entry;
 mod irq;
-mod unsupported;
+mod unsup;
 mod util;
-mod vectors;
+mod vec;
 
 use proc_macro::TokenStream;
 use syn::parse_macro_input;
@@ -64,7 +64,7 @@ pub fn setup(args: TokenStream, input: TokenStream) -> TokenStream {
 /// #[unsafe(link_section = ".init9")]
 /// pub extern "C" fn __una_main() -> ! {
 ///     let mut state = __una_setup();
-///     ::una::interrupts::enable();
+///     ::una::irq::enable();
 ///     loop {
 ///         __una_update(&mut state);
 ///     }
@@ -130,7 +130,7 @@ pub fn irq(args: TokenStream, input: TokenStream) -> TokenStream {
 #[proc_macro_attribute]
 pub fn trap(args: TokenStream, input: TokenStream) -> TokenStream {
     let _ = input;
-    unsupported::trap(args.into()).into()
+    unsup::trap(args.into()).into()
 }
 
 /// Reports that general SRAM is not executable on classic AVR.
@@ -140,5 +140,5 @@ pub fn trap(args: TokenStream, input: TokenStream) -> TokenStream {
 #[proc_macro_attribute]
 pub fn ram(args: TokenStream, input: TokenStream) -> TokenStream {
     let _ = input;
-    unsupported::ram(args.into()).into()
+    unsup::ram(args.into()).into()
 }

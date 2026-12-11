@@ -4,11 +4,8 @@
 //! instructions on AVR and never pull in floating point support. Conversions
 //! saturate instead of overflowing.
 
-mod electrical;
-mod time;
-
-pub use electrical::{Bytes, Current, Percent, Power, Voltage};
-pub use time::{Baud, Frequency, Time};
+pub use crate::elec::{Bytes, Current, Percent, Power, Voltage};
+pub use crate::unit::{Baud, Frequency, Time};
 
 /// Extension methods that attach units to integer literals.
 ///

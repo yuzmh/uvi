@@ -1,6 +1,6 @@
 [package]
 name = "una-hal"
-description = "Minimal AVR hardware abstraction layer for una"
+description = "Low-level, zero-cost AVR register layer for una"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -9,23 +9,22 @@ repository.workspace = true
 rust-version.workspace = true
 
 [dependencies]
-una-core.workspace = true
 avr-device.workspace = true
 
 [features]
-default = ["gpio", "delay"]
+default = []
 
 atmega328p = ["avr-device/atmega328p"]
 atmega2560 = ["avr-device/atmega2560"]
 
 gpio = []
 delay = []
-timer = []
+time = []
 uart = []
 spi = []
 i2c = []
 adc = []
 pwm = []
-eeprom = []
+eep = []
 watchdog = []
 power = []

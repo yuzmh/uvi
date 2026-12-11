@@ -39,14 +39,14 @@ pub(crate) fn update(args: TokenStream, mut function: ItemFn) -> syn::Result<Tok
     let body = match kind {
         UpdateKind::NoArgs => quote! {
             __una_setup();
-            ::una::interrupts::enable();
+            ::una::irq::enable();
             loop {
                 __una_update();
             }
         },
         UpdateKind::State => quote! {
             let mut state = __una_setup();
-            ::una::interrupts::enable();
+            ::una::irq::enable();
             loop {
                 __una_update(&mut state);
             }

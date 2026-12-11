@@ -6,7 +6,7 @@ use syn::spanned::Spanned;
 use syn::{ItemFn, LitStr, ReturnType};
 
 use crate::util;
-use crate::vectors;
+use crate::vec;
 
 /// Resolves the vector name and emits the `avr-interrupt` wrapper.
 pub(crate) fn expand(args: TokenStream, function: ItemFn) -> syn::Result<TokenStream> {
@@ -16,10 +16,10 @@ pub(crate) fn expand(args: TokenStream, function: ItemFn) -> syn::Result<TokenSt
     util::check_no_inputs(&function, "irq")?;
     check_return(&function)?;
 
-    let mcu = vectors::selected_mcu()
+    let mcu = vec::selected_mcu()
         .map_err(|message| syn::Error::new(function.sig.ident.span(), message))?;
 
-    let vector = vectors::lookup(mcu, &name.to_string()).ok_or_else(|| {
+    let vector = vec::lookup(mcu, &name.to_string()).ok_or_else(|| {
         syn::Error::new(
             name.span(),
             format!(

@@ -4,7 +4,7 @@
 
 use core::panic::PanicInfo;
 
-use una::{interrupts, irq, setup, update, Mode, Pin, Units, Uart};
+use una::{irq, setup, update, Mode, Pin, Units, Uart};
 
 static mut TICKS: u16 = 0;
 
@@ -47,7 +47,7 @@ fn setup() -> State {
 
 #[update]
 fn update(state: &mut State) {
-    let ticks = interrupts::free(|| unsafe { (&raw const TICKS).read() });
+    let ticks = irq::free(|| unsafe { (&raw const TICKS).read() });
 
     if ticks != state.last {
         state.last = ticks;
