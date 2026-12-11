@@ -7,7 +7,7 @@ level with a deliberately thin, direct register layer.
 #![no_std]
 #![no_main]
 
-use una::{Mode, Pin, Timer, Units, setup, update};
+use una::{Mode, Pin, Timer, Units, pin, setup, update};
 
 struct State {
     led: Pin,
@@ -16,12 +16,8 @@ struct State {
 
 #[setup]
 fn setup() -> State {
-    let Ok(led) = Pin::new(13, Mode::Output) else {
-        loop {}
-    };
-
     State {
-        led,
+        led: pin!(13, Mode::Output),
         timer: Timer::every(500.ms()),
     }
 }
@@ -35,6 +31,8 @@ fn update(state: &mut State) {
 ```
 
 This example requires the `timer` feature in addition to an MCU feature.
+`pin!(13, Mode::Output)` validates the pin number at compile time and panics
+only if the pin is already owned at run time.
 
 ## Workspace
 
