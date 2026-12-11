@@ -1,10 +1,8 @@
 //! Monotonic time, software timers, and hardware timers.
 
-#[cfg(not(any(feature = "attiny85", feature = "attiny84")))]
 use una_hal::clock::CPU_HZ;
 use una_hal::timer as hw;
 
-#[cfg(not(any(feature = "attiny85", feature = "attiny84")))]
 use crate::{Error, Frequency, Result};
 use crate::{Schedule, Time};
 
@@ -102,7 +100,6 @@ impl Timer {
     }
 }
 
-#[cfg(not(any(feature = "attiny85", feature = "attiny84")))]
 /// A 16-bit hardware timer built on Timer1.
 #[derive(Debug)]
 pub struct HwTimer {
@@ -110,7 +107,6 @@ pub struct HwTimer {
     clock_select: u8,
 }
 
-#[cfg(not(any(feature = "attiny85", feature = "attiny84")))]
 impl HwTimer {
     /// Creates a stopped timer with its counter at zero.
     #[inline]
@@ -174,14 +170,12 @@ impl HwTimer {
     }
 }
 
-#[cfg(not(any(feature = "attiny85", feature = "attiny84")))]
 impl Drop for HwTimer {
     fn drop(&mut self) {
         self.stop();
     }
 }
 
-#[cfg(not(any(feature = "attiny85", feature = "attiny84")))]
 impl Default for HwTimer {
     fn default() -> Self {
         Self::new()

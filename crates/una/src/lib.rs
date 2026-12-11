@@ -46,15 +46,8 @@ pub use una_core::i2c;
 #[cfg(all(feature = "delay", target_arch = "avr"))]
 pub use una_core::delay::delay;
 
-#[cfg(all(
-    feature = "timer",
-    target_arch = "avr",
-    not(any(feature = "attiny85", feature = "attiny84"))
-))]
-pub use una_core::timer::HwTimer;
-
 #[cfg(all(feature = "timer", target_arch = "avr"))]
-pub use una_core::timer::{Instant, Timer};
+pub use una_core::timer::{HwTimer, Instant, Timer};
 
 #[cfg(all(feature = "uart", target_arch = "avr"))]
 pub use una_core::uart::Uart;

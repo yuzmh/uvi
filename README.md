@@ -70,33 +70,14 @@ This example also requires the `timer` feature.
 
 ## Features
 
-Default features are `gpio`, `delay`, `clock`, `uart`, `spi`, `i2c`, `adc`,
-`pwm`, `eeprom`, `watchdog`, and `power`. The `timer` and `flash` features are
-opt-in: the time base reserves Timer0, and flash writes require the boot-loader
-section. `HwTimer` is part of `timer` and is not available on the ATtiny85 or
-ATtiny84.
-
-`uart`, `spi`, `i2c`, and `adc` are not present on every MCU, and enabling an
-unavailable feature is a compile error. ATtiny and ATmega16U2/32U2 builds must
-therefore disable default features:
+Default features are `gpio`, `delay`, `clock`, `pwm`, `eeprom`, `watchdog`, and
+`power`; they exist on every supported MCU. `uart`, `spi`, `i2c`, `adc`,
+`timer`, and `flash` are opt-in. The `timer` feature reserves Timer0 as the
+millisecond time base, and flash writes require the boot-loader section.
 
 ```toml
 [dependencies]
-una = {
-    version = "0.1",
-    default-features = false,
-    features = [
-        "attiny84",
-        "gpio",
-        "delay",
-        "clock",
-        "timer",
-        "pwm",
-        "eeprom",
-        "watchdog",
-        "power",
-    ],
-}
+una = { version = "0.1", features = ["atmega328p", "uart", "timer"] }
 ```
 
 Exactly one MCU feature must be selected for firmware:

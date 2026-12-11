@@ -30,14 +30,14 @@ pub(super) const PIN_COUNT: u8 = 24;
 #[cfg(feature = "pwm")]
 pub(super) const TIMER_SLOTS: usize = 2;
 
-#[cfg(usb16u2)]
+#[cfg(all(feature = "flash", usb16u2))]
 const FLASH_BYTES: u32 = 16 * 1024;
-#[cfg(not(usb16u2))]
+#[cfg(all(feature = "flash", not(usb16u2)))]
 const FLASH_BYTES: u32 = 32 * 1024;
 
-#[cfg(usb16u2)]
+#[cfg(all(feature = "eeprom", usb16u2))]
 const EEPROM_BYTES: u16 = 512;
-#[cfg(not(usb16u2))]
+#[cfg(all(feature = "eeprom", not(usb16u2)))]
 const EEPROM_BYTES: u16 = 1024;
 
 const PINB: u16 = 0x23;
@@ -127,7 +127,7 @@ pub(super) const fn timer(id: u8) -> Option<Timer> {
             compare: [0x47, 0x48, 0],
             #[cfg(feature = "pwm")]
             top: 0,
-            #[cfg(feature = "pwm")]
+            #[cfg(any(feature = "pwm", feature = "timer"))]
             wide: false,
             #[cfg(feature = "pwm")]
             fixed: Some((255, 512)),
@@ -140,7 +140,7 @@ pub(super) const fn timer(id: u8) -> Option<Timer> {
             compare: [0x88, 0x8A, 0x8C],
             #[cfg(feature = "pwm")]
             top: 0x86,
-            #[cfg(feature = "pwm")]
+            #[cfg(any(feature = "pwm", feature = "timer"))]
             wide: true,
             #[cfg(feature = "pwm")]
             fixed: None,
@@ -149,10 +149,19 @@ pub(super) const fn timer(id: u8) -> Option<Timer> {
     }
 }
 
-/// PWM pins are not mapped on this family.
+/// Maps a PWM pin.
+///
+/// `PB7` is shared by `OC0A` and `OC1C`; the framework exposes the Timer0
+/// function. `OC1C` is therefore not mapped.
 #[cfg(feature = "pwm")]
-pub(super) const fn pwm(_number: u8) -> Option<(u8, u8)> {
-    None
+pub(super) const fn pwm(number: u8) -> Option<(u8, u8)> {
+    match number {
+        7 => Some((0, 0)),
+        13 => Some((1, 1)),
+        14 => Some((1, 0)),
+        16 => Some((0, 1)),
+        _ => None,
+    }
 }
 
 /// Returns the EEPROM addresses.

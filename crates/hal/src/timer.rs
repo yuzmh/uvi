@@ -215,7 +215,12 @@ pub fn hw_count() -> u16 {
     };
 
     irq::free(|| {
-        // SAFETY: `timer.counter` is the valid 16-bit Timer1 counter.
-        unsafe { core::ptr::read_volatile(timer.counter as *const u16) }
+        if timer.wide {
+            // SAFETY: `timer.counter` is the valid 16-bit Timer1 counter.
+            unsafe { core::ptr::read_volatile(timer.counter as *const u16) }
+        } else {
+            // SAFETY: `timer.counter` is the valid 8-bit Timer1 counter.
+            unsafe { u16::from(core::ptr::read_volatile(timer.counter as *const u8)) }
+        }
     })
 }

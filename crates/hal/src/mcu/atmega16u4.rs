@@ -170,7 +170,7 @@ pub(super) const fn timer(id: u8) -> Option<Timer> {
             compare: [0x47, 0x48, 0],
             #[cfg(feature = "pwm")]
             top: 0,
-            #[cfg(feature = "pwm")]
+            #[cfg(any(feature = "pwm", feature = "timer"))]
             wide: false,
             #[cfg(feature = "pwm")]
             fixed: Some((255, 512)),
@@ -183,7 +183,7 @@ pub(super) const fn timer(id: u8) -> Option<Timer> {
             compare: [0x88, 0x8A, 0x8C],
             #[cfg(feature = "pwm")]
             top: 0x86,
-            #[cfg(feature = "pwm")]
+            #[cfg(any(feature = "pwm", feature = "timer"))]
             wide: true,
             #[cfg(feature = "pwm")]
             fixed: None,
@@ -196,7 +196,7 @@ pub(super) const fn timer(id: u8) -> Option<Timer> {
             compare: [0x98, 0x9A, 0x9C],
             #[cfg(feature = "pwm")]
             top: 0x96,
-            #[cfg(feature = "pwm")]
+            #[cfg(any(feature = "pwm", feature = "timer"))]
             wide: true,
             #[cfg(feature = "pwm")]
             fixed: None,

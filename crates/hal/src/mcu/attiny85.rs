@@ -120,10 +120,23 @@ pub(super) const fn timer(id: u8) -> Option<Timer> {
             compare: [0x49, 0x48, 0],
             #[cfg(feature = "pwm")]
             top: 0,
-            #[cfg(feature = "pwm")]
+            #[cfg(any(feature = "pwm", feature = "timer"))]
             wide: false,
             #[cfg(feature = "pwm")]
             fixed: Some((255, 512)),
+        }),
+        1 => Some(Timer {
+            control_a: 0x50,
+            control_b: 0x50,
+            #[cfg(feature = "timer")]
+            counter: 0x4F,
+            compare: [0x4E, 0x4B, 0],
+            #[cfg(feature = "pwm")]
+            top: 0,
+            #[cfg(any(feature = "pwm", feature = "timer"))]
+            wide: false,
+            #[cfg(feature = "pwm")]
+            fixed: None,
         }),
         _ => None,
     }

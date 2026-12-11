@@ -82,8 +82,14 @@ The ATmega16U4 uses the same PWM pin map.
 
 ### ATmega32U2
 
-No PWM pins are mapped. The `pwm` feature compiles, but `pwm!` is a compile
-error and `Pwm::new` returns `Error::InvalidPin`.
+| Pin | Timer / channel                       |
+| --- | ------------------------------------- |
+| 7   | Timer0 A (`OC0A`; shared with `OC1C`) |
+| 13  | Timer1 B (`OC1B`)                     |
+| 14  | Timer1 A (`OC1A`)                     |
+| 16  | Timer0 B (`OC0B`)                     |
+
+`PB7` is shared by `OC0A` and `OC1C`; only the Timer0 function is mapped.
 
 ### ATmega1284P
 
@@ -161,12 +167,12 @@ available compare value is used.
 
 ## Resource conflicts
 
-| Resource                           | Rule                                                               |
-| ---------------------------------- | ------------------------------------------------------------------ |
-| Timer0                             | Reserved by `timer`; its PWM pins return `Error::Conflict`.        |
-| Timer1                             | Shared with `HwTimer` on parts that provide it; use one at a time. |
-| Shared timer frequency             | Different frequencies on the same timer return `Error::Conflict`.  |
-| `freq` with multiple live channels | Returns `Error::Conflict`.                                         |
+| Resource                           | Rule                                                              |
+| ---------------------------------- | ----------------------------------------------------------------- |
+| Timer0                             | Reserved by `timer`; its PWM pins return `Error::Conflict`.       |
+| Timer1                             | Shared with `HwTimer`; use one at a time.                         |
+| Shared timer frequency             | Different frequencies on the same timer return `Error::Conflict`. |
+| `freq` with multiple live channels | Returns `Error::Conflict`.                                        |
 
 ## Example
 

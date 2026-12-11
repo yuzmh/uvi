@@ -22,13 +22,13 @@ millisecond time base and uses Timer1 for `HwTimer` where available.
 
 ## Types
 
-| Type       | Feature            | Role                                           |
-| ---------- | ------------------ | ---------------------------------------------- |
-| `Time`     | always             | Duration in whole microseconds                 |
-| `Instant`  | `timer`            | Wrapping 32-bit millisecond timestamp          |
-| `Timer`    | `timer`            | Periodic or one-shot software timer            |
-| `HwTimer`  | `timer`            | 16-bit hardware counter; absent on ATtiny85/84 |
-| `Schedule` | always, `una-core` | Low-level deadline scheduler used by `Timer`   |
+| Type       | Feature            | Role                                         |
+| ---------- | ------------------ | -------------------------------------------- |
+| `Time`     | always             | Duration in whole microseconds               |
+| `Instant`  | `timer`            | Wrapping 32-bit millisecond timestamp        |
+| `Timer`    | `timer`            | Periodic or one-shot software timer          |
+| `HwTimer`  | `timer`            | Timer1 counter; 8-bit on ATtiny85/84         |
+| `Schedule` | always, `una-core` | Low-level deadline scheduler used by `Timer` |
 
 ## Free functions
 
@@ -77,8 +77,8 @@ A one-shot timer reports `true` once and then stays inactive until reset.
 
 ## `HwTimer`
 
-`HwTimer` is available on every supported MCU except the ATtiny85 and ATtiny84,
-whose Timer1 is 8-bit. On those two parts the type is not exported; use
+`HwTimer` is available on every supported MCU. On the ATtiny85 and ATtiny84 the
+counter is the 8-bit Timer1, so `count()` returns a value in `0..=255`. On those two parts the type is not exported; use
 `Instant` and `Timer` for timing.
 
 | Method                          | Description                          |
@@ -105,7 +105,8 @@ from `0xFFFF` to zero.
 | Timer1       | Shared by `HwTimer` and PWM; use one at a time.            |
 | Other timers | Available for PWM.                                         |
 
-`HwTimer` and its Timer1 ownership do not exist on the ATtiny85 and ATtiny84.
+On the ATtiny85 and ATtiny84, `HwTimer` uses the 8-bit Timer1 and therefore
+wraps every 256 ticks.
 
 ## Example
 

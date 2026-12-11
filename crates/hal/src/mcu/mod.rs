@@ -88,7 +88,7 @@ pub struct Timer {
     #[cfg(feature = "pwm")]
     pub top: u16,
     /// `true` for a 16-bit timer.
-    #[cfg(feature = "pwm")]
+    #[cfg(any(feature = "pwm", feature = "timer"))]
     pub wide: bool,
     /// `(TOP, output period)` for a timer without a controllable `TOP`.
     #[cfg(feature = "pwm")]
@@ -214,9 +214,23 @@ pub const fn twi_pins() -> Option<(u8, u8)> {
 }
 
 /// Returns the ADC register addresses.
+///
+/// The `adc` feature is rejected at compile time on parts without an ADC, so
+/// the dummy value is unreachable in a firmware build.
 #[cfg(feature = "adc")]
-pub const fn adc() -> Option<Adc> {
-    chip::adc(0)
+pub const fn adc() -> Adc {
+    match chip::adc(0) {
+        Some(adc) => adc,
+        None => Adc {
+            admux: 0,
+            adcsra: 0,
+            adcsrb: 0,
+            data: 0,
+            didr0: 0,
+            didr1: 0,
+            kind: AdcKind::Classic,
+        },
+    }
 }
 
 /// Maps a board pin number to an ADC channel.

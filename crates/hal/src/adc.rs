@@ -25,18 +25,7 @@ const REFS_AVCC: u8 = 0x40;
 /// Returns the ADC register addresses.
 #[inline]
 const fn regs() -> Adc {
-    match mcu::adc() {
-        Some(adc) => adc,
-        None => Adc {
-            admux: 0,
-            adcsra: 0,
-            adcsrb: 0,
-            data: 0,
-            didr0: 0,
-            didr1: 0,
-            kind: AdcKind::Classic,
-        },
-    }
+    mcu::adc()
 }
 
 /// Maps a board pin number to its ADC channel.

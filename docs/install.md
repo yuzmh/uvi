@@ -95,29 +95,14 @@ builds use `avr-device`'s ATmega32U4 PAC.
 The `atmega32u2` feature covers both the ATmega32U2 and the ATmega16U2. Select
 the matching target CPU so the linker and avr-libc headers use the right part.
 
-The default feature set includes `uart`, `spi`, `i2c`, and `adc`. These
-peripherals are not present on every MCU, and enabling an unavailable feature is
-a compile error. For an ATtiny or ATmega16U2/32U2 build, disable default
-features and enable only the features the part provides:
+The default feature set contains only hardware available on every supported
+MCU, so it is safe on ATtiny and ATmega16U2/32U2 parts. Enable optional
+peripherals explicitly; enabling one that the part does not provide is a
+compile error:
 
 ```toml
 [dependencies]
-una = {
-    version = "0.1",
-    default-features = false,
-    features = [
-        "attiny84",
-        "gpio",
-        "delay",
-        "clock",
-        "timer",
-        "pwm",
-        "eeprom",
-        "flash",
-        "watchdog",
-        "power",
-    ],
-}
+una = { version = "0.1", features = ["attiny84", "timer", "flash"] }
 ```
 
 See [Features and support](features.md) for the per-device availability table.

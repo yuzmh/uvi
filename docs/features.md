@@ -36,10 +36,10 @@ selected feature; see [Installation](install.md).
 | `delay`    | yes     | `delay`                            |
 | `clock`    | yes     | `Clock`                            |
 | `timer`    | no      | `Instant`, `Timer`, `HwTimer`      |
-| `uart`     | yes     | `Uart`                             |
-| `spi`      | yes     | `Spi`, `SpiPins`, `SpiMode`        |
-| `i2c`      | yes     | `I2c`                              |
-| `adc`      | yes     | `Adc`                              |
+| `uart`     | no      | `Uart`                             |
+| `spi`      | no      | `Spi`, `SpiPins`, `SpiMode`        |
+| `i2c`      | no      | `I2c`                              |
+| `adc`      | no      | `Adc`                              |
 | `pwm`      | yes     | `Pwm`                              |
 | `eeprom`   | yes     | `Eeprom`                           |
 | `flash`    | no      | `Flash`                            |
@@ -50,8 +50,9 @@ selected feature; see [Installation](install.md).
 `flash` is opt-in because writes and erases are unsafe and require boot-section
 execution.
 
-`HwTimer` is part of `timer` but is absent on the ATtiny85 and ATtiny84, whose
-Timer1 is 8-bit. On those parts the type is not exported.
+`HwTimer` is part of `timer`. On the ATtiny85 and ATtiny84 its counter is the
+8-bit Timer1, so `count()` stays in `0..=255`; on the other parts it is a 16-bit
+counter.
 
 `uart`, `spi`, `i2c`, `adc`, and `pwm` imply `gpio`. The facade forwards those
 implications so `Pin` remains available in a `--no-default-features` build.
@@ -75,26 +76,15 @@ The remaining features are restricted:
 | `i2c`   | ATtiny85, ATtiny84, ATmega32U2/16U2 |
 | `adc`   | ATmega32U2/16U2                     |
 
-Enabling an unavailable feature is a compile error. Because the default feature
-set includes `uart`, `spi`, `i2c`, and `adc`, an ATtiny or ATmega16U2/32U2 build
-must disable default features and enable only the features the part provides:
+Enabling an unavailable feature is a compile error. The default set contains
+only features available on every MCU, so an ATtiny or ATmega16U2/32U2 build
+works without changing `default-features`. Add optional peripherals explicitly:
 
 ```toml
 [dependencies]
 una = {
     version = "0.1",
-    default-features = false,
-    features = [
-        "attiny84",
-        "gpio",
-        "delay",
-        "clock",
-        "timer",
-        "pwm",
-        "eeprom",
-        "watchdog",
-        "power",
-    ],
+    features = ["attiny84", "timer", "flash"],
 }
 ```
 
