@@ -15,6 +15,9 @@ mod sched;
 mod unit;
 pub mod units;
 
+#[cfg(any(feature = "atmega328p", feature = "atmega2560"))]
+use una_hal as _;
+
 pub use err::{Error, Result};
 pub use sched::Schedule;
 pub use units::{Baud, Bytes, Current, Frequency, Percent, Power, Time, Units, Voltage};

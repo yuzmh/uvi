@@ -17,7 +17,7 @@ numbers are Arduino header numbers.
 | PWM Timer1 | 9 (A), 10 (B) |
 | PWM Timer2 | 3 (B), 11 (A) |
 
-The 1 ms monotonic time base uses Timer0 compare-match A when the `timer`
+The 1 ms monotonic time base uses Timer0 compare-match A when the `time`
 feature is enabled. PWM channels on Timer0 are then rejected with
 `Error::Conflict`.
 
@@ -41,7 +41,7 @@ feature is enabled. PWM channels on Timer0 are then rejected with
 | PWM Timer5 | 46 (A), 45 (B), 44 (C) |
 
 The 1 ms time base uses Timer0 compare-match A, so PWM pins 4 and 13 are
-rejected when both `timer` and `pwm` are enabled. `HwTimer` uses Timer1; see
+rejected when both `time` and `pwm` are enabled. `HwTimer` uses Timer1; see
 the PWM section for the shared-resource caveat.
 
 ## Clock
