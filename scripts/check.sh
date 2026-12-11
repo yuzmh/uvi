@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Run all host, AVR, and firmware checks available in this environment.
+# Run host, AVR, and firmware checks available in this environment.
 set -eu
 
 source "$(dirname "$0")/env.sh"
@@ -8,12 +8,11 @@ mcu_build() {
     local mcu="$1"
     local cpu="$2"
     local features="$3"
-    shift 3
 
     echo "== AVR $mcu: $features =="
     RUSTFLAGS="-C target-cpu=$cpu" \
         cargo build -p una --target avr-none --release \
-        --no-default-features -F "$mcu,$features" -Zbuild-std=core "$@"
+        --no-default-features -F "$mcu,$features" -Zbuild-std=core
 }
 
 echo "== formatting =="
@@ -23,24 +22,26 @@ echo "== host tests =="
 cargo test -p una-core
 
 echo "== host clippy =="
-cargo clippy -p una-core --all-targets -- -D warnings
+cargo clippy --workspace --all-targets --all-features -- \
+    -D warnings -W clippy::pedantic -W clippy::nursery
 
 echo "== AVR library builds =="
-mcu_build atmega328p atmega328p "gpio,delay"
-mcu_build atmega328p atmega328p "gpio,delay,timer"
-mcu_build atmega328p atmega328p "gpio,delay,timer,uart,spi,i2c,adc,pwm,eeprom,watchdog,power"
-mcu_build atmega2560 atmega2560 "gpio,delay"
-mcu_build atmega2560 atmega2560 "gpio,delay,timer"
-mcu_build atmega2560 atmega2560 "gpio,delay,timer,uart,spi,i2c,adc,pwm,eeprom,watchdog,power"
+mcu_build atmega328p atmega328p "pin,dly,clk"
+mcu_build atmega328p atmega328p "pin,dly,clk,time"
+mcu_build atmega328p atmega328p "pin,dly,clk,time,uart,spi,i2c,adc,pwm,ee,wdt,pwr"
+mcu_build atmega2560 atmega2560 "pin,dly,clk"
+mcu_build atmega2560 atmega2560 "pin,dly,clk,time"
+mcu_build atmega2560 atmega2560 "pin,dly,clk,time,uart,spi,i2c,adc,pwm,ee,wdt,pwr"
 
 echo "== examples =="
-for example in uno-blink mega-blink uno-serial mega-serial uno-selftest; do
+for example in uno-gpio uno-manual uno-blink mega-blink uno-serial mega-serial uno-irq uno-selftest; do
     echo "-- $example"
     (cd "examples/$example" && cargo build --release)
 done
 
 echo "== firmware sizes =="
 for elf in \
+    examples/uno-gpio/target/avr-none/release/uno-gpio.elf \
     examples/uno-blink/target/avr-none/release/uno-blink.elf \
     examples/mega-blink/target/avr-none/release/mega-blink.elf \
     examples/uno-serial/target/avr-none/release/uno-serial.elf \
@@ -75,6 +76,8 @@ qemu_check arduino-uno \
     examples/uno-serial/target/avr-none/release/uno-serial.elf "una"
 qemu_check arduino-mega-2560-v3 \
     examples/mega-serial/target/avr-none/release/mega-serial.elf "una mega"
+qemu_check arduino-uno \
+    examples/uno-irq/target/avr-none/release/uno-irq.elf "IRQ"
 qemu_check arduino-uno \
     examples/uno-selftest/target/avr-none/release/uno-selftest.elf "SELFTEST OK"
 

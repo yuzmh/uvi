@@ -8,6 +8,4 @@ if [[ -x "$HOME/.local/avr-toolchain/usr/bin/avr-gcc" ]]; then
     export PATH="$HOME/.local/avr-toolchain/usr/bin:$PATH"
 fi
 
-export CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-$root/target}"
-
 cd "$root"
