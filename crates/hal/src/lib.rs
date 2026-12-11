@@ -5,6 +5,7 @@
 //! features and by the selected MCU.
 
 #![no_std]
+#![feature(abi_avr_interrupt)]
 #![feature(asm_experimental_arch)]
 #![warn(missing_docs)]
 
