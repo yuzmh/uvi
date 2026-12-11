@@ -20,7 +20,6 @@ pub fn setup(args: &TokenStream, mut function: ItemFn) -> syn::Result<TokenStrea
 
     Ok(quote! {
         #[doc(hidden)]
-        #[allow(dead_code)]
         #function
     })
 }

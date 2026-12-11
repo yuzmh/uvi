@@ -26,9 +26,10 @@ use syn::parse_macro_input;
 /// Turns a macro result into a token stream, rendering errors as compile
 /// errors instead of panicking.
 fn expand(result: syn::Result<proc_macro2::TokenStream>) -> TokenStream {
-    result
-        .unwrap_or_else(|error| error.to_compile_error())
-        .into()
+    match result {
+        Ok(tokens) => tokens.into(),
+        Err(error) => error.to_compile_error().into(),
+    }
 }
 
 /// Marks the one-time setup function.
