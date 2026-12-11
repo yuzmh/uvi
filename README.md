@@ -47,7 +47,8 @@ This example requires the `timer` feature in addition to an MCU feature.
 
 `una-core` owns the public types and policies. `una-hal` contains only raw
 operations with plain integers and small handles, so further architectures can
-be added behind the same interfaces. See `docs/arch.md`.
+be added behind the same interfaces. See `docs/arch.md`, `docs/caps.md`, and
+`docs/roadmap.md`.
 
 ## Toolchain
 
