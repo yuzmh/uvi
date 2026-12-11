@@ -25,7 +25,7 @@ servo_isrs!("__vector_11", "__vector_12");
 servo_isrs!("__vector_11", "__vector_12");
 
 #[cfg(feature = "atmega2560")]
-servo_isrs!("__vector_11", "__vector_12");
+servo_isrs!("__vector_17", "__vector_18");
 
 #[cfg(any(feature = "atmega32u4", feature = "atmega16u4"))]
 servo_isrs!("__vector_17", "__vector_18");
