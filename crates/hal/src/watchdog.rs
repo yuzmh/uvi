@@ -83,14 +83,15 @@ impl Watchdog {
         wdr();
     }
 
-    /// Stops the watchdog and disables the reset output.
+    /// Stops the watchdog and disables both its reset output and its interrupt
+    /// mode.
     ///
     /// Stopping the watchdog removes the only protection against a hung
     /// program, so only do this while the system is deliberately quiescent or
     /// before entering a reset. A stopped watchdog cannot recover the MCU from a
     /// fault.
     pub fn stop(&mut self) {
-        Self::change(self.prescaler);
+        interrupts::free(|| Self::unlocked(self.prescaler, false));
     }
 
     /// Returns the timeout currently configured.
@@ -117,7 +118,7 @@ impl Watchdog {
 
         interrupts::free(|| {
             let running = registers().wdtcsr().read().wde().bit_is_set();
-            Self::unlocked(prescaler | if running { WDE } else { 0 });
+            Self::unlocked(prescaler | if running { WDE } else { 0 }, true);
         });
 
         Ok(())
@@ -125,20 +126,23 @@ impl Watchdog {
 
     /// Writes `WDTCSR` through the timed change sequence.
     ///
-    /// `value` must only contain the prescaler bits and, optionally, `WDE`. The
-    /// current `WDIE` bit is preserved.
+    /// `value` must only contain the prescaler bits and, optionally, `WDE`.
+    /// When `preserve_wdie` is set, the current `WDIE` bit is kept.
     fn change(value: u8) {
-        interrupts::free(|| Self::unlocked(value));
+        interrupts::free(|| Self::unlocked(value, true));
     }
 
     /// Performs the timed `WDTCSR` change.
     ///
     /// Must run inside [`interrupts::free`] so the two writes are not separated
     /// by an interrupt.
-    fn unlocked(value: u8) {
-        // Preserve a watchdog interrupt mode enabled by other code. `WDIF` is
-        // written as zero, which leaves a pending flag untouched.
-        let value = value | (registers().wdtcsr().read().bits() & WDIE);
+    fn unlocked(value: u8, preserve_wdie: bool) {
+        let current = registers().wdtcsr().read().bits();
+        let value = if preserve_wdie {
+            value | (current & WDIE)
+        } else {
+            value & !WDIE
+        };
 
         // The unlock value and the new configuration must be written back to
         // back: the datasheet allows at most four CPU cycles between them.

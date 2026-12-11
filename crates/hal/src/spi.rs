@@ -226,6 +226,7 @@ impl Spi {
 impl Drop for Spi {
     fn drop(&mut self) {
         self.regs().spcr().write(|w| w.spe().clear_bit());
+        self.pins.cs.high();
     }
 }
 

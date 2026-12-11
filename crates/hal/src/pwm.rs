@@ -30,6 +30,12 @@ use una_core::{Error, Frequency, Percent, Result};
 /// Prescaler dividers and their `CS` register values, fastest first.
 const PRESCALERS: [(u32, u8); 5] = [(1, 1), (8, 2), (64, 3), (256, 4), (1024, 5)];
 
+/// Number of timer/counter instances on the selected MCU.
+#[cfg(feature = "atmega328p")]
+const TIMER_SLOTS: usize = 3;
+
+/// Number of timer/counter instances on the selected MCU.
+#[cfg(feature = "atmega2560")]
 const TIMER_SLOTS: usize = 6;
 
 #[derive(Clone, Copy)]
@@ -118,15 +124,15 @@ const fn is_wide(timer: u8) -> bool {
     matches!(timer, 1 | 3 | 4 | 5)
 }
 
-/// Computes the clock select and `TOP` values for `hz`.
-fn compute(timer: u8, hz: u32) -> Result<(u8, u16)> {
+/// Computes the clock select, `TOP`, and actual frequency for `hz`.
+fn compute(timer: u8, hz: u32) -> Result<(u8, u16, u32)> {
     if hz == 0 {
         return Err(Error::InvalidFrequency);
     }
 
     let cpu = Clock::cpu().as_hz();
     let wide = is_wide(timer);
-    let mut best: Option<(u64, u8, u16)> = None;
+    let mut best: Option<(u32, u8, u16, u32)> = None;
 
     for &(divider, clock_select) in PRESCALERS.iter() {
         if !wide {
@@ -134,29 +140,35 @@ fn compute(timer: u8, hz: u32) -> Result<(u8, u16)> {
             // Take the fastest setting whose actual frequency does not exceed
             // the request.
             let divisor = 2 * divider * 256;
-            if cpu as u64 <= hz as u64 * divisor as u64 {
-                return Ok((clock_select, 255));
+            let actual = cpu / divisor;
+
+            if actual <= hz {
+                return Ok((clock_select, 255, actual));
             }
         } else {
             // Fast PWM mode 14: TOP = CPU / (N * f) - 1, with 1..=65535.
             // Try both rounding neighbours so the smallest error wins.
-            let base = cpu as u64 / (divider as u64 * hz as u64);
-            for periods in [base, base + 1] {
+            let scaled = cpu / divider;
+            let base = scaled / hz;
+
+            for periods in [base, base.saturating_add(1)] {
                 if !(2..=65_536).contains(&periods) {
                     continue;
                 }
+
                 let top = (periods - 1) as u16;
-                let actual = cpu as u64 / (divider as u64 * (top as u64 + 1));
-                let error = actual.abs_diff(hz as u64);
-                if best.is_none_or(|(best_error, _, _)| error < best_error) {
-                    best = Some((error, clock_select, top));
+                let actual = scaled / (top as u32 + 1);
+                let error = actual.abs_diff(hz);
+
+                if best.is_none_or(|(best_error, _, _, _)| error < best_error) {
+                    best = Some((error, clock_select, top, actual));
                 }
             }
         }
     }
 
     match best {
-        Some((_, clock_select, top)) if wide => Ok((clock_select, top)),
+        Some((_, clock_select, top, actual)) if wide => Ok((clock_select, top, actual)),
         _ => Err(Error::InvalidFrequency),
     }
 }
@@ -177,7 +189,7 @@ fn apply(timer: u8, clock_select: u8, top: u16) {
             // disabled, so the two byte writes stay together.
             unsafe { core::ptr::write_volatile(regs.icr as *mut u16, top) }
         } else {
-            regs.update(regs.tccrb, |b| (b & 0b1111_1000) | clock_select);
+            regs.update(regs.tccrb, |b| (b & 0b1111_0111) | clock_select);
         }
     });
 }
@@ -192,13 +204,14 @@ fn set_com(timer: u8, channel: Channel, enabled: bool) {
 
 #[derive(Clone, Copy)]
 struct Shared {
-    freq: u32,
+    requested: u32,
+    actual: u32,
     top: u16,
     channels: u8,
 }
 
 #[rustfmt::skip]
-static mut SHARED: [Shared; TIMER_SLOTS] = [Shared { freq: 0, top: 0, channels: 0 }; TIMER_SLOTS];
+static mut SHARED: [Shared; TIMER_SLOTS] = [Shared { requested: 0, actual: 0, top: 0, channels: 0 }; TIMER_SLOTS];
 
 /// Returns the shared state of a timer.
 ///
@@ -261,21 +274,27 @@ impl Pwm {
         pin.mode(Mode::Output)?;
 
         let hz = freq.as_hz();
-        let top = interrupts::free(|| {
+        let (top, actual) = interrupts::free(|| {
             let state = shared(timer);
+
             if state.channels > 0 {
-                if state.freq != hz {
+                if state.requested != hz {
                     return Err(Error::Conflict);
                 }
+
                 state.channels += 1;
-                Ok(state.top)
+
+                Ok((state.top, state.actual))
             } else {
-                let (clock_select, top) = compute(timer, hz)?;
+                let (clock_select, top, actual) = compute(timer, hz)?;
                 apply(timer, clock_select, top);
-                state.freq = hz;
+
+                state.requested = hz;
+                state.actual = actual;
                 state.top = top;
                 state.channels = 1;
-                Ok(top)
+
+                Ok((top, actual))
             }
         })?;
 
@@ -283,7 +302,7 @@ impl Pwm {
             _pin: pin,
             timer,
             channel,
-            freq,
+            freq: Frequency::from_hz(actual),
             duty: Percent::ZERO,
             top,
             wide: is_wide(timer),
@@ -315,28 +334,32 @@ impl Pwm {
         let hz = freq.as_hz();
         let timer = self.timer;
 
-        let top = interrupts::free(|| {
+        let (top, actual) = interrupts::free(|| {
             let state = shared(timer);
+
             if state.channels > 1 {
                 return Err(Error::Conflict);
             }
-            let (clock_select, top) = compute(timer, hz)?;
+
+            let (clock_select, top, actual) = compute(timer, hz)?;
             apply(timer, clock_select, top);
-            state.freq = hz;
+            state.requested = hz;
+            state.actual = actual;
             state.top = top;
-            Ok(top)
+
+            Ok((top, actual))
         })?;
 
-        self.freq = freq;
+        self.freq = Frequency::from_hz(actual);
         self.top = top;
         self.apply_duty();
         Ok(())
     }
 
-    /// Returns the requested timer frequency.
+    /// Returns the actual timer frequency.
     ///
-    /// This is the value passed to [`Pwm::new`] or [`Pwm::freq`]; the actual
-    /// hardware frequency can differ by the timer's rounding error.
+    /// The hardware rounds the requested value to the closest achievable
+    /// timer setting.
     pub fn get_freq(&self) -> Frequency {
         self.freq
     }
@@ -384,7 +407,8 @@ impl Drop for Pwm {
             state.channels = state.channels.saturating_sub(1);
 
             if state.channels == 0 {
-                state.freq = 0;
+                state.requested = 0;
+                state.actual = 0;
                 state.top = 0;
                 let mask = if is_wide(timer) {
                     0b1110_0000

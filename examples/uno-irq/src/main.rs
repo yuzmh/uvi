@@ -4,7 +4,7 @@
 
 use core::panic::PanicInfo;
 
-use una::{interrupts, irq, setup, update, Mode, Pin, Uart};
+use una::{interrupts, irq, setup, update, Mode, Pin, Units, Uart};
 
 static mut TICKS: u16 = 0;
 

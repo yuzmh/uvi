@@ -14,7 +14,8 @@ compile_error!("select exactly one MCU feature: `atmega328p` or `atmega2560`");
 compile_error!("`atmega328p` and `atmega2560` are mutually exclusive");
 
 pub use una_core::{
-    Baud, Bytes, Current, Error, Frequency, Percent, Power, Result, Time, Units, Voltage,
+    Baud, Bytes, Current, Error, Frequency, Percent, Power as ElectricPower, Result, Time, Units,
+    Voltage,
 };
 pub use una_hal::clock::Clock;
 pub use una_hal::interrupts;

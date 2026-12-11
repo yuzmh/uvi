@@ -43,6 +43,8 @@ pub enum Peripheral {
     Spi,
     /// The two-wire (I2C) interface.
     Twi,
+    /// USART 0.
+    Usart0,
     /// Timer/counter 0.
     Timer0,
     /// Timer/counter 1.
@@ -152,6 +154,7 @@ impl Peripheral {
     const fn mask(self) -> u8 {
         match self {
             Self::Adc => 1 << 0,
+            Self::Usart0 => 1 << 1,
             Self::Spi => 1 << 2,
             Self::Twi => 1 << 7,
             Self::Timer0 => 1 << 5,
@@ -165,6 +168,7 @@ impl Peripheral {
     const fn mask(self) -> u8 {
         match self {
             Self::Adc => 1 << 0,
+            Self::Usart0 => 1 << 1,
             Self::Spi => 1 << 2,
             Self::Twi => 1 << 7,
             Self::Timer0 => 1 << 5,
