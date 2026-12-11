@@ -54,6 +54,7 @@ fn panic(_: &PanicInfo) -> ! {
 ```
 
 `pin!(13, Mode::Output)` checks the board pin number at compile time.
+This example also requires the `timer` feature.
 
 ## Workspace
 
