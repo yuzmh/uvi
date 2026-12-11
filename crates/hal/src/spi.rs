@@ -7,42 +7,70 @@
 //! All transfers are blocking: a byte is shifted out completely before the
 //! function returns.
 
-use crate::pac::device;
+use crate::mcu;
 
-/// The register block of the SPI peripheral.
-type Regs = device::spi::RegisterBlock;
+/// `SPE` bit of `SPCR`.
+const SPE: u8 = 0x40;
 
-/// Returns the register block of the SPI peripheral.
+/// `MSTR` bit of `SPCR`.
+const MSTR: u8 = 0x10;
+
+/// `CPOL`, `CPHA` bits of `SPCR`.
+const CPOL: u8 = 0x08;
+const CPHA: u8 = 0x04;
+
+/// `SPR1`, `SPR0` bits of `SPCR`.
+const SPR: u8 = 0x03;
+
+/// `SPI2X` bit of `SPSR`.
+const SPI2X: u8 = 0x01;
+
+/// `SPIF` bit of `SPSR`.
+const SPIF: u8 = 0x80;
+
+/// Offset of `SPSR` from `SPCR`.
+const STATUS: u16 = 1;
+
+/// Offset of `SPDR` from `SPCR`.
+const DATA: u16 = 2;
+
+/// Returns the register block base.
 #[inline]
-const fn regs() -> &'static Regs {
-    // SAFETY: the pointer comes from a PAC constant for a peripheral that
-    // exists exactly once, so the block is a valid static hardware mapping.
-    unsafe { &*device::SPI::ptr() }
+const fn regs() -> u16 {
+    match mcu::spi() {
+        Some(base) => base,
+        None => 0,
+    }
 }
 
 /// Returns the board pins `(sck, miso, mosi, cs)` for the selected MCU.
-#[cfg(feature = "atmega328p")]
 #[must_use]
 pub const fn pins() -> (u8, u8, u8, u8) {
-    (13, 12, 11, 10)
+    match mcu::spi_pins() {
+        Some(pins) => pins,
+        None => (0, 0, 0, 0),
+    }
 }
 
-/// Returns the board pins `(sck, miso, mosi, cs)` for the selected MCU.
-#[cfg(all(feature = "atmega2560", not(feature = "atmega328p")))]
-#[must_use]
-pub const fn pins() -> (u8, u8, u8, u8) {
-    (52, 50, 51, 53)
+/// Reads a volatile byte register.
+#[inline]
+unsafe fn read(address: u16) -> u8 {
+    // SAFETY: guaranteed by the caller.
+    unsafe { core::ptr::read_volatile(address as *const u8) }
 }
 
-/// Returns the board pins `(sck, miso, mosi, cs)` for the selected MCU.
-#[cfg(all(
-    feature = "atmega32u4",
-    not(feature = "atmega328p"),
-    not(feature = "atmega2560")
-))]
-#[must_use]
-pub const fn pins() -> (u8, u8, u8, u8) {
-    (15, 14, 16, 17)
+/// Writes a volatile byte register.
+#[inline]
+unsafe fn write(address: u16, value: u8) {
+    // SAFETY: guaranteed by the caller.
+    unsafe { core::ptr::write_volatile(address as *mut u8, value) }
+}
+
+/// Applies `f` to a volatile byte register.
+#[inline]
+fn update(address: u16, f: impl FnOnce(u8) -> u8) {
+    // SAFETY: the register belongs to the fixed SPI block.
+    unsafe { write(address, f(read(address))) };
 }
 
 /// Enables the peripheral in master mode and applies the clock select bits.
@@ -51,30 +79,16 @@ pub const fn pins() -> (u8, u8, u8, u8) {
 /// doubled-speed mode. The frame format is fixed to MSB first, mode 0.
 #[inline]
 pub fn init(spr: u8, double: bool) {
-    let regs = regs();
+    let base = regs();
 
-    regs.spcr().write(|w| {
-        w.spie()
-            .clear_bit()
-            .spe()
-            .set_bit()
-            .dord()
-            .clear_bit()
-            .mstr()
-            .set_bit()
-            .cpol()
-            .bit(false)
-            .cpha()
-            .bit(false)
-    });
+    // SAFETY: `base` is the fixed `SPCR` address. Interrupts and `DORD` stay
+    // clear, and master mode with mode 0 is selected.
+    unsafe { write(base, SPE | MSTR) };
 
     apply_clock(spr, double);
 }
 
 /// Applies new clock select bits without touching the rest of `SPCR`.
-///
-/// `spr` is the two-bit prescaler code (`0..=3`) and `double` selects the
-/// doubled-speed mode.
 #[inline]
 pub fn set_clock(spr: u8, double: bool) {
     apply_clock(spr, double);
@@ -83,16 +97,16 @@ pub fn set_clock(spr: u8, double: bool) {
 /// Applies the clock polarity and phase.
 #[inline]
 pub fn set_mode(cpol: bool, cpha: bool) {
-    let regs = regs();
+    let mask = CPOL | CPHA;
+    let value = (u8::from(cpol) * CPOL) | (u8::from(cpha) * CPHA);
 
-    regs.spcr()
-        .modify(|_, w| w.cpol().bit(cpol).cpha().bit(cpha));
+    update(regs(), |bits| (bits & !mask) | value);
 }
 
 /// Disables the peripheral.
 #[inline]
 pub fn disable() {
-    regs().spcr().write(|w| w.spe().clear_bit());
+    update(regs(), |bits| bits & !SPE);
 }
 
 /// Exchanges one byte with the slave and returns the received byte.
@@ -102,27 +116,26 @@ pub fn disable() {
 #[inline]
 #[must_use]
 pub fn transfer(byte: u8) -> u8 {
-    let regs = regs();
+    let base = regs();
 
-    // SAFETY: `SPDR` is a plain data register that accepts any byte value.
-    regs.spdr().write(|w| unsafe { w.bits(byte) });
+    // SAFETY: `base + DATA` is the fixed data register and accepts any byte.
+    unsafe { write(base + DATA, byte) };
 
-    while regs.spsr().read().spif().bit_is_clear() {}
+    // SAFETY: `base + STATUS` is the fixed status register.
+    while (unsafe { read(base + STATUS) } & SPIF) == 0 {}
 
-    regs.spdr().read().bits()
+    // SAFETY: reading the data register returns the received byte.
+    unsafe { read(base + DATA) }
 }
 
 /// Writes the clock select bits to `SPCR` and `SPSR`.
 #[inline]
 fn apply_clock(spr: u8, double: bool) {
-    let regs = regs();
+    let base = regs();
 
-    regs.spcr().modify(|_, w| match spr {
-        0 => w.spr().fosc_4_2(),
-        1 => w.spr().fosc_16_8(),
-        2 => w.spr().fosc_64_32(),
-        _ => w.spr().fosc_128_64(),
-    });
+    update(base, |bits| (bits & !SPR) | (spr & SPR));
 
-    regs.spsr().write(|w| w.spi2x().bit(double));
+    // SAFETY: `base + STATUS` is the fixed status register; every other bit
+    // is left at its reset value.
+    unsafe { write(base + STATUS, u8::from(double) * SPI2X) };
 }

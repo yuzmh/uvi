@@ -29,19 +29,7 @@ use crate::{Error, Frequency, Percent, Result};
 const PRESCALERS: [(u32, u8); 5] = [(1, 1), (8, 2), (64, 3), (256, 4), (1024, 5)];
 
 /// Number of timer/counter slots on the selected MCU.
-///
-/// The `ATmega32U4` has no Timer2, so its five slots are indexed directly by
-/// the timer numbers 0, 1, 3 and 4.
-#[cfg(feature = "atmega328p")]
-const TIMER_SLOTS: usize = 3;
-
-/// Number of timer/counter slots on the selected MCU.
-#[cfg(feature = "atmega32u4")]
-const TIMER_SLOTS: usize = 5;
-
-/// Number of timer/counter instances on the selected MCU.
-#[cfg(feature = "atmega2560")]
-const TIMER_SLOTS: usize = 6;
+const TIMER_SLOTS: usize = una_hal::timer_slots();
 
 /// State shared by all live channels of one timer.
 #[derive(Clone, Copy)]
@@ -200,21 +188,17 @@ impl Pwm {
             top,
             wide: hw::is_wide(timer),
         };
-        pwm.apply_duty()?;
+        pwm.apply_duty();
         Ok(pwm)
     }
 
     /// Sets the duty cycle and writes the compare register.
     ///
     /// 0 drives no pulse and 100 drives the output high for the whole period.
-    ///
-    /// # Errors
-    ///
-    /// Returns [`Error::InvalidArgument`] when the duty cycle cannot be
-    /// represented by the timer.
-    pub fn duty(&mut self, duty: Percent) -> Result<()> {
+    /// [`Percent`] is already bounded to `0..=100`, so this cannot fail.
+    pub fn duty(&mut self, duty: Percent) {
         self.duty = duty;
-        self.apply_duty()
+        self.apply_duty();
     }
 
     /// Returns the last duty cycle set through [`Pwm::duty`].
@@ -254,7 +238,8 @@ impl Pwm {
 
         self.freq = Frequency::from_hz(actual);
         self.top = top;
-        self.apply_duty()
+        self.apply_duty();
+        Ok(())
     }
 
     /// Returns the actual timer frequency.
@@ -280,24 +265,22 @@ impl Pwm {
     }
 
     /// Converts the duty cycle into a compare value.
-    fn compare_value(&self, duty: Percent) -> Result<u16> {
+    fn compare_value(&self, duty: Percent) -> u16 {
         let percent = u32::from(duty.as_percent());
+        let top = u32::from(self.top);
 
         let value = if self.wide {
-            ((u32::from(self.top) + 1) * percent / 100).min(u32::from(self.top))
+            ((top + 1) * percent / 100).min(top)
         } else {
-            (percent * u32::from(self.top) / 100).min(u32::from(self.top))
+            (percent * top / 100).min(top)
         };
 
-        u16::try_from(value).map_err(|_| Error::InvalidArgument)
+        u16::try_from(value).unwrap_or(u16::MAX)
     }
 
     /// Writes the stored duty cycle to the compare register.
-    fn apply_duty(&self) -> Result<()> {
-        let value = self.compare_value(self.duty)?;
-        hw::set_duty(self.timer, self.channel, value);
-
-        Ok(())
+    fn apply_duty(&self) {
+        hw::set_duty(self.timer, self.channel, self.compare_value(self.duty));
     }
 }
 

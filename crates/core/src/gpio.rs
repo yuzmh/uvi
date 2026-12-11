@@ -279,6 +279,40 @@ impl Drop for Pin {
     }
 }
 
+/// A pin whose board number is part of its type.
+///
+/// `StaticPin` moves the pin-number check to the type system: an invalid
+/// number is rejected when the constant is instantiated. It returns a normal
+/// [`Pin`], so the runtime ownership rules are unchanged.
+///
+/// ```ignore
+/// use una::{Mode, StaticPin};
+///
+/// let led = StaticPin::<13>::claim(Mode::Output)?;
+/// ```
+#[derive(Debug)]
+pub struct StaticPin<const N: u8>;
+
+impl<const N: u8> StaticPin<N> {
+    /// Rejects a pin number that the selected MCU does not provide.
+    const VALID: () = assert!(
+        Pin::is_valid(N),
+        "una: pin number does not exist on the selected MCU"
+    );
+
+    /// Claims the pin and configures it as `mode`.
+    ///
+    /// # Errors
+    ///
+    /// Returns the same errors as [`Pin::new`]; the pin number itself was
+    /// validated at compile time.
+    pub fn claim(mode: Mode) -> Result<Pin> {
+        let _: () = Self::VALID;
+
+        Pin::new(N, mode)
+    }
+}
+
 /// Claims a pin in the ownership bitmap.
 fn claim(number: u8) -> bool {
     let byte = number as usize / 8;

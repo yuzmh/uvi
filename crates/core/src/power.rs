@@ -36,6 +36,9 @@ pub enum SleepMode {
 }
 
 /// A peripheral whose clock can be gated through the power reduction register.
+///
+/// Variants that the selected MCU does not implement are ignored by
+/// [`Power::set`].
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 #[repr(u8)]
 pub enum Peripheral {
@@ -46,33 +49,27 @@ pub enum Peripheral {
     /// The two-wire (I2C) interface.
     Twi,
     /// USART 0.
-    #[cfg(any(feature = "atmega328p", feature = "atmega2560"))]
     Usart0,
+    /// USART 1.
+    Usart1,
+    /// USART 2.
+    Usart2,
+    /// USART 3.
+    Usart3,
     /// Timer/counter 0.
     Timer0,
     /// Timer/counter 1.
     Timer1,
     /// Timer/counter 2.
-    #[cfg(any(feature = "atmega328p", feature = "atmega2560"))]
     Timer2,
     /// Timer/counter 3.
-    #[cfg(any(feature = "atmega32u4", feature = "atmega2560"))]
     Timer3,
     /// Timer/counter 4.
-    #[cfg(any(feature = "atmega32u4", feature = "atmega2560"))]
     Timer4,
     /// Timer/counter 5.
-    #[cfg(feature = "atmega2560")]
     Timer5,
-    /// USART 1.
-    #[cfg(any(feature = "atmega32u4", feature = "atmega2560"))]
-    Usart1,
-    /// USART 2.
-    #[cfg(feature = "atmega2560")]
-    Usart2,
-    /// USART 3.
-    #[cfg(feature = "atmega2560")]
-    Usart3,
+    /// The USB controller.
+    Usb,
 }
 
 /// Power-management entry points.
@@ -93,7 +90,7 @@ impl Power {
     ///
     /// Sets the sleep-enable bit, executes the `sleep` instruction, and clears
     /// the sleep-enable bit again after the wake-up. The selected sleep mode is
-    /// left in `SMCR`.
+    /// left in the control register.
     pub fn sleep(mode: SleepMode) {
         hw::sleep(mode as u8);
     }
@@ -105,86 +102,213 @@ impl Power {
     /// `enabled = false` clears the bit and restores the peripheral. Pass `true`
     /// only while the peripheral is unused; its registers must not be accessed
     /// until power is restored, and some peripherals need a settling time after
-    /// it.
+    /// it. A peripheral that the selected MCU does not provide is ignored.
     pub fn set(peripheral: Peripheral, enabled: bool) {
-        #[cfg(feature = "atmega328p")]
-        {
-            hw::set_pr0(peripheral.mask(), enabled);
-        }
-
-        #[cfg(any(feature = "atmega32u4", feature = "atmega2560"))]
-        {
-            if peripheral.in_prr1() {
-                hw::set_pr1(peripheral.mask(), enabled);
-            } else {
-                hw::set_pr0(peripheral.mask(), enabled);
-            }
+        if let Some((index, mask)) = peripheral.bit() {
+            hw::set_pr(index, mask, enabled);
         }
     }
 }
 
 impl Peripheral {
-    /// Returns the mask of the power-reduction bit on the `ATmega328P`.
+    /// Returns the power-reduction register index and bit mask.
+    const fn bit(self) -> Option<(u8, u8)> {
+        #[cfg(feature = "atmega328p")]
+        {
+            Self::bit_328p(self)
+        }
+
+        #[cfg(feature = "atmega328pb")]
+        {
+            Self::bit_328pb(self)
+        }
+
+        #[cfg(feature = "atmega2560")]
+        {
+            Self::bit_2560(self)
+        }
+
+        #[cfg(any(feature = "atmega32u4", feature = "atmega16u4"))]
+        {
+            Self::bit_usb(self)
+        }
+
+        #[cfg(feature = "atmega32u2")]
+        {
+            Self::bit_32u2(self)
+        }
+
+        #[cfg(feature = "atmega1284p")]
+        {
+            Self::bit_1284p(self)
+        }
+
+        #[cfg(any(feature = "attiny85", feature = "attiny84"))]
+        {
+            Self::bit_tiny(self)
+        }
+
+        #[cfg(feature = "attiny88")]
+        {
+            Self::bit_tiny88(self)
+        }
+
+        #[cfg(not(any(
+            feature = "atmega328p",
+            feature = "atmega328pb",
+            feature = "atmega2560",
+            feature = "atmega32u4",
+            feature = "atmega16u4",
+            feature = "atmega32u2",
+            feature = "atmega1284p",
+            feature = "attiny85",
+            feature = "attiny84",
+            feature = "attiny88"
+        )))]
+        {
+            let _ = self;
+            None
+        }
+    }
+
+    /// Returns the bit on the `ATmega328P`.
     #[cfg(feature = "atmega328p")]
-    const fn mask(self) -> u8 {
-        match self {
+    const fn bit_328p(self) -> Option<(u8, u8)> {
+        let mask = match self {
             Self::Adc => 0x01,
             Self::Usart0 => 0x02,
             Self::Spi => 0x04,
-            Self::Twi => 0x80,
-            Self::Timer0 => 0x20,
             Self::Timer1 => 0x08,
+            Self::Timer0 => 0x20,
             Self::Timer2 => 0x40,
-        }
+            Self::Twi => 0x80,
+            _ => return None,
+        };
+
+        Some((0, mask))
     }
 
-    /// Returns the mask of the power-reduction bit on the `ATmega32U4`.
-    ///
-    /// `PRR0` and `PRR1` use independent bit numbering, so several entries
-    /// share a mask; [`Peripheral::in_prr1`] selects the register.
-    #[cfg(feature = "atmega32u4")]
-    const fn mask(self) -> u8 {
-        match self {
+    /// Returns the bit on the `ATmega328PB`.
+    #[cfg(feature = "atmega328pb")]
+    const fn bit_328pb(self) -> Option<(u8, u8)> {
+        let (index, mask) = match self {
+            Self::Adc => (0, 0x01),
+            Self::Usart0 => (0, 0x02),
+            Self::Spi => (0, 0x04),
+            Self::Timer1 => (0, 0x08),
+            Self::Usart1 => (0, 0x10),
+            Self::Timer0 => (0, 0x20),
+            Self::Timer2 => (0, 0x40),
+            Self::Twi => (0, 0x80),
+            Self::Timer3 => (1, 0x01),
+            Self::Timer4 => (1, 0x08),
+            _ => return None,
+        };
+
+        Some((index, mask))
+    }
+
+    /// Returns the bit on the `ATmega2560`.
+    #[cfg(feature = "atmega2560")]
+    const fn bit_2560(self) -> Option<(u8, u8)> {
+        let (index, mask) = match self {
+            Self::Adc => (0, 0x01),
+            Self::Usart0 => (0, 0x02),
+            Self::Spi => (0, 0x04),
+            Self::Timer1 => (0, 0x08),
+            Self::Timer0 => (0, 0x20),
+            Self::Timer2 => (0, 0x40),
+            Self::Twi => (0, 0x80),
+            Self::Usart1 => (1, 0x01),
+            Self::Usart2 => (1, 0x02),
+            Self::Usart3 => (1, 0x04),
+            Self::Timer3 => (1, 0x08),
+            Self::Timer4 => (1, 0x10),
+            Self::Timer5 => (1, 0x20),
+            Self::Usb => return None,
+        };
+
+        Some((index, mask))
+    }
+
+    /// Returns the bit on the USB AVRs.
+    #[cfg(any(feature = "atmega32u4", feature = "atmega16u4"))]
+    const fn bit_usb(self) -> Option<(u8, u8)> {
+        let (index, mask) = match self {
+            Self::Adc => (0, 0x01),
+            Self::Usart1 => (0, 0x02),
+            Self::Spi => (0, 0x04),
+            Self::Timer1 => (0, 0x08),
+            Self::Timer0 => (0, 0x20),
+            Self::Twi => (0, 0x80),
+            Self::Timer3 => (1, 0x08),
+            Self::Timer4 => (1, 0x10),
+            Self::Usb => (1, 0x80),
+            _ => return None,
+        };
+
+        Some((index, mask))
+    }
+
+    /// Returns the bit on the `ATmega16U2`/`ATmega32U2`.
+    #[cfg(feature = "atmega32u2")]
+    const fn bit_32u2(self) -> Option<(u8, u8)> {
+        let (index, mask) = match self {
+            Self::Timer1 => (0, 0x08),
+            Self::Timer0 => (0, 0x20),
+            Self::Spi => (0, 0x04),
+            Self::Usart1 => (1, 0x01),
+            Self::Usb => (1, 0x80),
+            _ => return None,
+        };
+
+        Some((index, mask))
+    }
+
+    /// Returns the bit on the `ATmega1284P`.
+    #[cfg(feature = "atmega1284p")]
+    const fn bit_1284p(self) -> Option<(u8, u8)> {
+        let (index, mask) = match self {
+            Self::Adc => (0, 0x01),
+            Self::Usart0 => (0, 0x02),
+            Self::Spi => (0, 0x04),
+            Self::Timer1 => (0, 0x08),
+            Self::Usart1 => (0, 0x10),
+            Self::Timer0 => (0, 0x20),
+            Self::Timer2 => (0, 0x40),
+            Self::Twi => (0, 0x80),
+            Self::Timer3 => (1, 0x01),
+            _ => return None,
+        };
+
+        Some((index, mask))
+    }
+
+    /// Returns the bit on the reduced-core `ATtiny` parts.
+    #[cfg(any(feature = "attiny85", feature = "attiny84"))]
+    const fn bit_tiny(self) -> Option<(u8, u8)> {
+        let mask = match self {
             Self::Adc => 0x01,
-            Self::Usart1 => 0x02,
+            Self::Timer0 => 0x04,
+            Self::Timer1 => 0x08,
+            _ => return None,
+        };
+
+        Some((0, mask))
+    }
+
+    /// Returns the bit on the `ATtiny88`.
+    #[cfg(feature = "attiny88")]
+    const fn bit_tiny88(self) -> Option<(u8, u8)> {
+        let mask = match self {
+            Self::Adc => 0x01,
             Self::Spi => 0x04,
-            Self::Timer1 | Self::Timer3 => 0x08,
+            Self::Timer1 => 0x08,
             Self::Timer0 => 0x20,
             Self::Twi => 0x80,
-            Self::Timer4 => 0x10,
-        }
-    }
+            _ => return None,
+        };
 
-    /// Returns the mask of the power-reduction bit on the `ATmega2560`.
-    ///
-    /// `PRR0` and `PRR1` use independent bit numbering, so several entries
-    /// share a mask; [`Peripheral::in_prr1`] selects the register.
-    #[cfg(feature = "atmega2560")]
-    const fn mask(self) -> u8 {
-        match self {
-            Self::Adc | Self::Usart1 => 0x01,
-            Self::Usart0 | Self::Usart2 => 0x02,
-            Self::Spi | Self::Usart3 => 0x04,
-            Self::Timer1 | Self::Timer3 => 0x08,
-            Self::Timer4 => 0x10,
-            Self::Timer0 | Self::Timer5 => 0x20,
-            Self::Timer2 => 0x40,
-            Self::Twi => 0x80,
-        }
-    }
-
-    /// Returns `true` when the reduction bit lives in `PRR1`.
-    #[cfg(feature = "atmega32u4")]
-    const fn in_prr1(self) -> bool {
-        matches!(self, Self::Timer3 | Self::Timer4)
-    }
-
-    /// Returns `true` when the reduction bit lives in `PRR1`.
-    #[cfg(feature = "atmega2560")]
-    const fn in_prr1(self) -> bool {
-        matches!(
-            self,
-            Self::Timer3 | Self::Timer4 | Self::Timer5 | Self::Usart1 | Self::Usart2 | Self::Usart3
-        )
+        Some((0, mask))
     }
 }

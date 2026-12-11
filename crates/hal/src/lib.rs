@@ -7,6 +7,8 @@
 //! framework API.
 //!
 //! Modules are compiled only for the selected architecture and feature set.
+//! Device-specific addresses and pin maps live in [`mcu`], which is compiled
+//! from exactly one chip module selected by Cargo features.
 
 #![no_std]
 #![cfg_attr(target_arch = "avr", feature(asm_experimental_arch))]
@@ -17,23 +19,34 @@
 #![deny(unsafe_op_in_unsafe_fn)]
 #![warn(missing_docs)]
 
-#[cfg(any(feature = "atmega328p", feature = "atmega32u4", feature = "atmega2560"))]
 use avr_device as _;
 
 #[cfg(all(
     target_arch = "avr",
-    not(any(feature = "atmega328p", feature = "atmega32u4", feature = "atmega2560"))
+    feature = "uart",
+    any(feature = "attiny85", feature = "attiny84", feature = "attiny88")
 ))]
-compile_error!("select exactly one MCU feature: `atmega328p`, `atmega32u4` or `atmega2560`");
+compile_error!("the selected ATtiny has no USART; disable the `uart` feature");
 
-#[cfg(all(target_arch = "avr", feature = "atmega328p", feature = "atmega32u4"))]
-compile_error!("`atmega328p` and `atmega32u4` are mutually exclusive");
+#[cfg(all(
+    target_arch = "avr",
+    feature = "i2c",
+    any(feature = "attiny85", feature = "attiny84", feature = "atmega32u2")
+))]
+compile_error!("the selected MCU has no TWI peripheral; disable the `i2c` feature");
 
-#[cfg(all(target_arch = "avr", feature = "atmega328p", feature = "atmega2560"))]
-compile_error!("`atmega328p` and `atmega2560` are mutually exclusive");
+#[cfg(all(
+    target_arch = "avr",
+    feature = "spi",
+    any(feature = "attiny85", feature = "attiny84")
+))]
+compile_error!("the selected ATtiny has no SPI peripheral; disable the `spi` feature");
 
-#[cfg(all(target_arch = "avr", feature = "atmega32u4", feature = "atmega2560"))]
-compile_error!("`atmega32u4` and `atmega2560` are mutually exclusive");
+#[cfg(all(target_arch = "avr", feature = "adc", feature = "atmega32u2"))]
+compile_error!("the ATmega32U2 has no ADC; disable the `adc` feature");
+
+#[cfg(target_arch = "avr")]
+mod mcu;
 
 #[cfg(target_arch = "avr")]
 pub mod clock;
@@ -51,6 +64,9 @@ pub mod delay;
 #[cfg(all(target_arch = "avr", feature = "timer"))]
 pub mod timer;
 
+#[cfg(all(target_arch = "avr", feature = "timer"))]
+mod timer_isr;
+
 #[cfg(all(target_arch = "avr", feature = "uart"))]
 pub mod uart;
 
@@ -66,7 +82,11 @@ pub mod adc;
 #[cfg(all(target_arch = "avr", feature = "pwm"))]
 pub mod pwm;
 
-#[cfg(all(target_arch = "avr", feature = "pwm", feature = "atmega32u4"))]
+#[cfg(all(
+    target_arch = "avr",
+    feature = "pwm",
+    any(feature = "atmega32u4", feature = "atmega16u4")
+))]
 mod pwm4;
 
 #[cfg(all(target_arch = "avr", feature = "eeprom"))]
@@ -80,3 +100,10 @@ pub mod watchdog;
 
 #[cfg(all(target_arch = "avr", feature = "power"))]
 pub mod power;
+
+/// Returns the number of Timer0 milliseconds vectors the PWM state table needs.
+#[cfg(all(target_arch = "avr", feature = "pwm"))]
+#[must_use]
+pub const fn timer_slots() -> usize {
+    mcu::timer_slots()
+}

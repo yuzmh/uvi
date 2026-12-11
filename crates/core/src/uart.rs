@@ -148,11 +148,7 @@ impl Uart {
     /// Returns [`Error::WouldBlock`] when no byte is waiting, and the same
     /// receive errors as [`Uart::read`] when the pending byte was corrupted.
     pub fn try_read(&mut self) -> Result<u8> {
-        if hal::available(self.id) {
-            self.take()
-        } else {
-            Err(Error::WouldBlock)
-        }
+        self.take()
     }
 
     /// Blocks until the transmit register is empty and then sends one byte.
@@ -192,9 +188,13 @@ impl Uart {
     }
 
     /// Reads one byte and reports the error flags captured with it.
+    ///
+    /// The status and data registers are sampled together, so an error flag
+    /// always belongs to the byte that is returned.
     fn take(&self) -> Result<u8> {
-        let status = hal::status(self.id);
-        let byte = hal::read(self.id);
+        let Some((byte, status)) = hal::read_frame(self.id) else {
+            return Err(Error::WouldBlock);
+        };
 
         if status & hal::DATA_OVERRUN != 0 {
             return Err(Error::Overrun);

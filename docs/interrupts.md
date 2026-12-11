@@ -28,12 +28,12 @@ let value = irq::free(|| {
 });
 ```
 
-| Function | Description |
-| --- | --- |
-| `enable()` | Sets the global interrupt flag (`SEI`). |
-| `disable()` | Clears the global interrupt flag (`CLI`). |
-| `are_enabled() -> bool` | Reads the saved `SREG` I bit. |
-| `free(body)` | Runs a closure inside a critical section and restores the previous state. |
+| Function                | Description                                                               |
+| ----------------------- | ------------------------------------------------------------------------- |
+| `enable()`              | Sets the global interrupt flag (`SEI`).                                   |
+| `disable()`             | Clears the global interrupt flag (`CLI`).                                 |
+| `are_enabled() -> bool` | Reads the saved `SREG` I bit.                                             |
+| `free(body)`            | Runs a closure inside a critical section and restores the previous state. |
 
 `free` saves and restores the complete status register. It nests correctly and
 is safe inside an interrupt handler.
@@ -61,11 +61,11 @@ Firmware using `#[irq]` must enable the experimental AVR interrupt ABI:
 
 Common names:
 
-| MCU | Timer0 compare A | UART receive | UART TX complete |
-| --- | --- | --- | --- |
-| ATmega328P | `TIMER0_COMPA` | `USART_RX` | `USART_TX` |
-| ATmega2560 | `TIMER0_COMPA` | `USART0_RX` | `USART0_TX` |
-| ATmega32U4 | `TIMER0_COMPA` | `USART1_RX` | `USART1_TX` |
+| MCU        | Timer0 compare A | UART receive | UART TX complete |
+| ---------- | ---------------- | ------------ | ---------------- |
+| ATmega328P | `TIMER0_COMPA`   | `USART_RX`   | `USART_TX`       |
+| ATmega2560 | `TIMER0_COMPA`   | `USART0_RX`  | `USART0_TX`      |
+| ATmega32U4 | `TIMER0_COMPA`   | `USART1_RX`  | `USART1_TX`      |
 
 Vector names come from the avr-libc device headers and the selected PAC. The
 full set for the selected MCU is available through `avr-device` and the `irq`

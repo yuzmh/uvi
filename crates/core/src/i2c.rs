@@ -14,17 +14,8 @@ use una_hal::i2c as hal;
 use crate::gpio::{Mode, Pin};
 use crate::{Error, Frequency, Result};
 
-/// `(sda, scl)` Arduino pin numbers of the TWI peripheral.
-#[cfg(feature = "atmega328p")]
-const PIN_NUMBERS: (u8, u8) = (18, 19);
-
-/// `(sda, scl)` Arduino pin numbers of the TWI peripheral.
-#[cfg(feature = "atmega32u4")]
-const PIN_NUMBERS: (u8, u8) = (2, 3);
-
-/// `(sda, scl)` Arduino pin numbers of the TWI peripheral.
-#[cfg(all(feature = "atmega2560", not(feature = "atmega328p")))]
-const PIN_NUMBERS: (u8, u8) = (20, 21);
+/// `(sda, scl)` board pin numbers of the TWI peripheral.
+const PIN_NUMBERS: (u8, u8) = hal::pins();
 
 /// Prescaler codes and their divisors.
 const PRESCALERS: [(u8, u32); 4] = [(0, 1), (1, 4), (2, 16), (3, 64)];

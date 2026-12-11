@@ -15,20 +15,20 @@ let mut timer = Timer::every(1.s());
 
 `Time` represents a duration. `Instant` is a monotonic timestamp. `Timer` is a
 non-blocking software timer with 1 ms resolution. `HwTimer` exposes Timer1 as a
-plain 16-bit counter.
+plain 16-bit counter on MCUs that have a 16-bit Timer1.
 
 The `timer` feature enables this module. On AVR it reserves Timer0 as the
-millisecond time base and uses Timer1 for `HwTimer`.
+millisecond time base and uses Timer1 for `HwTimer` where available.
 
 ## Types
 
-| Type | Feature | Role |
-| --- | --- | --- |
-| `Time` | always | Duration in whole microseconds |
-| `Instant` | `timer` | Wrapping 32-bit millisecond timestamp |
-| `Timer` | `timer` | Periodic or one-shot software timer |
-| `HwTimer` | `timer` | 16-bit hardware counter |
-| `Schedule` | always, `una-core` | Low-level deadline scheduler used by `Timer` |
+| Type       | Feature            | Role                                           |
+| ---------- | ------------------ | ---------------------------------------------- |
+| `Time`     | always             | Duration in whole microseconds                 |
+| `Instant`  | `timer`            | Wrapping 32-bit millisecond timestamp          |
+| `Timer`    | `timer`            | Periodic or one-shot software timer            |
+| `HwTimer`  | `timer`            | 16-bit hardware counter; absent on ATtiny85/84 |
+| `Schedule` | always, `una-core` | Low-level deadline scheduler used by `Timer`   |
 
 ## Free functions
 
@@ -44,11 +44,11 @@ into chunks so the cycle multiplication cannot overflow.
 
 ## `Instant`
 
-| Method | Description |
-| --- | --- |
-| `Instant::now() -> Instant` | Reads the millisecond counter. |
-| `elapsed() -> Time` | Time elapsed since the instant. |
-| `as_millis() -> u32` | Raw timestamp. |
+| Method                      | Description                     |
+| --------------------------- | ------------------------------- |
+| `Instant::now() -> Instant` | Reads the millisecond counter.  |
+| `elapsed() -> Time`         | Time elapsed since the instant. |
+| `as_millis() -> u32`        | Raw timestamp.                  |
 
 The counter is maintained by the Timer0 compare-match interrupt. Global
 interrupts must be enabled for time to advance. The counter wraps after about
@@ -56,15 +56,15 @@ interrupts must be enabled for time to advance. The counter wraps after about
 
 ## `Timer`
 
-| Method | Description |
-| --- | --- |
-| `Timer::every(period: Time) -> Timer` | Periodic timer. |
-| `Timer::after(delay: Time) -> Timer` | One-shot timer. |
-| `ready() -> bool` | Checks and advances the deadline. |
-| `reset()` | Restarts from now. |
-| `stop()` | Disables until reset or a period change. |
-| `get_period() -> Time` | Returns the stored period. |
-| `set_period(period: Time)` | Changes and restarts the timer. |
+| Method                                | Description                              |
+| ------------------------------------- | ---------------------------------------- |
+| `Timer::every(period: Time) -> Timer` | Periodic timer.                          |
+| `Timer::after(delay: Time) -> Timer`  | One-shot timer.                          |
+| `ready() -> bool`                     | Checks and advances the deadline.        |
+| `reset()`                             | Restarts from now.                       |
+| `stop()`                              | Disables until reset or a period change. |
+| `get_period() -> Time`                | Returns the stored period.               |
+| `set_period(period: Time)`            | Changes and restarts the timer.          |
 
 Both constructors round the period up to whole milliseconds. A zero periodic
 period is raised to 1 ms.
@@ -77,15 +77,19 @@ A one-shot timer reports `true` once and then stays inactive until reset.
 
 ## `HwTimer`
 
-| Method | Description |
-| --- | --- |
-| `HwTimer::new()` | Stops Timer1 and clears its counter. |
-| `freq(Frequency) -> Result<()>` | Selects the closest prescaler. |
-| `get_freq() -> Frequency` | Returns the actual tick frequency. |
-| `start()` | Connects the clock. |
-| `stop()` | Disconnects the clock. |
-| `reset()` | Clears the counter. |
-| `count() -> u16` | Reads the counter atomically. |
+`HwTimer` is available on every supported MCU except the ATtiny85 and ATtiny84,
+whose Timer1 is 8-bit. On those two parts the type is not exported; use
+`Instant` and `Timer` for timing.
+
+| Method                          | Description                          |
+| ------------------------------- | ------------------------------------ |
+| `HwTimer::new()`                | Stops Timer1 and clears its counter. |
+| `freq(Frequency) -> Result<()>` | Selects the closest prescaler.       |
+| `get_freq() -> Frequency`       | Returns the actual tick frequency.   |
+| `start()`                       | Connects the clock.                  |
+| `stop()`                        | Disconnects the clock.               |
+| `reset()`                       | Clears the counter.                  |
+| `count() -> u16`                | Reads the counter atomically.        |
 
 Prescalers are 1, 8, 64, 256, and 1024. Frequencies below `CPU_HZ / 1024` or
 zero return `Error::InvalidFrequency`. The timer runs in normal mode and wraps
@@ -95,11 +99,13 @@ from `0xFFFF` to zero.
 
 ## Resource conflicts
 
-| Resource | Rule |
-| --- | --- |
-| Timer0 | Reserved by `timer`; Timer0 PWM returns `Error::Conflict`. |
-| Timer1 | Shared by `HwTimer` and PWM; use one at a time. |
-| Timer2 | Available for PWM. |
+| Resource     | Rule                                                       |
+| ------------ | ---------------------------------------------------------- |
+| Timer0       | Reserved by `timer`; Timer0 PWM returns `Error::Conflict`. |
+| Timer1       | Shared by `HwTimer` and PWM; use one at a time.            |
+| Other timers | Available for PWM.                                         |
+
+`HwTimer` and its Timer1 ownership do not exist on the ATtiny85 and ATtiny84.
 
 ## Example
 

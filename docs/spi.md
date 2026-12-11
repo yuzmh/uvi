@@ -27,46 +27,52 @@ through 3. Chip select is owned by the driver and driven manually.
 
 ### `SpiPins`
 
-| Field | Meaning |
-| --- | --- |
-| `sck` | Serial clock output |
-| `miso` | Master-in slave-out input |
-| `mosi` | Master-out slave-in output |
-| `cs` | Active-low chip select output |
+| Field  | Meaning                       |
+| ------ | ----------------------------- |
+| `sck`  | Serial clock output           |
+| `miso` | Master-in slave-out input     |
+| `mosi` | Master-out slave-in output    |
+| `cs`   | Active-low chip select output |
 
 ### `SpiMode`
 
 | Variant | CPOL | CPHA |
-| --- | --- | --- |
-| `Mode0` | 0 | 0 |
-| `Mode1` | 0 | 1 |
-| `Mode2` | 1 | 0 |
-| `Mode3` | 1 | 1 |
+| ------- | ---- | ---- |
+| `Mode0` | 0    | 0    |
+| `Mode1` | 0    | 1    |
+| `Mode2` | 1    | 0    |
+| `Mode3` | 1    | 1    |
 
 ## Methods
 
-| Method | Description |
-| --- | --- |
-| `Spi::new(id, pins, freq) -> Result<Spi>` | Configures the bus. |
-| `freq(Frequency) -> Result<()>` | Changes the clock. |
-| `get_freq() -> Frequency` | Returns the actual clock. |
-| `mode(SpiMode)` | Changes CPOL/CPHA. |
-| `get_mode() -> SpiMode` | Returns the current mode. |
-| `select(bool)` | Drives CS low (true) or high (false). |
-| `read() -> u8` | Transfers `0xFF` and returns the received byte. |
-| `write(u8)` | Sends a byte and discards the response. |
-| `transfer(u8) -> u8` | Full-duplex byte exchange. |
+| Method                                    | Description                                     |
+| ----------------------------------------- | ----------------------------------------------- |
+| `Spi::new(id, pins, freq) -> Result<Spi>` | Configures the bus.                             |
+| `freq(Frequency) -> Result<()>`           | Changes the clock.                              |
+| `get_freq() -> Frequency`                 | Returns the actual clock.                       |
+| `mode(SpiMode)`                           | Changes CPOL/CPHA.                              |
+| `get_mode() -> SpiMode`                   | Returns the current mode.                       |
+| `select(bool)`                            | Drives CS low (true) or high (false).           |
+| `read() -> u8`                            | Transfers `0xFF` and returns the received byte. |
+| `write(u8)`                               | Sends a byte and discards the response.         |
+| `transfer(u8) -> u8`                      | Full-duplex byte exchange.                      |
 
 ## Pin maps
 
-| Device | SCK | MISO | MOSI | CS |
-| --- | --- | --- | --- | --- |
-| ATmega328P | 13 | 12 | 11 | 10 |
-| ATmega2560 | 52 | 50 | 51 | 53 |
-| ATmega32U4 | 15 | 14 | 16 | 17 |
+| Device                 | SCK | MISO | MOSI | CS  |
+| ---------------------- | --- | ---- | ---- | --- |
+| ATmega328P             | 13  | 12   | 11   | 10  |
+| ATmega328PB            | 13  | 12   | 11   | 10  |
+| ATmega2560             | 52  | 50   | 51   | 53  |
+| ATmega32U4, ATmega16U4 | 15  | 14   | 16   | 17  |
+| ATmega32U2, ATmega16U2 | 15  | 14   | 13   | 12  |
+| ATmega1284P            | 15  | 14   | 13   | 12  |
+| ATtiny88               | 13  | 12   | 11   | 10  |
 
 Only id `0` is available. Other ids and mismatched pins return
-`Error::InvalidArgument`.
+`Error::InvalidArgument`. The ATmega328PB has a second SPI instance in hardware,
+but it is not mapped; only the primary instance is exposed. The ATtiny85 and
+ATtiny84 have no SPI peripheral and do not provide the `spi` feature.
 
 ## Clock
 

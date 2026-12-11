@@ -6,33 +6,50 @@
 //! The oscillator is not calibrated, so the periods are nominal.
 //!
 //! Configuration changes require the timed `WDCE`/`WDE` unlock sequence, which
-//! stays in this module. The API works on raw `WDTCSR` bits; prescaler encoding
+//! stays in this module. The API works on raw control bits; prescaler encoding
 //! and timeout policy live in `una-core`.
 
 use crate::irq;
-use crate::pac::device::WDT;
-use crate::pac::device::wdt::RegisterBlock;
+use crate::mcu;
 use avr_device::asm::wdr;
 
-/// `WDE` bit of `WDTCSR`: arms the reset output.
+/// `WDE` bit of the control register: arms the reset output.
 pub const WDE: u8 = 1 << 3;
 
-/// `WDCE` bit of `WDTCSR`: unlocks the timed configuration change.
+/// `WDCE` bit of the control register: unlocks the timed configuration change.
 pub const WDCE: u8 = 1 << 4;
 
-/// `WDIE` bit of `WDTCSR`: enables the watchdog interrupt.
+/// `WDIE` bit of the control register: enables the watchdog interrupt.
 pub const WDIE: u8 = 1 << 6;
 
 /// The unlock value written before a configuration change: `WDCE | WDE`.
 const UNLOCK: u8 = WDCE | WDE;
 
-/// Returns the raw `WDTCSR` value.
-#[must_use]
-pub fn read() -> u8 {
-    registers().wdtcsr().read().bits()
+/// Returns the watchdog control register address.
+#[inline]
+const fn regs() -> u16 {
+    match mcu::wdt() {
+        Some(address) => address,
+        None => 0,
+    }
 }
 
-/// Programs `bits` into `WDTCSR` exactly through the timed unlock sequence.
+/// Reads a volatile byte register.
+#[inline]
+unsafe fn read_byte(address: u16) -> u8 {
+    // SAFETY: guaranteed by the caller.
+    unsafe { core::ptr::read_volatile(address as *const u8) }
+}
+
+/// Returns the raw watchdog control value.
+#[must_use]
+pub fn read() -> u8 {
+    // SAFETY: the watchdog register is a fixed MMIO address.
+    unsafe { read_byte(regs()) }
+}
+
+/// Programs `bits` into the control register exactly through the timed unlock
+/// sequence.
 ///
 /// `bits` must only contain prescaler bits and the [`WDE`]/[`WDIE`] control
 /// bits. Pass `0` to disable both the reset output and the interrupt mode.
@@ -40,7 +57,8 @@ pub fn config(bits: u8) {
     irq::free(|| unlocked(bits));
 }
 
-/// Programs `bits` into `WDTCSR` and keeps the current `WDIE` setting.
+/// Programs `bits` into the control register and keeps the current `WDIE`
+/// setting.
 ///
 /// `bits` must only contain prescaler bits and, optionally, [`WDE`]. The
 /// watchdog interrupt mode is left untouched, so an interrupt handler that
@@ -62,7 +80,7 @@ pub fn feed() {
     wdr();
 }
 
-/// Performs the timed `WDTCSR` change.
+/// Performs the timed control-register change.
 ///
 /// Must run inside [`irq::free`] so the two writes are not separated by an
 /// interrupt.
@@ -73,12 +91,11 @@ fn unlocked(value: u8) {
     // register value between the two stores, which it otherwise does because
     // both values are volatile.
     //
-    // SAFETY: both stores target the fixed `WDTCSR` data address. `value` only
+    // SAFETY: both stores target the fixed watchdog data address. `value` only
     // contains validated prescaler bits and the `WDE`/`WDIE` control bits.
     // `r24`, `r30`, and `r31` are declared as clobbered, and interrupts are
     // disabled by the caller, so no handler runs between the stores.
-    let address = WDT::ptr() as usize;
-    let [lo, hi] = address.to_le_bytes();
+    let [lo, hi] = regs().to_le_bytes();
     unsafe {
         core::arch::asm!(
             "mov r30, {lo}",
@@ -97,11 +114,4 @@ fn unlocked(value: u8) {
             options(nostack, preserves_flags)
         );
     }
-}
-
-/// Returns the watchdog register block.
-const fn registers() -> &'static RegisterBlock {
-    // SAFETY: the watchdog register block is a fixed memory-mapped peripheral.
-    // All accesses go through the PAC's volatile register operations.
-    unsafe { &*WDT::ptr() }
 }

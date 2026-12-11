@@ -15,8 +15,15 @@ avr-device = { workspace = true, optional = true }
 default = []
 
 atmega328p = ["dep:avr-device", "avr-device/atmega328p"]
-atmega32u4 = ["dep:avr-device", "avr-device/atmega32u4"]
+atmega328pb = ["dep:avr-device", "avr-device/atmega328pb"]
 atmega2560 = ["dep:avr-device", "avr-device/atmega2560"]
+atmega32u4 = ["dep:avr-device", "avr-device/atmega32u4"]
+atmega16u4 = ["dep:avr-device", "avr-device/atmega32u4"]
+atmega32u2 = ["dep:avr-device", "avr-device/atmega32u2"]
+atmega1284p = ["dep:avr-device", "avr-device/atmega1284p"]
+attiny85 = ["dep:avr-device", "avr-device/attiny85"]
+attiny84 = ["dep:avr-device", "avr-device/attiny84"]
+attiny88 = ["dep:avr-device", "avr-device/attiny88"]
 
 gpio = []
 delay = []

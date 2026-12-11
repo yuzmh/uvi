@@ -21,10 +21,10 @@ divisors, and timer configuration.
 
 ## Methods
 
-| Method | Description |
-| --- | --- |
-| `Clock::cpu() -> Frequency` | CPU clock. |
-| `Clock::bus() -> Frequency` | Peripheral bus clock. |
+| Method                          | Description                 |
+| ------------------------------- | --------------------------- |
+| `Clock::cpu() -> Frequency`     | CPU clock.                  |
+| `Clock::bus() -> Frequency`     | Peripheral bus clock.       |
 | `Clock::cycles_per_us() -> u32` | CPU cycles per microsecond. |
 
 On AVR, `bus()` equals `cpu()`.

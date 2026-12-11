@@ -13,16 +13,7 @@ use crate::gpio::{Mode, Pin};
 use crate::{Error, Frequency, Result};
 
 /// `(sck, miso, mosi, cs)` pin numbers for the selected MCU.
-#[cfg(feature = "atmega328p")]
-const PIN_NUMBERS: (u8, u8, u8, u8) = (13, 12, 11, 10);
-
-/// `(sck, miso, mosi, cs)` pin numbers for the selected MCU.
-#[cfg(feature = "atmega32u4")]
-const PIN_NUMBERS: (u8, u8, u8, u8) = (15, 14, 16, 17);
-
-/// `(sck, miso, mosi, cs)` pin numbers for the selected MCU.
-#[cfg(all(feature = "atmega2560", not(feature = "atmega328p")))]
-const PIN_NUMBERS: (u8, u8, u8, u8) = (52, 50, 51, 53);
+const PIN_NUMBERS: (u8, u8, u8, u8) = hal::pins();
 
 /// Clock divisors in the order of preference, fastest first.
 ///

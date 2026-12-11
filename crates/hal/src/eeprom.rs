@@ -16,16 +16,7 @@
 //! Each byte is rated for 100,000 erase/write cycles.
 
 use crate::irq;
-use crate::pac::device::EEPROM;
-use crate::pac::device::eeprom::RegisterBlock;
-
-/// Number of addressable bytes on the `ATmega328P` and `ATmega32U4`.
-#[cfg(any(feature = "atmega328p", feature = "atmega32u4"))]
-const CAPACITY: u16 = 1024;
-
-/// Number of addressable bytes on the `ATmega2560`.
-#[cfg(feature = "atmega2560")]
-const CAPACITY: u16 = 4096;
+use crate::mcu::{self, Eeprom};
 
 /// Number of consecutive busy polls before a wait is reported as timed out.
 ///
@@ -39,16 +30,50 @@ const EEMPE: u8 = 1 << 2;
 /// `EEPE` bit of `EECR`.
 const EEPE: u8 = 1 << 1;
 
+/// `EERE` bit of `EECR`.
+const EERE: u8 = 1 << 0;
+
+/// Returns the EEPROM addresses.
+#[inline]
+const fn regs() -> Eeprom {
+    match mcu::eeprom() {
+        Some(eeprom) => eeprom,
+        None => Eeprom {
+            eecr: 0,
+            eedr: 0,
+            eear: 0,
+            capacity: 0,
+        },
+    }
+}
+
+/// Reads a volatile byte register.
+#[inline]
+unsafe fn read_byte(address: u16) -> u8 {
+    // SAFETY: guaranteed by the caller.
+    unsafe { core::ptr::read_volatile(address as *const u8) }
+}
+
+/// Writes a volatile byte register.
+#[inline]
+unsafe fn write_byte(address: u16, value: u8) {
+    // SAFETY: guaranteed by the caller.
+    unsafe { core::ptr::write_volatile(address as *mut u8, value) }
+}
+
 /// Returns the number of addressable EEPROM bytes.
 #[must_use]
 pub const fn capacity() -> u16 {
-    CAPACITY
+    regs().capacity
 }
 
 /// Returns `true` when the EEPROM controller can start a new access.
 #[must_use]
 pub fn ready() -> bool {
-    !registers().eecr().read().eepe().bit_is_set()
+    let eeprom = regs();
+
+    // SAFETY: `eecr` is the fixed control register.
+    (unsafe { read_byte(eeprom.eecr) } & EEPE) == 0
 }
 
 /// Polls the controller until it is ready.
@@ -72,25 +97,21 @@ pub fn wait_ready() -> bool {
 
 /// Reads one byte from `address`.
 ///
-/// The call waits for any pending write with the same bound as [`wait_ready`]
-/// and then starts the read. A caller that must detect a stuck controller
-/// should call [`wait_ready`] first; a timed-out wait here still issues the
-/// read and may return a stale byte.
-///
 /// The caller must keep `address` below [`capacity`]; the hardware aliases
 /// out-of-range addresses onto the low address bits.
 #[must_use]
 pub fn read(address: u16) -> u8 {
     let _ = wait_ready();
 
-    let block = registers();
+    let eeprom = regs();
 
-    // Both supported PACs describe the address as a single 16-bit register, so
-    // one write covers the low and high address bytes.
-    block.eear().write(|w| w.set(address));
-    block.eecr().write(|w| w.eere().set_bit());
-
-    block.eedr().read().bits()
+    // SAFETY: the address and data registers belong to the fixed EEPROM
+    // block; `address` is handled as a 16-bit address.
+    unsafe {
+        core::ptr::write_volatile(eeprom.eear as *mut u16, address);
+        write_byte(eeprom.eecr, EERE);
+        read_byte(eeprom.eedr)
+    }
 }
 
 /// Writes `value` to `address` and waits for the erase/write cycle to finish.
@@ -104,10 +125,14 @@ pub fn read(address: u16) -> u8 {
 pub fn write(address: u16, value: u8) {
     let _ = wait_ready();
 
-    let block = registers();
+    let eeprom = regs();
 
-    block.eear().write(|w| w.set(address));
-    block.eedr().write(|w| w.set(value));
+    // SAFETY: the address and data registers belong to the fixed EEPROM
+    // block. `address` is handled as a 16-bit address.
+    unsafe {
+        core::ptr::write_volatile(eeprom.eear as *mut u16, address);
+        write_byte(eeprom.eedr, value);
+    }
 
     irq::free(|| {
         // `EEMPE` arms the write for four CPU cycles. The following `EEPE`
@@ -116,13 +141,11 @@ pub fn write(address: u16, value: u8) {
         // compiler would otherwise be free to recompute the register value
         // between them.
         //
-        // SAFETY: both stores target the fixed `EECR` data address and only
-        // write the `EEMPE` and `EEPE` values, leaving the other control bits
-        // clear. `r24`, `r30`, and `r31` are declared as clobbered, and
-        // interrupts are disabled by `free`, so no handler runs between the
-        // stores.
-        let address = EEPROM::ptr() as usize;
-        let [lo, hi] = address.to_le_bytes();
+        // SAFETY: both stores target the fixed `EECR` address and only write
+        // the `EEMPE` and `EEPE` values, leaving the other control bits clear.
+        // `r24`, `r30`, and `r31` are declared as clobbered, and interrupts are
+        // disabled by `free`, so no handler runs between the stores.
+        let [lo, hi] = eeprom.eecr.to_le_bytes();
         unsafe {
             core::arch::asm!(
                 "mov r30, {lo}",
@@ -144,11 +167,4 @@ pub fn write(address: u16, value: u8) {
     });
 
     let _ = wait_ready();
-}
-
-/// Returns the EEPROM register block.
-const fn registers() -> &'static RegisterBlock {
-    // SAFETY: the EEPROM register block is a fixed memory-mapped peripheral.
-    // All accesses go through the PAC's volatile register operations.
-    unsafe { &*EEPROM::ptr() }
 }

@@ -81,7 +81,8 @@ impl Flash {
 
     /// Writes one complete flash page.
     ///
-    /// `data` must contain exactly [`Flash::page_size`] bytes.
+    /// `data` must contain exactly [`Flash::page_size`] bytes; the array length
+    /// is known at compile time and checked against the page size.
     ///
     /// # Safety
     ///
@@ -95,8 +96,12 @@ impl Flash {
     /// Returns [`Error::InvalidArgument`] for an unaligned address or a slice
     /// length other than the page size, and [`Error::OutOfRange`] when the page
     /// is outside the flash.
-    pub unsafe fn write_page(&mut self, address: u32, data: &[u8]) -> Result<()> {
-        if data.len() != usize::from(hw::page_size()) {
+    pub unsafe fn write_page<const N: usize>(
+        &mut self,
+        address: u32,
+        data: &[u8; N],
+    ) -> Result<()> {
+        if N != usize::from(hw::page_size()) {
             return Err(Error::InvalidArgument);
         }
 
@@ -132,7 +137,7 @@ impl Flash {
     /// # Errors
     ///
     /// See [`Flash::write_page`].
-    pub unsafe fn write(&mut self, address: u32, data: &[u8]) -> Result<()> {
+    pub unsafe fn write<const N: usize>(&mut self, address: u32, data: &[u8; N]) -> Result<()> {
         // SAFETY: forwarded from the caller.
         unsafe { self.write_page(address, data) }
     }

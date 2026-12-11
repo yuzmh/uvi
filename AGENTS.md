@@ -3,21 +3,23 @@
 ## Project
 
 `una` is a minimal embedded Rust framework for AVR. Current targets are the
-ATmega328P, ATmega2560, and ATmega32U4. The framework is `no_std`,
-allocation-free, and built around direct register access.
+ATmega328P/328PB, ATmega2560, ATmega32U4/16U4, ATmega32U2/16U2, ATmega1284P,
+and ATtiny85/84/88. It is `no_std`, allocation-free, and uses direct registers.
+
 ## Toolchain
 
-- Use the pinned nightly from `rust-toolchain.toml` with `rust-src`.
-- AVR linking requires `avr-gcc`, `avr-binutils`, and `avr-libc`.
+- Use the pinned nightly from `rust-toolchain.toml` with `rust-src`, plus `avr-gcc`, `avr-binutils`, and `avr-libc` for linking.
 - Build firmware with `target = "avr-none"` and `build-std = ["core"]`.
+
 ## Workspace
 
-| Path | Role |
-| --- | --- |
-| `crates/una` | Public facade, MCU selection, feature forwarding |
-| `crates/core` | High-level API, units, errors, ownership |
-| `crates/hal` | Low-level register operations |
-| `crates/macros` | Entry-point and interrupt procedural macros |
+| Path            | Role                                             |
+| --------------- | ------------------------------------------------ |
+| `crates/una`    | Public facade, MCU selection, feature forwarding |
+| `crates/core`   | High-level API, units, errors, ownership         |
+| `crates/hal`    | Low-level register operations                    |
+| `crates/macros` | Entry-point and interrupt procedural macros      |
+
 ## Commands
 
 ```sh
@@ -27,14 +29,16 @@ cargo clippy --workspace --all-targets --all-features -- \
   -D warnings -W clippy::pedantic -W clippy::nursery
 mkdocs build --strict
 ```
+
 AVR build, from the repository root:
+
 ```sh
 RUSTFLAGS="-C target-cpu=atmega328p" cargo build -p una --target avr-none \
   --release -F atmega328p -Zbuild-std=core
 ```
-Use `atmega2560` and `-C target-cpu=atmega2560` for the Mega.
 
 ## Architecture rules
+
 - Keep the dependency direction `una -> una-core -> una-hal`.
 - `una-hal` performs raw register access with plain integers and handles.
 - `una-core` owns validation, units, errors, pin ownership, and policies.
@@ -73,7 +77,3 @@ Use `atmega2560` and `-C target-cpu=atmega2560` for the Mega.
 User documentation lives in `docs/` and is built with MkDocs using the Read the
 Docs theme. Keep `mkdocs.yml` navigation in sync. Do not add development notes
 to `docs/`.
-
-## License
-
-MIT. The only license file is `LICENSE`.

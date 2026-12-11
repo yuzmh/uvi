@@ -2,7 +2,7 @@
 
 use crate::clock::CPU_HZ;
 use crate::irq;
-use crate::pac::device::{TC0, TC1, tc0, tc1};
+use crate::mcu;
 
 /// CPU ticks in one millisecond.
 const TICKS_PER_MS: u32 = CPU_HZ / 1_000;
@@ -50,7 +50,29 @@ static mut READY: bool = false;
 
 /// Keeps the Timer0 interrupt entry point alive through LTO.
 #[used]
-static KEEP_ISR: extern "avr-interrupt" fn() = timer0_compare_a;
+static KEEP_ISR: extern "avr-interrupt" fn() = crate::timer_isr::timer0_compare_a;
+
+/// Reads a volatile byte register.
+#[inline]
+unsafe fn read(address: u16) -> u8 {
+    // SAFETY: guaranteed by the caller.
+    unsafe { core::ptr::read_volatile(address as *const u8) }
+}
+
+/// Writes a volatile byte register.
+#[inline]
+unsafe fn write(address: u16, value: u8) {
+    // SAFETY: guaranteed by the caller.
+    unsafe { core::ptr::write_volatile(address as *mut u8, value) }
+}
+
+/// Advances the millisecond counter by one.
+#[inline]
+pub(crate) fn tick() {
+    // SAFETY: this is the only writer of MILLIS and it runs from the Timer0
+    // interrupt, so no other access can be interrupted in the middle.
+    unsafe { MILLIS = MILLIS.wrapping_add(1) }
+}
 
 /// Configures Timer0 once and leaves it running.
 pub fn init() {
@@ -62,17 +84,20 @@ pub fn init() {
             return;
         }
 
-        let tc0 = timer0();
+        let Some(timer) = mcu::timer(0) else {
+            return;
+        };
 
         // SAFETY: Timer0 registers are valid and volatile. The sequence
         // selects CTC mode, a prescaled clock, and compare-match A interrupts.
         unsafe {
-            tc0.tccr0b().write(|w| w.bits(0));
-            tc0.tccr0a().write(|w| w.bits(WGM_CTC));
-            tc0.tcnt0().write(|w| w.bits(0));
-            tc0.ocr0a().write(|w| w.bits(COMPARE));
-            tc0.timsk0().modify(|r, w| w.bits(r.bits() | OCIE0A));
-            tc0.tccr0b().write(|w| w.bits(CLOCK_SELECT));
+            write(timer.control_b, 0);
+            write(timer.control_a, WGM_CTC);
+            write(timer.counter, 0);
+            write(timer.compare[0], COMPARE);
+            let mask = read(mcu::timer0_mask());
+            write(mcu::timer0_mask(), mask | OCIE0A);
+            write(timer.control_b, CLOCK_SELECT);
         }
 
         // SAFETY: written with interrupts disabled.
@@ -96,14 +121,16 @@ pub fn millis() -> u32 {
 /// Resets Timer1 and stops its clock.
 #[inline]
 pub fn hw_new() {
-    let timer = timer1();
+    let Some(timer) = mcu::timer(1) else {
+        return;
+    };
 
     // SAFETY: Timer1 registers are valid and volatile. Zero selects normal
     // mode with the clock stopped.
     unsafe {
-        timer.tccr1a().write(|w| w.bits(0));
-        timer.tccr1b().write(|w| w.bits(0));
-        timer.tcnt1().write(|w| w.bits(0));
+        write(timer.control_a, 0);
+        write(timer.control_b, 0);
+        write(timer.counter, 0);
     }
 }
 
@@ -134,9 +161,10 @@ pub fn hw_set_freq(hz: u32) -> Option<(u8, u32)> {
 
     // SAFETY: normal mode, stopped clock.
     unsafe {
-        let timer = timer1();
-        timer.tccr1a().write(|w| w.bits(0));
-        timer.tccr1b().write(|w| w.bits(0));
+        if let Some(timer) = mcu::timer(1) {
+            write(timer.control_a, 0);
+            write(timer.control_b, 0);
+        }
     }
 
     Some((CLOCK_SELECTS[best], CPU_HZ / u32::from(PRESCALERS[best])))
@@ -145,28 +173,36 @@ pub fn hw_set_freq(hz: u32) -> Option<(u8, u32)> {
 /// Connects the Timer1 clock.
 #[inline]
 pub fn hw_start(clock_select: u8) {
+    let Some(timer) = mcu::timer(1) else {
+        return;
+    };
+
     // SAFETY: only the prescaler bits are written and the timer is in normal
     // mode.
-    unsafe {
-        timer1().tccr1b().write(|w| w.bits(clock_select));
-    }
+    unsafe { write(timer.control_b, clock_select) };
 }
 
 /// Disconnects the Timer1 clock.
 #[inline]
 pub fn hw_stop() {
+    let Some(timer) = mcu::timer(1) else {
+        return;
+    };
+
     // SAFETY: zero stops the clock without changing the mode.
-    unsafe {
-        timer1().tccr1b().write(|w| w.bits(0));
-    }
+    unsafe { write(timer.control_b, 0) };
 }
 
 /// Resets the Timer1 counter.
 #[inline]
 pub fn hw_reset() {
+    let Some(timer) = mcu::timer(1) else {
+        return;
+    };
+
     irq::free(|| {
         // SAFETY: TCNT1 is a valid Timer1 register.
-        unsafe { timer1().tcnt1().write(|w| w.bits(0)) }
+        unsafe { write(timer.counter, 0) }
     });
 }
 
@@ -174,43 +210,12 @@ pub fn hw_reset() {
 #[inline]
 #[must_use]
 pub fn hw_count() -> u16 {
-    irq::free(|| timer1().tcnt1().read().bits())
-}
+    let Some(timer) = mcu::timer(1) else {
+        return 0;
+    };
 
-/// Timer0 compare-match A interrupt.
-#[cfg(feature = "atmega328p")]
-#[unsafe(export_name = "__vector_14")]
-pub extern "avr-interrupt" fn timer0_compare_a() {
-    // SAFETY: this is the only writer of MILLIS.
-    unsafe { MILLIS = MILLIS.wrapping_add(1) }
-}
-
-/// Timer0 compare-match A interrupt.
-#[cfg(feature = "atmega32u4")]
-#[unsafe(export_name = "__vector_21")]
-pub extern "avr-interrupt" fn timer0_compare_a() {
-    // SAFETY: this is the only writer of MILLIS.
-    unsafe { MILLIS = MILLIS.wrapping_add(1) }
-}
-
-/// Timer0 compare-match A interrupt.
-#[cfg(feature = "atmega2560")]
-#[unsafe(export_name = "__vector_21")]
-pub extern "avr-interrupt" fn timer0_compare_a() {
-    // SAFETY: this is the only writer of MILLIS.
-    unsafe { MILLIS = MILLIS.wrapping_add(1) }
-}
-
-/// Returns the Timer0 register block.
-#[inline]
-const fn timer0() -> &'static tc0::RegisterBlock {
-    // SAFETY: TC0::ptr is a fixed, valid MMIO address.
-    unsafe { &*TC0::ptr() }
-}
-
-/// Returns the Timer1 register block.
-#[inline]
-const fn timer1() -> &'static tc1::RegisterBlock {
-    // SAFETY: TC1::ptr is a fixed, valid MMIO address.
-    unsafe { &*TC1::ptr() }
+    irq::free(|| {
+        // SAFETY: `timer.counter` is the valid 16-bit Timer1 counter.
+        unsafe { core::ptr::read_volatile(timer.counter as *const u16) }
+    })
 }

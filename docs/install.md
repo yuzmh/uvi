@@ -28,7 +28,7 @@ interrupt ABI.
 
 ## Build configuration
 
-Each example contains a `.cargo/config.toml` with the target, CPU, linker
+A firmware crate contains a `.cargo/config.toml` with the target, CPU, linker
 script, and standard-library build settings:
 
 ```toml
@@ -48,8 +48,8 @@ build-std = ["core"]
 linker = "avr-gcc"
 ```
 
-For the ATmega2560, replace `atmega328p` with `atmega2560`. For the
-ATmega32U4, use `atmega32u4`.
+For the ATmega2560, replace `atmega328p` with `atmega2560`. The `-C target-cpu`
+value must match the selected MCU feature; a mismatch stops the build.
 
 ## Clock frequency
 
@@ -76,11 +76,51 @@ Add `una` and select one MCU feature:
 una = { version = "0.1", features = ["atmega328p"] }
 ```
 
-| Feature | Device |
-| --- | --- |
-| `atmega328p` | ATmega328P |
-| `atmega2560` | ATmega2560 |
-| `atmega32u4` | ATmega32U4 |
+| Feature       | Device                 | `-C target-cpu`              | `avr-device` PAC |
+| ------------- | ---------------------- | ---------------------------- | ---------------- |
+| `atmega328p`  | ATmega328P             | `atmega328p`                 | `atmega328p`     |
+| `atmega328pb` | ATmega328PB            | `atmega328pb`                | `atmega328pb`    |
+| `atmega2560`  | ATmega2560             | `atmega2560`                 | `atmega2560`     |
+| `atmega32u4`  | ATmega32U4             | `atmega32u4`                 | `atmega32u4`     |
+| `atmega16u4`  | ATmega16U4             | `atmega16u4`                 | `atmega32u4`     |
+| `atmega32u2`  | ATmega32U2, ATmega16U2 | `atmega32u2` or `atmega16u2` | `atmega32u2`     |
+| `atmega1284p` | ATmega1284P            | `atmega1284p`                | `atmega1284p`    |
+| `attiny85`    | ATtiny85               | `attiny85`                   | `attiny85`       |
+| `attiny84`    | ATtiny84               | `attiny84`                   | `attiny84`       |
+| `attiny88`    | ATtiny88               | `attiny88`                   | `attiny88`       |
+
+The ATmega16U4 has the same register map as the ATmega32U4, so `atmega16u4`
+builds use `avr-device`'s ATmega32U4 PAC.
+
+The `atmega32u2` feature covers both the ATmega32U2 and the ATmega16U2. Select
+the matching target CPU so the linker and avr-libc headers use the right part.
+
+The default feature set includes `uart`, `spi`, `i2c`, and `adc`. These
+peripherals are not present on every MCU, and enabling an unavailable feature is
+a compile error. For an ATtiny or ATmega16U2/32U2 build, disable default
+features and enable only the features the part provides:
+
+```toml
+[dependencies]
+una = {
+    version = "0.1",
+    default-features = false,
+    features = [
+        "attiny84",
+        "gpio",
+        "delay",
+        "clock",
+        "timer",
+        "pwm",
+        "eeprom",
+        "flash",
+        "watchdog",
+        "power",
+    ],
+}
+```
+
+See [Features and support](features.md) for the per-device availability table.
 
 Create `.cargo/config.toml` as shown above, then build:
 
@@ -98,12 +138,17 @@ With `avrdude`:
 avrdude -c arduino -p m328p -P /dev/ttyACM0 -U flash:w:firmware.elf:e
 ```
 
-Use `-p m2560` for the ATmega2560 and `-p m32u4` for the ATmega32U4. Select the
-correct programmer and port.
+Use `-p m328pb` for the ATmega328PB where avrdude supports it, `-p m2560` for
+the ATmega2560, `-p m32u4` for the ATmega32U4 or ATmega16U4, `-p m32u2` or
+`-p m16u2` for the USB U2 parts, and `-p m1284p` for the ATmega1284P. The
+ATtiny parts use `-p t85`, `-p t84`, and `-p t88`. Select the correct programmer
+and port.
 
 ## Emulation
 
-The QEMU AVR machines are useful for startup and UART checks:
+The QEMU AVR machines are useful for startup and UART checks. The `arduino-uno`
+and `arduino-mega` machines cover the ATmega328P and ATmega2560; the other parts
+require hardware.
 
 ```sh
 qemu-system-avr -M arduino-uno \

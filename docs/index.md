@@ -6,11 +6,21 @@ visible, predictable, and zero-cost.
 
 ## Supported devices
 
-| Device | Board |
-| --- | --- |
-| ATmega328P | Arduino Uno |
-| ATmega2560 | Arduino Mega 2560 |
-| ATmega32U4 | Arduino Leonardo |
+| Device      | Board              | Feature       |
+| ----------- | ------------------ | ------------- |
+| ATmega328P  | Arduino Uno        | `atmega328p`  |
+| ATmega328PB | Arduino Uno pinout | `atmega328pb` |
+| ATmega2560  | Arduino Mega 2560  | `atmega2560`  |
+| ATmega32U4  | Arduino Leonardo   | `atmega32u4`  |
+| ATmega16U4  | —                  | `atmega16u4`  |
+| ATmega32U2  | —                  | `atmega32u2`  |
+| ATmega1284P | —                  | `atmega1284p` |
+| ATtiny85    | —                  | `attiny85`    |
+| ATtiny84    | —                  | `attiny84`    |
+| ATtiny88    | —                  | `attiny88`    |
+
+The ATmega32U2 feature also covers the ATmega16U2. Peripheral availability
+differs between parts; see [Features and support](features.md).
 
 The HAL is organised in architecture-specific modules so that additional
 embedded families can be added without changing the public API.
@@ -65,12 +75,12 @@ selected MCU exposes pin 13.
 
 ## Crate organisation
 
-| Crate | Role |
-| --- | --- |
-| `una` | Public facade and re-exports |
-| `una-core` | High-level drivers and portable primitives |
-| `una-hal` | Low-level register operations |
-| `una-macros` | Procedural entry and interrupt macros |
+| Crate        | Role                                       |
+| ------------ | ------------------------------------------ |
+| `una`        | Public facade and re-exports               |
+| `una-core`   | High-level drivers and portable primitives |
+| `una-hal`    | Low-level register operations              |
+| `una-macros` | Procedural entry and interrupt macros      |
 
 ## Next steps
 

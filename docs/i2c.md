@@ -20,13 +20,13 @@ combined write-read transactions with a repeated START.
 
 ## Methods
 
-| Method | Description |
-| --- | --- |
-| `I2c::new(id, (sda, scl), freq) -> Result<I2c>` | Configures the bus. |
-| `freq(Frequency) -> Result<()>` | Changes SCL frequency. |
-| `get_freq() -> Frequency` | Returns the actual SCL frequency. |
-| `write(address, &[u8]) -> Result<()>` | START, address write, data, STOP. |
-| `read(address, &mut [u8]) -> Result<()>` | START, address read, data, STOP. |
+| Method                                                | Description                        |
+| ----------------------------------------------------- | ---------------------------------- |
+| `I2c::new(id, (sda, scl), freq) -> Result<I2c>`       | Configures the bus.                |
+| `freq(Frequency) -> Result<()>`                       | Changes SCL frequency.             |
+| `get_freq() -> Frequency`                             | Returns the actual SCL frequency.  |
+| `write(address, &[u8]) -> Result<()>`                 | START, address write, data, STOP.  |
+| `read(address, &mut [u8]) -> Result<()>`              | START, address read, data, STOP.   |
 | `write_read(address, &[u8], &mut [u8]) -> Result<()>` | Write, repeated START, read, STOP. |
 
 ## Addressing
@@ -36,13 +36,19 @@ driver. Addresses above `0x7F` return `Error::InvalidAddress`.
 
 ## Pin maps
 
-| Device | SDA | SCL |
-| --- | --- | --- |
-| ATmega328P | 18 | 19 |
-| ATmega2560 | 20 | 21 |
-| ATmega32U4 | 2 | 3 |
+| Device                 | SDA | SCL |
+| ---------------------- | --- | --- |
+| ATmega328P             | 18  | 19  |
+| ATmega328PB            | 18  | 19  |
+| ATmega2560             | 20  | 21  |
+| ATmega32U4, ATmega16U4 | 2   | 3   |
+| ATmega1284P            | 16  | 17  |
+| ATtiny88               | 20  | 21  |
 
-Only id `0` is available. Mismatched pins return `Error::InvalidArgument`.
+Only id `0` is available. Mismatched pins return `Error::InvalidArgument`. The
+ATmega328PB has a second TWI instance in hardware, but it is not mapped. The
+ATmega32U2, ATmega16U2, ATtiny85, and ATtiny84 have no TWI peripheral and do not
+provide the `i2c` feature.
 
 ## Frequency
 
@@ -54,12 +60,12 @@ unreachable frequencies return `Error::InvalidFrequency`.
 
 ## Errors
 
-| Error | Cause |
-| --- | --- |
-| `Error::InvalidAddress` | Address above `0x7F`. |
-| `Error::Nack` | Address or data was not acknowledged. |
-| `Error::Busy` | Arbitration lost or bus error. |
-| `Error::Timeout` | A bounded status wait expired. |
+| Error                   | Cause                                 |
+| ----------------------- | ------------------------------------- |
+| `Error::InvalidAddress` | Address above `0x7F`.                 |
+| `Error::Nack`           | Address or data was not acknowledged. |
+| `Error::Busy`           | Arbitration lost or bus error.        |
+| `Error::Timeout`        | A bounded status wait expired.        |
 
 A STOP is issued even when a transfer fails, so a NACK does not leave the bus
 busy.

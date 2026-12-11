@@ -2,16 +2,16 @@
 
 ## Overview
 
-| Macro | Kind | Purpose |
-| --- | --- | --- |
-| `#[setup]` | attribute | One-time firmware setup. |
-| `#[update]` | attribute | Repeated loop with application state. |
-| `#[main]` | attribute | Manual entry point. |
-| `#[irq(NAME)]` | attribute | Bind a hardware interrupt vector. |
-| `#[trap]` | attribute | Rejected on classic AVR. |
-| `#[ram]` | attribute | Rejected on classic AVR. |
-| `pin!` | function-like | Compile-time checked single pin. |
-| `pins!` | function-like | Compile-time checked group of pins. |
+| Macro          | Kind          | Purpose                               |
+| -------------- | ------------- | ------------------------------------- |
+| `#[setup]`     | attribute     | One-time firmware setup.              |
+| `#[update]`    | attribute     | Repeated loop with application state. |
+| `#[main]`      | attribute     | Manual entry point.                   |
+| `#[irq(NAME)]` | attribute     | Bind a hardware interrupt vector.     |
+| `#[trap]`      | attribute     | Rejected on classic AVR.              |
+| `#[ram]`       | attribute     | Rejected on classic AVR.              |
+| `pin!`         | function-like | Compile-time checked single pin.      |
+| `pins!`        | function-like | Compile-time checked group of pins.   |
 
 ## `#[setup]`
 
@@ -177,7 +177,7 @@ analog input, and returns `Adc`. Requires the `adc` feature.
 use una::{Units, pwm};
 
 let mut pwm = pwm!(9, 1.khz());
-pwm.duty(50.percent())?;
+pwm.duty(50.percent());
 pwm.start();
 ```
 

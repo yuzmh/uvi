@@ -21,29 +21,29 @@ The value returned by `new` is configured but not started.
 
 ## Methods
 
-| Method | Description |
-| --- | --- |
-| `Watchdog::new(timeout) -> Result<Watchdog>` | Selects a timeout without starting. |
-| `start()` | Enables the reset output. |
-| `feed()` | Restarts the countdown with the `WDR` instruction. |
-| `stop()` | Disables reset and interrupt mode. |
-| `get_timeout() -> Time` | Returns the nominal timeout. |
-| `timeout(Time) -> Result<()>` | Changes the timeout, preserving running state. |
+| Method                                       | Description                                        |
+| -------------------------------------------- | -------------------------------------------------- |
+| `Watchdog::new(timeout) -> Result<Watchdog>` | Selects a timeout without starting.                |
+| `start()`                                    | Enables the reset output.                          |
+| `feed()`                                     | Restarts the countdown with the `WDR` instruction. |
+| `stop()`                                     | Disables reset and interrupt mode.                 |
+| `get_timeout() -> Time`                      | Returns the nominal timeout.                       |
+| `timeout(Time) -> Result<()>`                | Changes the timeout, preserving running state.     |
 
 ## Timeouts
 
 | Nominal timeout |
-| --- |
-| 16 ms |
-| 32 ms |
-| 64 ms |
-| 125 ms |
-| 250 ms |
-| 500 ms |
-| 1 s |
-| 2 s |
-| 4 s |
-| 8 s |
+| --------------- |
+| 16 ms           |
+| 32 ms           |
+| 64 ms           |
+| 125 ms          |
+| 250 ms          |
+| 500 ms          |
+| 1 s             |
+| 2 s             |
+| 4 s             |
+| 8 s             |
 
 The smallest supported timeout that is at least the requested duration is
 selected. Zero selects 16 ms. Values above 8 s return

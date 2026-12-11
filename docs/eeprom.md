@@ -19,22 +19,29 @@ cycle, so no separate erase step is required.
 
 ## Methods
 
-| Method | Description |
-| --- | --- |
-| `Eeprom::new()` | Creates an accessor; no hardware access. |
-| `len() -> u16` | Number of addressable bytes. |
-| `is_empty() -> bool` | Always false. |
-| `read(address) -> Result<u8>` | Reads one byte. |
-| `write(address, value) -> Result<()>` | Erases and writes one byte. |
-| `update(address, value) -> Result<()>` | Writes only if the value differs. |
+| Method                                 | Description                              |
+| -------------------------------------- | ---------------------------------------- |
+| `Eeprom::new()`                        | Creates an accessor; no hardware access. |
+| `len() -> u16`                         | Number of addressable bytes.             |
+| `is_empty() -> bool`                   | Always false.                            |
+| `read(address) -> Result<u8>`          | Reads one byte.                          |
+| `write(address, value) -> Result<()>`  | Erases and writes one byte.              |
+| `update(address, value) -> Result<()>` | Writes only if the value differs.        |
 
 ## Capacities
 
-| Device | Bytes |
-| --- | --- |
-| ATmega328P | 1024 |
-| ATmega2560 | 4096 |
-| ATmega32U4 | 1024 |
+| Device      | Bytes |
+| ----------- | ----- |
+| ATmega328P  | 1024  |
+| ATmega328PB | 1024  |
+| ATmega2560  | 4096  |
+| ATmega32U4  | 1024  |
+| ATmega16U4  | 1024  |
+| ATmega32U2  | 1024  |
+| ATmega1284P | 4096  |
+| ATtiny85    | 512   |
+| ATtiny84    | 512   |
+| ATtiny88    | 512   |
 
 Addresses at or above the capacity return `Error::OutOfRange`.
 

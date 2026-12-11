@@ -15,8 +15,15 @@ una-hal = { workspace = true, optional = true }
 default = []
 
 atmega328p = ["dep:una-hal", "una-hal/atmega328p"]
+atmega328pb = ["dep:una-hal", "una-hal/atmega328pb"]
 atmega32u4 = ["dep:una-hal", "una-hal/atmega32u4"]
+atmega16u4 = ["dep:una-hal", "una-hal/atmega16u4"]
 atmega2560 = ["dep:una-hal", "una-hal/atmega2560"]
+atmega32u2 = ["dep:una-hal", "una-hal/atmega32u2"]
+atmega1284p = ["dep:una-hal", "una-hal/atmega1284p"]
+attiny85 = ["dep:una-hal", "una-hal/attiny85"]
+attiny84 = ["dep:una-hal", "una-hal/attiny84"]
+attiny88 = ["dep:una-hal", "una-hal/attiny88"]
 
 clock = ["dep:una-hal"]
 gpio = ["dep:una-hal", "una-hal/gpio"]

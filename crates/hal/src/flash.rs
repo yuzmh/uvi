@@ -22,25 +22,28 @@
 use core::arch::asm;
 
 use crate::irq;
+use crate::mcu::{self, Flash as Geometry};
 
-/// Number of program-memory bytes on the `ATmega328P` and `ATmega32U4`.
-#[cfg(any(feature = "atmega328p", feature = "atmega32u4"))]
-const CAPACITY: u32 = 32 * 1024;
+/// Flash geometry of the selected device.
+const FLASH: Option<Geometry> = mcu::flash();
 
-/// Number of program-memory bytes on the `ATmega2560`.
-#[cfg(all(feature = "atmega2560", not(feature = "atmega328p")))]
-const CAPACITY: u32 = 256 * 1024;
+/// Number of program-memory bytes.
+const CAPACITY: u32 = match FLASH {
+    Some(flash) => flash.capacity,
+    None => 0,
+};
 
-/// Flash page size of the `ATmega328P` and `ATmega32U4` in bytes.
-#[cfg(any(feature = "atmega328p", feature = "atmega32u4"))]
-const PAGE_SIZE: u16 = 128;
+/// Flash page size in bytes.
+const PAGE_SIZE: u16 = match FLASH {
+    Some(flash) => flash.page,
+    None => 0,
+};
 
-/// Flash page size of the `ATmega2560` in bytes.
-#[cfg(all(feature = "atmega2560", not(feature = "atmega328p")))]
-const PAGE_SIZE: u16 = 256;
-
-/// I/O address of `SPMCSR` on both supported devices.
-const SPMCSR: u8 = 0x37;
+/// I/O address of `SPMCSR`.
+const SPMCSR: u8 = match FLASH {
+    Some(flash) => flash.spmcsr,
+    None => 0,
+};
 
 /// `SPMEN` bit of `SPMCSR`: enables a store-program-memory command.
 const SPMEN: u8 = 1 << 0;
@@ -69,6 +72,15 @@ pub const fn page_size() -> u16 {
     PAGE_SIZE
 }
 
+/// Returns `true` when program-memory reads above 64 KiB need `RAMPZ`.
+#[must_use]
+pub const fn uses_rampz() -> bool {
+    match FLASH {
+        Some(flash) => flash.rampz,
+        None => false,
+    }
+}
+
 /// Reads one byte from program memory.
 ///
 /// The call uses `lpm` on the `ATmega328P` and `elpm` with `RAMPZ` on the
@@ -83,10 +95,10 @@ pub fn read(address: u32) -> u8 {
     let z = u16::from_le_bytes([z_low, z_high]);
     let value: u8;
 
-    #[cfg(any(feature = "atmega328p", feature = "atmega32u4"))]
+    #[cfg(not(any(feature = "atmega2560", feature = "atmega1284p")))]
     let _ = page;
 
-    #[cfg(any(feature = "atmega328p", feature = "atmega32u4"))]
+    #[cfg(not(any(feature = "atmega2560", feature = "atmega1284p")))]
     // SAFETY: `lpm` only loads a byte from program memory at `Z`. `Z` is an
     // explicit operand, so the caller keeps `address` inside the device's
     // flash.
@@ -99,7 +111,7 @@ pub fn read(address: u32) -> u8 {
         );
     }
 
-    #[cfg(all(feature = "atmega2560", not(feature = "atmega328p")))]
+    #[cfg(any(feature = "atmega2560", feature = "atmega1284p"))]
     {
         let saved: u8;
 
@@ -160,11 +172,10 @@ pub unsafe fn erase_page(address: u32) {
 /// call fills the page buffer and commits it, blocking until the controller
 /// finishes.
 ///
-/// `data.len()` should equal [`page_size`]; the high-level layer validates
-/// this. A shorter slice commits a partially filled buffer, and a longer one
-/// runs past the page boundary. The function itself never panics on a
-/// mismatched length: whole 16-bit words are consumed and a trailing odd byte
-/// is ignored.
+/// The array length should equal [`page_size`]; the high-level layer validates
+/// this. A shorter array commits a partially filled buffer. The function
+/// itself never panics on a mismatched length: whole 16-bit words are consumed
+/// and a trailing odd byte is ignored.
 ///
 /// # Safety
 ///
@@ -173,7 +184,7 @@ pub unsafe fn erase_page(address: u32) {
 /// lock bits configured to allow `spm`, must keep `address` page-aligned and
 /// below [`capacity`], and must not execute or read from that page while it is
 /// being programmed.
-pub unsafe fn write_page(address: u32, data: &[u8]) {
+pub unsafe fn write_page<const N: usize>(address: u32, data: &[u8; N]) {
     let mut offset = 0;
     let (words, _) = data.as_chunks::<2>();
 
@@ -257,10 +268,10 @@ unsafe fn command(address: u32, control: u8) {
     let [z_low, z_high, page, _] = address.to_le_bytes();
     let z = u16::from_le_bytes([z_low, z_high]);
 
-    #[cfg(any(feature = "atmega328p", feature = "atmega32u4"))]
+    #[cfg(not(any(feature = "atmega2560", feature = "atmega1284p")))]
     let _ = page;
 
-    #[cfg(any(feature = "atmega328p", feature = "atmega32u4"))]
+    #[cfg(not(any(feature = "atmega2560", feature = "atmega1284p")))]
     // SAFETY: the caller guarantees boot-section execution, page alignment,
     // and an idle controller. Only `SPMCSR` and the addressed flash page are
     // affected; `Z` is an explicit input operand.
@@ -275,7 +286,7 @@ unsafe fn command(address: u32, control: u8) {
         );
     }
 
-    #[cfg(all(feature = "atmega2560", not(feature = "atmega328p")))]
+    #[cfg(any(feature = "atmega2560", feature = "atmega1284p"))]
     {
         let saved: u8;
 
@@ -314,10 +325,10 @@ unsafe fn fill_word(address: u32, word: u16) {
     let [z_low, z_high, page, _] = address.to_le_bytes();
     let z = u16::from_le_bytes([z_low, z_high]);
 
-    #[cfg(any(feature = "atmega328p", feature = "atmega32u4"))]
+    #[cfg(not(any(feature = "atmega2560", feature = "atmega1284p")))]
     let _ = page;
 
-    #[cfg(any(feature = "atmega328p", feature = "atmega32u4"))]
+    #[cfg(not(any(feature = "atmega2560", feature = "atmega1284p")))]
     // SAFETY: the caller guarantees boot-section execution and an idle
     // controller. `Z` is an explicit input operand, `R0`/`R1` carry the word,
     // and `R1` is cleared again so it keeps its ABI value of zero. `R0` is
@@ -336,7 +347,7 @@ unsafe fn fill_word(address: u32, word: u16) {
         );
     }
 
-    #[cfg(all(feature = "atmega2560", not(feature = "atmega328p")))]
+    #[cfg(any(feature = "atmega2560", feature = "atmega1284p"))]
     {
         let saved: u8;
 
