@@ -50,7 +50,7 @@ pub use una_core::delay::delay;
 pub use una_core::timer::{HwTimer, Instant, Timer};
 
 #[cfg(all(feature = "uart", target_arch = "avr"))]
-pub use una_core::uart::Uart;
+pub use una_core::uart::{RX_CAPACITY, TX_CAPACITY, Uart};
 
 #[cfg(all(feature = "spi", target_arch = "avr"))]
 pub use una_core::spi::{Spi, SpiMode, SpiPins};

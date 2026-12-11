@@ -34,7 +34,7 @@ use una::{irq, pac};
 | `delay`                                           | `una_core::delay`    |
 | `Clock`                                           | `una_core::clock`    |
 | `Instant`, `Timer`, `HwTimer`                     | `una_core::timer`    |
-| `Uart`                                            | `una_core::uart`     |
+| `Uart`, `RX_CAPACITY`, `TX_CAPACITY`              | `una_core::uart`     |
 | `Spi`, `SpiPins`, `SpiMode`                       | `una_core::spi`      |
 | `I2c`                                             | `una_core::i2c`      |
 | `Adc`                                             | `una_core::adc`      |
@@ -77,7 +77,7 @@ use una::{irq, pac};
 | `delay`    | `delay`                                              |
 | `clock`    | `Clock`                                              |
 | `timer`    | `Instant`, `Timer`, `HwTimer` (8-bit on ATtiny85/84) |
-| `uart`     | `Uart`, implies `gpio`                               |
+| `uart`     | `Uart`, `RX_CAPACITY`, `TX_CAPACITY`, implies `gpio` |
 | `spi`      | `Spi`, `SpiPins`, `SpiMode`, implies `gpio`          |
 | `i2c`      | `I2c`, implies `gpio`                                |
 | `adc`      | `Adc`, implies `gpio`                                |

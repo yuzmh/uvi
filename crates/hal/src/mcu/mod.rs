@@ -177,6 +177,12 @@ pub const fn pin(number: u8) -> Option<Pin> {
     chip::pin(number)
 }
 
+/// Number of USART instances on the selected MCU.
+#[cfg(feature = "uart")]
+pub const fn uart_count() -> u8 {
+    chip::UART_COUNT
+}
+
 /// Returns a USART instance.
 #[cfg(feature = "uart")]
 pub const fn uart(id: u8) -> Option<Uart> {

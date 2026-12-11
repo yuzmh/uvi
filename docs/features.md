@@ -30,21 +30,21 @@ selected feature; see [Installation](install.md).
 
 ## Feature set
 
-| Feature    | Default | Public API                         |
-| ---------- | ------- | ---------------------------------- |
-| `gpio`     | yes     | `Pin`, `Mode`, `pin!`              |
-| `delay`    | yes     | `delay`                            |
-| `clock`    | yes     | `Clock`                            |
-| `timer`    | no      | `Instant`, `Timer`, `HwTimer`      |
-| `uart`     | no      | `Uart`                             |
-| `spi`      | no      | `Spi`, `SpiPins`, `SpiMode`        |
-| `i2c`      | no      | `I2c`                              |
-| `adc`      | no      | `Adc`                              |
-| `pwm`      | yes     | `Pwm`                              |
-| `eeprom`   | yes     | `Eeprom`                           |
-| `flash`    | no      | `Flash`                            |
-| `watchdog` | yes     | `Watchdog`                         |
-| `power`    | yes     | `Power`, `SleepMode`, `Peripheral` |
+| Feature    | Default | Public API                          |
+| ---------- | ------- | ----------------------------------- |
+| `gpio`     | yes     | `Pin`, `Mode`, `pin!`               |
+| `delay`    | yes     | `delay`                             |
+| `clock`    | yes     | `Clock`                             |
+| `timer`    | no      | `Instant`, `Timer`, `HwTimer`       |
+| `uart`     | no      | `Uart` (interrupt-driven, buffered) |
+| `spi`      | no      | `Spi`, `SpiPins`, `SpiMode`         |
+| `i2c`      | no      | `I2c`                               |
+| `adc`      | no      | `Adc`                               |
+| `pwm`      | yes     | `Pwm`                               |
+| `eeprom`   | yes     | `Eeprom`                            |
+| `flash`    | no      | `Flash`                             |
+| `watchdog` | yes     | `Watchdog`                          |
+| `power`    | yes     | `Power`, `SleepMode`, `Peripheral`  |
 
 `timer` is opt-in because it reserves Timer0 as the millisecond time base.
 `flash` is opt-in because writes and erases are unsafe and require boot-section

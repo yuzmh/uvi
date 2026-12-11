@@ -32,6 +32,10 @@ pub(super) const PIN_COUNT: u8 = 20;
 pub(super) const TIMER_SLOTS: usize = 5;
 
 const PIND: u16 = 0x29;
+/// Number of USART instances.
+#[cfg(feature = "uart")]
+pub(super) const UART_COUNT: u8 = 2;
+
 const PINB: u16 = 0x23;
 const PINC: u16 = 0x26;
 

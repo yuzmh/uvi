@@ -40,6 +40,10 @@ const EEPROM_BYTES: u16 = 512;
 #[cfg(all(feature = "eeprom", not(usb16u2)))]
 const EEPROM_BYTES: u16 = 1024;
 
+/// Number of USART instances.
+#[cfg(feature = "uart")]
+pub(super) const UART_COUNT: u8 = 1;
+
 const PINB: u16 = 0x23;
 const PINC: u16 = 0x26;
 const PIND: u16 = 0x29;

@@ -51,6 +51,12 @@ const UBRR_MAX: u16 = 0x0FFF;
 /// `RXEN` bit of `UCSR` B.
 const RXEN: u8 = 0x10;
 
+/// `RXCIE` bit of `UCSR` B: receive-complete interrupt enable.
+const RXCIE: u8 = 0x80;
+
+/// `UDRIE` bit of `UCSR` B: data-register-empty interrupt enable.
+const UDRIE: u8 = 0x20;
+
 /// `TXEN` bit of `UCSR` B.
 const TXEN: u8 = 0x08;
 
@@ -78,6 +84,71 @@ unsafe fn read_reg(address: u16) -> u8 {
 unsafe fn write_reg(address: u16, value: u8) {
     // SAFETY: guaranteed by the caller.
     unsafe { core::ptr::write_volatile(address as *mut u8, value) }
+}
+
+/// Returns the number of USART instances.
+#[must_use]
+pub const fn count() -> u8 {
+    mcu::uart_count()
+}
+
+/// Enables or disables the receive-complete interrupt.
+#[inline]
+pub fn enable_rx_interrupt(id: u8, enabled: bool) {
+    let Some(base) = regs(id) else {
+        return;
+    };
+
+    // SAFETY: `base + CONTROL` is the fixed `UCSR` B register.
+    let current = unsafe { read_reg(base + CONTROL) };
+    let next = if enabled {
+        current | RXCIE
+    } else {
+        current & !RXCIE
+    };
+
+    // SAFETY: only the `RXCIE` bit changes.
+    unsafe { write_reg(base + CONTROL, next) };
+}
+
+/// Enables or disables the data-register-empty interrupt.
+#[inline]
+pub fn enable_tx_interrupt(id: u8, enabled: bool) {
+    let Some(base) = regs(id) else {
+        return;
+    };
+
+    // SAFETY: `base + CONTROL` is the fixed `UCSR` B register.
+    let current = unsafe { read_reg(base + CONTROL) };
+    let next = if enabled {
+        current | UDRIE
+    } else {
+        current & !UDRIE
+    };
+
+    // SAFETY: only the `UDRIE` bit changes.
+    unsafe { write_reg(base + CONTROL, next) };
+}
+
+/// Returns `true` when the data register can accept a byte.
+#[inline]
+#[must_use]
+pub fn tx_ready(id: u8) -> bool {
+    regs(id).is_some_and(|base| {
+        // SAFETY: `base` is the fixed status register of the instance.
+        (unsafe { read_reg(base) } & DATA_EMPTY) != 0
+    })
+}
+
+/// Writes one byte without waiting for the data register.
+///
+/// The caller must check [`tx_ready`] first.
+#[inline]
+pub fn write_now(id: u8, byte: u8) {
+    if let Some(base) = regs(id) {
+        // SAFETY: `base + DATA` is the fixed data register of the instance.
+        unsafe { write_reg(base + DATA, byte) };
+    }
 }
 
 /// Returns the `(tx, rx)` board pin numbers of a USART instance.

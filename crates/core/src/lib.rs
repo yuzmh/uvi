@@ -6,6 +6,7 @@
 //! low-level register layer in `una-hal`.
 
 #![no_std]
+#![cfg_attr(all(target_arch = "avr", feature = "uart"), feature(abi_avr_interrupt))]
 #![deny(unsafe_op_in_unsafe_fn)]
 #![warn(missing_docs)]
 
@@ -51,6 +52,9 @@ pub mod timer;
 
 #[cfg(all(feature = "uart", target_arch = "avr"))]
 pub mod uart;
+
+#[cfg(all(feature = "uart", target_arch = "avr"))]
+mod uart_isr;
 
 #[cfg(all(feature = "spi", target_arch = "avr"))]
 pub mod spi;

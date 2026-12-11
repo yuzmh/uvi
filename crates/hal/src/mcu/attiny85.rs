@@ -32,6 +32,10 @@ pub(super) const PIN_COUNT: u8 = 6;
 #[cfg(feature = "pwm")]
 pub(super) const TIMER_SLOTS: usize = 2;
 
+/// Number of USART instances.
+#[cfg(feature = "uart")]
+pub(super) const UART_COUNT: u8 = 0;
+
 const PINB: u16 = 0x36;
 
 /// Maps a port-based pin number.

@@ -10,41 +10,54 @@ let rx = Pin::new(0, Mode::Input)?;
 let mut uart = Uart::new(0, (tx, rx), 115_200.baud())?;
 
 uart.write_all(b"hello\r\n")?;
+uart.flush();
 let byte = uart.read()?;
 ```
 
 ## Description
 
-`Uart` is a blocking 8N1 asynchronous serial driver. It owns its TX and RX pins,
-enables the transmitter and receiver, and uses the normal-speed divisor mode.
+`Uart` is an interrupt-driven 8N1 asynchronous serial driver. It owns its TX
+and RX pins, enables the transmitter and receiver, uses the normal-speed
+divisor mode, and enables the receive-complete interrupt immediately.
 
-No receive buffer or interrupt handler is created. `read` blocks until a byte is
-available; `try_read` returns `Error::WouldBlock` when the receiver is empty.
+Received bytes are stored in a 32-byte ring buffer together with their status
+byte. [`Uart::write`](uart.md) queues a byte in a 32-byte transmit ring and
+returns as soon as the buffer has room; the data-register-empty interrupt
+drains it in the background. [`Uart::flush`](uart.md) waits until the last
+frame has left the shift register.
 
-Status and data are sampled atomically. Each read takes the status byte and the
-data register inside one interrupt-free section, so an error flag is always
-paired with the frame that produced it, even when a later frame has arrived.
-`try_read` and `read` return the same errors.
+The driver owns the `USART*_RX` and `USART*_UDRE` vectors of the selected
+device. Do not bind them with `#[irq]` while a `Uart` instance exists.
+
+Each instance uses `RX_CAPACITY + 1 + TX_CAPACITY + 1` bytes of static RAM plus
+one status byte per receive slot: 105 bytes for one instance with the default
+capacities.
 
 ## Types
 
 ```rust
 pub struct Uart { /* private */ }
+
+pub const RX_CAPACITY: usize = 32;
+pub const TX_CAPACITY: usize = 32;
 ```
 
 ## Methods
 
-| Method                                          | Description                              |
-| ----------------------------------------------- | ---------------------------------------- |
-| `Uart::new(id, (tx, rx), baud) -> Result<Uart>` | Configures a USART.                      |
-| `baud(Baud) -> Result<()>`                      | Changes the divisor.                     |
-| `get_baud() -> Baud`                            | Returns the configured request.          |
-| `available() -> bool`                           | True when a byte is waiting.             |
-| `read() -> Result<u8>`                          | Blocks until a byte arrives.             |
-| `try_read() -> Result<u8>`                      | Non-blocking read.                       |
-| `write(u8) -> Result<()>`                       | Blocks until the data register is empty. |
-| `write_all(&[u8]) -> Result<()>`                | Writes every byte.                       |
-| `flush()`                                       | Waits for the last frame and clears TXC. |
+| Method                                          | Description                                |
+| ----------------------------------------------- | ------------------------------------------ |
+| `Uart::new(id, (tx, rx), baud) -> Result<Uart>` | Configures a USART and starts reception.   |
+| `baud(Baud) -> Result<()>`                      | Changes the divisor.                       |
+| `get_baud() -> Baud`                            | Returns the configured request.            |
+| `rx_capacity() -> usize`                        | Returns the receive buffer size.           |
+| `tx_capacity() -> usize`                        | Returns the transmit buffer size.          |
+| `available() -> bool`                           | True when a received byte is waiting.      |
+| `read() -> Result<u8>`                          | Blocks until a buffered byte is available. |
+| `try_read() -> Result<u8>`                      | Non-blocking read.                         |
+| `write(u8) -> Result<()>`                       | Queues a byte, blocking only when full.    |
+| `try_write(u8) -> Result<()>`                   | Queues a byte or returns `WouldBlock`.     |
+| `write_all(&[u8]) -> Result<()>`                | Queues every byte.                         |
+| `flush()`                                       | Waits for the buffer and the last frame.   |
 
 ## UART instances and pins
 
@@ -84,15 +97,17 @@ actual rate can differ slightly from the requested rate.
 
 ## Receive errors
 
-A received byte can report:
+A buffered frame can report:
 
-| Error            | Hardware condition                                |
-| ---------------- | ------------------------------------------------- |
-| `Error::Overrun` | Data register was overwritten before it was read. |
-| `Error::Framing` | Invalid stop bit.                                 |
-| `Error::Parity`  | Invalid parity bit.                               |
+| Error            | Condition                                             |
+| ---------------- | ----------------------------------------------------- |
+| `Error::Overrun` | Receive buffer overflow, or data register overwritten |
+| `Error::Framing` | Invalid stop bit                                      |
+| `Error::Parity`  | Invalid parity bit                                    |
 
-The corrupted byte is discarded when an error is returned.
+A corrupted frame is discarded when its error is returned. A software buffer
+overflow is reported once, on the next read, and does not discard the frames
+already buffered.
 
 ## Example
 
@@ -104,13 +119,24 @@ fn open_serial() -> una::Result<Uart> {
     let rx = Pin::new(0, Mode::Input)?;
     Uart::new(0, (tx, rx), 9_600.baud())
 }
+
+fn pump(uart: &mut Uart) -> una::Result<()> {
+    if let Ok(byte) = uart.try_read() {
+        uart.write(byte)?;
+    }
+
+    uart.flush();
+    Ok(())
+}
 ```
 
 ## Notes
 
-- Operations are blocking and not interrupt-driven.
+- `write` and `try_write` do not wait for the wire; `flush` does.
 - Do not change the baud rate while a frame is in flight.
-- `Drop` disables the transmitter and receiver.
+- `Drop` disables the transmitter, the receiver and both interrupts.
+- Global interrupts must be enabled for transmission and reception to make
+  progress.
 - External line drivers or level shifting must match the AVR supply.
 
 ## See also
