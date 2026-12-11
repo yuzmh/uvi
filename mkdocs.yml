@@ -20,15 +20,25 @@ nav:
   - Overview: index.md
   - Installation: install.md
   - Concepts: concepts.md
+  - Units: units.md
+  - Errors: errors.md
   - GPIO: gpio.md
   - Time: time.md
-  - Serial buses: serial.md
-  - Analog: analog.md
-  - Memory: memory.md
-  - System: system.md
-  - Interrupts and entry points: interrupts.md
+  - UART: uart.md
+  - SPI: spi.md
+  - I2C: i2c.md
+  - ADC: adc.md
+  - PWM: pwm.md
+  - EEPROM: eeprom.md
+  - Flash: flash.md
+  - Clock: clock.md
+  - Watchdog: watchdog.md
+  - Power: power.md
+  - Interrupts: interrupts.md
+  - Macros: macros.md
   - Features and support: features.md
-  - License: license.md
+  - Low-level HAL: hal.md
+  - API index: api.md
 
 markdown_extensions:
   - admonition
