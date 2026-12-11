@@ -37,6 +37,10 @@ pub mod clock;
 #[cfg(all(feature = "gpio", target_arch = "avr"))]
 pub mod gpio;
 
+#[cfg(all(feature = "gpio", target_arch = "avr"))]
+#[doc(hidden)]
+pub mod pins;
+
 #[cfg(all(feature = "delay", target_arch = "avr"))]
 pub mod delay;
 

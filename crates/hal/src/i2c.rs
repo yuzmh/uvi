@@ -13,6 +13,31 @@ use crate::pac::device;
 /// The register block of the TWI peripheral.
 type Regs = device::twi::RegisterBlock;
 
+/// Returns the board pins `(sda, scl)` for the selected MCU.
+#[cfg(feature = "atmega328p")]
+#[must_use]
+pub const fn pins() -> (u8, u8) {
+    (18, 19)
+}
+
+/// Returns the board pins `(sda, scl)` for the selected MCU.
+#[cfg(all(feature = "atmega2560", not(feature = "atmega328p")))]
+#[must_use]
+pub const fn pins() -> (u8, u8) {
+    (20, 21)
+}
+
+/// Returns the board pins `(sda, scl)` for the selected MCU.
+#[cfg(all(
+    feature = "atmega32u4",
+    not(feature = "atmega328p"),
+    not(feature = "atmega2560")
+))]
+#[must_use]
+pub const fn pins() -> (u8, u8) {
+    (2, 3)
+}
+
 /// Iterations to wait for `TWINT` before reporting a timeout.
 const WAIT_LIMIT: u16 = 50_000;
 

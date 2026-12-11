@@ -40,6 +40,24 @@ pub use una_core::pin;
 #[cfg(all(feature = "gpio", target_arch = "avr"))]
 pub use una_core::pins;
 
+#[cfg(all(feature = "gpio", target_arch = "avr"))]
+pub use una_core::{pin_alias, try_pin, try_pins};
+
+#[cfg(all(feature = "adc", target_arch = "avr"))]
+pub use una_core::adc;
+
+#[cfg(all(feature = "pwm", target_arch = "avr"))]
+pub use una_core::pwm;
+
+#[cfg(all(feature = "uart", target_arch = "avr"))]
+pub use una_core::uart;
+
+#[cfg(all(feature = "spi", target_arch = "avr"))]
+pub use una_core::spi;
+
+#[cfg(all(feature = "i2c", target_arch = "avr"))]
+pub use una_core::i2c;
+
 #[cfg(all(feature = "delay", target_arch = "avr"))]
 pub use una_core::delay::delay;
 

@@ -20,6 +20,31 @@ const fn regs() -> &'static Regs {
     unsafe { &*device::SPI::ptr() }
 }
 
+/// Returns the board pins `(sck, miso, mosi, cs)` for the selected MCU.
+#[cfg(feature = "atmega328p")]
+#[must_use]
+pub const fn pins() -> (u8, u8, u8, u8) {
+    (13, 12, 11, 10)
+}
+
+/// Returns the board pins `(sck, miso, mosi, cs)` for the selected MCU.
+#[cfg(all(feature = "atmega2560", not(feature = "atmega328p")))]
+#[must_use]
+pub const fn pins() -> (u8, u8, u8, u8) {
+    (52, 50, 51, 53)
+}
+
+/// Returns the board pins `(sck, miso, mosi, cs)` for the selected MCU.
+#[cfg(all(
+    feature = "atmega32u4",
+    not(feature = "atmega328p"),
+    not(feature = "atmega2560")
+))]
+#[must_use]
+pub const fn pins() -> (u8, u8, u8, u8) {
+    (15, 14, 16, 17)
+}
+
 /// Enables the peripheral in master mode and applies the clock select bits.
 ///
 /// `spr` is the two-bit prescaler code (`0..=3`) and `double` selects the

@@ -50,9 +50,7 @@ macro_rules! pin {
 
         match $crate::gpio::Pin::new($number, $mode) {
             ::core::result::Result::Ok(pin) => pin,
-            ::core::result::Result::Err(_) => {
-                ::core::panic!("una: pin is already in use")
-            }
+            ::core::result::Result::Err(_) => ::core::panic!(),
         }
     }};
 }

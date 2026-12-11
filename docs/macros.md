@@ -130,6 +130,106 @@ let [led, button] = pins![
 Each entry is `(number, mode)`. Every number is checked at compile time. The
 result is an array of `Pin` values.
 
+## `try_pin!` and `try_pins!`
+
+```rust
+use una::{Mode, try_pin, try_pins};
+
+let pin = try_pin!(13, Mode::Output)?;
+let pins = try_pins![
+    (13, Mode::Output),
+    (2, Mode::InputPullup),
+];
+```
+
+`try_pin!` returns `Result<Pin>`. `try_pins!` returns an array of
+`Result<Pin>` values. Both still validate the pin number at compile time; only
+ownership and runtime construction remain fallible.
+
+## `pin_alias!`
+
+```rust
+use una::{Mode, pin_alias};
+
+pin_alias!(status_led, 13, Mode::Output);
+
+let led = status_led();
+```
+
+The macro defines a `pub fn` that returns the aliased pin. Use a `snake_case`
+name. Each call claims the pin.
+
+## `adc!`
+
+```rust
+use una::adc;
+
+let mut adc = adc!(14);
+let value = adc.read();
+```
+
+Validates that the pin has an ADC channel at compile time, claims it as an
+analog input, and returns `Adc`. Requires the `adc` feature.
+
+## `pwm!`
+
+```rust
+use una::{Units, pwm};
+
+let mut pwm = pwm!(9, 1.khz());
+pwm.duty(50.percent())?;
+pwm.start();
+```
+
+Validates that the pin has a PWM channel at compile time, claims it, and returns
+`Pwm`. Requires the `pwm` feature.
+
+## `uart!`
+
+```rust
+use una::{Units, uart};
+
+let mut serial = uart!(0, 115_200.baud());
+serial.write_all(b"hello\r\n")?;
+```
+
+Validates the UART id at compile time, claims the standard TX/RX pins, and
+returns `Uart`. Requires the `uart` feature.
+
+## `spi!`
+
+```rust
+use una::{Units, spi};
+
+let mut bus = spi!(4.mhz());
+bus.select(true);
+let value = bus.transfer(0x42);
+bus.select(false);
+```
+
+Claims the standard SCK/MISO/MOSI/CS pins and returns `Spi`. Requires the `spi`
+feature.
+
+## `i2c!`
+
+```rust
+use una::{Units, i2c};
+
+let mut bus = i2c!(100.khz());
+let mut buffer = [0u8; 2];
+bus.write_read(0x50, &[0x00], &mut buffer)?;
+```
+
+Claims the standard SDA/SCL pins and returns `I2c`. Requires the `i2c` feature.
+
+## Construction failures
+
+The compile-time macros validate pin numbers, ADC/PWM capability, and UART ids
+at compile time. Runtime failures from ownership conflicts, invalid baud rates,
+or unavailable frequencies panic through the firmware's panic handler. Use the
+`try_*` variants or the underlying `Type::new` constructors when a fallible path
+is required.
+
 ## Entry-point conflicts
 
 Only one `main` symbol may exist. Combining `#[update]` with `#[main]`, or
