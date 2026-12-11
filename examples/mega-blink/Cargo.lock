@@ -748,13 +748,15 @@ dependencies = [
 [[package]]
 name = "una-core"
 version = "0.1.0"
+dependencies = [
+ "una-hal",
+]
 
 [[package]]
 name = "una-hal"
 version = "0.1.0"
 dependencies = [
  "avr-device",
- "una-core",
 ]
 
 [[package]]

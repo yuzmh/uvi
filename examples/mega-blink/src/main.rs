@@ -3,7 +3,7 @@
 
 use core::panic::PanicInfo;
 
-use una::{setup, update, Mode, Pin, Timer, Units};
+use una::{Mode, Pin, Timer, Units, setup, update};
 
 struct State {
     led: Pin,

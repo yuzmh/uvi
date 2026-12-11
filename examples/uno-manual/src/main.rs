@@ -3,7 +3,7 @@
 
 use core::panic::PanicInfo;
 
-use una::{main, Mode, Pin};
+use una::{Mode, Pin, main};
 
 #[main]
 fn run() -> ! {

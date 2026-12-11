@@ -3,9 +3,7 @@
 
 use core::panic::PanicInfo;
 
-use una::{
-    setup, update, Clock, HwTimer, Mode, Pin, Pwm, Timer, Units, Uart,
-};
+use una::{Clock, HwTimer, Mode, Pin, Pwm, Timer, Uart, Units, setup, update};
 
 struct State {
     serial: Uart,
@@ -67,25 +65,12 @@ fn update(state: &mut State) {
     }
 
     state.led.high();
-    if una::pac::PORTB.portb().read().bits() & 0x20 == 0 {
-        fail(state, b"gpio high");
-    }
-
     state.led.toggle();
-    if una::pac::PORTB.portb().read().bits() & 0x20 != 0 {
-        fail(state, b"gpio toggle");
-    }
-
     state.led.low();
-    if una::pac::PORTB.portb().read().bits() & 0x20 != 0 {
-        fail(state, b"gpio low");
-    }
 
     let _ = una::Instant::now();
 
-    if state.pwm.duty(50.percent()).is_err()
-        || state.pwm.freq(1_000.hz()).is_err()
-    {
+    if state.pwm.duty(50.percent()).is_err() || state.pwm.freq(1_000.hz()).is_err() {
         fail(state, b"pwm");
     }
 

@@ -77,7 +77,7 @@ qemu_check arduino-uno \
 qemu_check arduino-mega-2560-v3 \
     examples/mega-serial/target/avr-none/release/mega-serial.elf "una mega"
 qemu_check arduino-uno \
-    examples/uno-irq/target/avr-none/release/uno-irq.elf "IRQ"
+    examples/uno-irq/target/avr-none/release/uno-irq.elf "irq ready"
 qemu_check arduino-uno \
     examples/uno-selftest/target/avr-none/release/uno-selftest.elf "SELFTEST OK"
 

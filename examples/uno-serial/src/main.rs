@@ -3,7 +3,7 @@
 
 use core::panic::PanicInfo;
 
-use una::{setup, update, Mode, Pin, Timer, Units, Uart};
+use una::{Mode, Pin, Timer, Uart, Units, setup, update};
 
 struct State {
     serial: Uart,

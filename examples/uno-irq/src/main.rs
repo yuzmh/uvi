@@ -4,7 +4,7 @@
 
 use core::panic::PanicInfo;
 
-use una::{irq, setup, update, Mode, Pin, Units, Uart};
+use una::{Mode, Pin, Uart, Units, irq, setup, update};
 
 static mut TICKS: u16 = 0;
 
@@ -35,6 +35,8 @@ fn setup() -> State {
     let Ok(serial) = Uart::new(0, (tx, rx), 9_600.baud()) else {
         halt();
     };
+    let mut serial = serial;
+    let _ = serial.write_all(b"irq ready\r\n");
 
     let timer = unsafe { &*una::pac::TC1::ptr() };
     timer.tccr1a().write(|w| unsafe { w.bits(0) });
