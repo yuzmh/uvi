@@ -67,6 +67,7 @@ fn slot(id: u8) -> usize {
 /// # Safety
 ///
 /// Runs from the receive interrupt or inside an interrupt-free section.
+#[inline]
 unsafe fn rx_push(id: u8, byte: u8, status: u8) {
     let index = slot(id);
     // SAFETY: index is in range and access is serialised by the interrupts.
@@ -90,6 +91,7 @@ unsafe fn rx_push(id: u8, byte: u8, status: u8) {
 /// # Safety
 ///
 /// Runs inside an interrupt-free section.
+#[inline]
 unsafe fn rx_pop(id: u8) -> Option<(u8, u8)> {
     let index = slot(id);
 
@@ -115,6 +117,7 @@ unsafe fn rx_pop(id: u8) -> Option<(u8, u8)> {
 /// # Safety
 ///
 /// Runs inside an interrupt-free section.
+#[inline]
 unsafe fn tx_push(id: u8, byte: u8) -> bool {
     let index = slot(id);
 
@@ -139,6 +142,7 @@ unsafe fn tx_push(id: u8, byte: u8) -> bool {
 /// # Safety
 ///
 /// Runs from the transmit interrupt or inside an interrupt-free section.
+#[inline]
 unsafe fn tx_pop(id: u8) -> Option<u8> {
     let index = slot(id);
 
@@ -163,6 +167,7 @@ unsafe fn tx_pop(id: u8) -> Option<u8> {
 /// # Safety
 ///
 /// Runs inside an interrupt-free section.
+#[inline]
 unsafe fn tx_empty(id: u8) -> bool {
     let index = slot(id);
     // SAFETY: index is in range and access is serialised by the interrupts.
@@ -190,7 +195,7 @@ fn reset(id: u8) {
 
 /// Receive-complete interrupt body.
 pub(crate) fn rx_isr(id: u8) {
-    if let Some((byte, status)) = hal::read_frame(id) {
+    if let Some((byte, status)) = hal::read_frame_now(id) {
         // SAFETY: the interrupt handler is the only concurrent writer.
         unsafe { rx_push(id, byte, status) };
     }
@@ -344,13 +349,12 @@ impl Uart {
     pub fn available(&self) -> bool {
         let index = slot(self.id);
 
-        irq::free(|| {
-            // SAFETY: index is in range and interrupts are disabled.
-            unsafe {
-                (*core::ptr::addr_of_mut!(RX_HEAD))[index]
-                    != (*core::ptr::addr_of_mut!(RX_TAIL))[index]
-            }
-        })
+        // SAFETY: both indices are single bytes, so each load is atomic. The
+        // producer only advances `RX_HEAD`, which makes a stale read
+        // conservative.
+        unsafe {
+            (*core::ptr::addr_of_mut!(RX_HEAD))[index] != (*core::ptr::addr_of_mut!(RX_TAIL))[index]
+        }
     }
 
     /// Blocks until a byte has been received.
@@ -421,6 +425,16 @@ impl Uart {
     /// Returns [`Error::WouldBlock`] when the transmit buffer is full.
     pub fn try_write(&mut self, byte: u8) -> Result<()> {
         let id = self.id;
+
+        // Fast path: nothing is queued and the hardware can take the byte
+        // immediately. This avoids a critical section and one interrupt for
+        // the common single-byte case.
+        // SAFETY: `tx_empty` only reads single-byte indices.
+        if unsafe { tx_empty(id) } && hal::tx_ready(id) {
+            hal::write_now(id, byte);
+            return Ok(());
+        }
+
         let queued = irq::free(|| {
             // SAFETY: interrupts are disabled and the index is in range.
             unsafe { tx_push(id, byte) }
@@ -452,10 +466,9 @@ impl Uart {
     pub fn flush(&mut self) {
         let id = self.id;
 
-        while !irq::free(|| {
-            // SAFETY: interrupts are disabled and the index is in range.
-            unsafe { tx_empty(id) }
-        }) {
+        // SAFETY: the head is stable while `flush` runs and the tail only
+        // advances, so polling both single-byte indices is safe.
+        while !unsafe { tx_empty(id) } {
             core::hint::spin_loop();
         }
 

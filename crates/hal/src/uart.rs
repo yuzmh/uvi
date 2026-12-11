@@ -256,20 +256,30 @@ pub fn status(id: u8) -> u8 {
 #[inline]
 #[must_use]
 pub fn read_frame(id: u8) -> Option<(u8, u8)> {
+    irq::free(|| read_frame_now(id))
+}
+
+/// Reads one received byte and its status without entering a critical
+/// section.
+///
+/// This is the receive-interrupt variant of [`read_frame`]: the caller must
+/// already run with interrupts disabled (or be the receive interrupt itself).
+#[inline]
+#[must_use]
+pub fn read_frame_now(id: u8) -> Option<(u8, u8)> {
     let base = regs(id)?;
 
-    irq::free(|| {
-        // SAFETY: both registers belong to the same fixed USART block.
-        unsafe {
-            let status = read_reg(base);
+    // SAFETY: both registers belong to the same fixed USART block and the
+    // caller excludes concurrent reads.
+    unsafe {
+        let status = read_reg(base);
 
-            if (status & RX_COMPLETE) == 0 {
-                return None;
-            }
-
-            Some((read_reg(base + DATA), status))
+        if (status & RX_COMPLETE) == 0 {
+            return None;
         }
-    })
+
+        Some((read_reg(base + DATA), status))
+    }
 }
 
 /// Blocks until a byte has been received and returns it.
