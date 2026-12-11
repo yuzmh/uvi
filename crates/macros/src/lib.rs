@@ -1,41 +1,144 @@
 //! Procedural macros for una.
+//!
+//! The attributes in this crate are re-exported by `una`. They cover the
+//! firmware entry point (`#[setup]`, `#[update]` and `#[main]`), hardware
+//! interrupts (`#[irq]`), and two attributes that classic AVR cannot support
+//! (`#[trap]` and `#[ram]`).
+//!
+//! Interrupt handlers generate `extern "avr-interrupt"` wrappers. A firmware
+//! crate that uses `#[irq]` must therefore opt in to the AVR interrupt ABI:
+//!
+//! ```ignore
+//! #![feature(abi_avr_interrupt)]
+//! ```
 
 extern crate proc_macro;
 
+mod entry;
+mod irq;
+mod unsupported;
+mod util;
+mod vectors;
+
 use proc_macro::TokenStream;
+use syn::parse_macro_input;
+
+/// Turns a macro result into a token stream, rendering errors as compile
+/// errors instead of panicking.
+fn expand(result: syn::Result<proc_macro2::TokenStream>) -> TokenStream {
+    result
+        .unwrap_or_else(|error| error.to_compile_error())
+        .into()
+}
 
 /// Marks the one-time setup function.
+///
+/// The function must be a non-`async`, non-`const`, non-`unsafe` `fn` with no
+/// arguments, no generics, and no explicit visibility. It may return any type;
+/// `#[update]` stores that value as the state passed to every update
+/// iteration.
+///
+/// The function is renamed to `__una_setup` and keeps its attributes and body.
+/// It must be declared in the same module as the `#[update]` function.
 #[proc_macro_attribute]
-pub fn setup(_args: TokenStream, input: TokenStream) -> TokenStream {
-    input
+pub fn setup(args: TokenStream, input: TokenStream) -> TokenStream {
+    let function = parse_macro_input!(input as syn::ItemFn);
+    expand(entry::setup(args.into(), function))
 }
 
-/// Marks the repeated update function.
+/// Marks the repeated update function and emits the firmware entry point.
+///
+/// Two signatures are supported:
+///
+/// * `fn update()` — setup runs for its side effects only.
+/// * `fn update(state: &mut T)` — the value returned by `#[setup]` is kept in a
+///   local and passed to update on every iteration.
+///
+/// Update functions cannot be `async`, `const`, `unsafe`, generic, or public,
+/// and must return `()`.
+///
+/// The generated wrapper exports `main` in `.init9`:
+///
+/// ```ignore
+/// #[unsafe(export_name = "main")]
+/// #[unsafe(link_section = ".init9")]
+/// pub extern "C" fn __una_main() -> ! {
+///     let mut state = __una_setup();
+///     ::una::interrupts::enable();
+///     loop {
+///         __una_update(&mut state);
+///     }
+/// }
+/// ```
+///
+/// Interrupts are enabled after setup returns and before the first update
+/// call. This ordering is intentional: setup runs with interrupts disabled so
+/// that hardware can be configured deterministically.
+///
+/// `#[cfg(...)]` attributes on the update function are copied to the wrapper,
+/// so a conditionally compiled update stays conditionally compiled. The
+/// function must be declared in the same module as `#[setup]`.
 #[proc_macro_attribute]
-pub fn update(_args: TokenStream, input: TokenStream) -> TokenStream {
-    input
+pub fn update(args: TokenStream, input: TokenStream) -> TokenStream {
+    let function = parse_macro_input!(input as syn::ItemFn);
+    expand(entry::update(args.into(), function))
 }
 
-/// Marks a manual entry point.
+/// Exports a manually written entry point.
+///
+/// The function must be `fn() -> !` or `unsafe fn() -> !`, with no arguments,
+/// generics, `async`, or explicit visibility. It is renamed to `__una_main`
+/// and exported as `main` in `.init9`.
+///
+/// Unlike `#[update]`, this attribute does not enable interrupts and does not
+/// call a setup function. Use it when the firmware owns the whole entry loop.
 #[proc_macro_attribute]
-pub fn main(_args: TokenStream, input: TokenStream) -> TokenStream {
-    input
+pub fn main(args: TokenStream, input: TokenStream) -> TokenStream {
+    let function = parse_macro_input!(input as syn::ItemFn);
+    expand(entry::main(args.into(), function))
 }
 
-/// Binds a hardware interrupt handler.
+/// Binds a hardware interrupt handler to a vector name.
+///
+/// The name is resolved against the vector table of the selected MCU, for
+/// example `#[irq(TIMER0_COMPA)]`. The handler must be `fn()` or `fn() -> !`
+/// (or `unsafe fn`), with no arguments, generics, `async`, or explicit
+/// visibility. It keeps its own name and body and is called from a generated
+/// wrapper exported as `__vector_N` with the `avr-interrupt` ABI.
+///
+/// The macro crate must be built with exactly one of the `atmega328p` or
+/// `atmega2560` features; `una` forwards its MCU feature automatically. An
+/// unknown name is a compile error that names both the vector and the selected
+/// MCU.
+///
+/// Firmware using this attribute needs the unstable AVR interrupt ABI:
+///
+/// ```ignore
+/// #![feature(abi_avr_interrupt)]
+/// ```
 #[proc_macro_attribute]
-pub fn irq(_args: TokenStream, input: TokenStream) -> TokenStream {
-    input
+pub fn irq(args: TokenStream, input: TokenStream) -> TokenStream {
+    let function = parse_macro_input!(input as syn::ItemFn);
+    expand(irq::expand(args.into(), function))
 }
 
-/// Binds a CPU trap handler.
+/// Reports that CPU traps do not exist on classic AVR.
+///
+/// This attribute always produces a compile error. Classic AVR has no
+/// conventional CPU trap or exception mechanism; bind the specific interrupt
+/// vector with `#[irq(NAME)]` instead.
 #[proc_macro_attribute]
-pub fn trap(_args: TokenStream, input: TokenStream) -> TokenStream {
-    input
+pub fn trap(args: TokenStream, input: TokenStream) -> TokenStream {
+    let _ = input;
+    unsupported::trap(args.into()).into()
 }
 
-/// Places a function in RAM.
+/// Reports that general SRAM is not executable on classic AVR.
+///
+/// This attribute always produces a compile error. Classic AVR executes code
+/// from flash only, so a function cannot be placed in general SRAM.
 #[proc_macro_attribute]
-pub fn ram(_args: TokenStream, input: TokenStream) -> TokenStream {
-    input
+pub fn ram(args: TokenStream, input: TokenStream) -> TokenStream {
+    let _ = input;
+    unsupported::ram(args.into()).into()
 }
