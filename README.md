@@ -152,6 +152,13 @@ MkDocs and the Read the Docs theme:
 mkdocs serve
 ```
 
+## Releases
+
+Maintainers bump the workspace version, commit it, and push a matching `vX.Y.Z`
+tag. The release workflow publishes `uvi-build`, `uvi-hal`, `uvi-macros`,
+`uvi-core`, and `uvi` in order, then creates the GitHub release. It requires the
+`CARGO_REGISTRY_TOKEN` repository secret.
+
 ## License
 
 Licensed under either of
