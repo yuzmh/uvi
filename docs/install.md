@@ -69,18 +69,7 @@ configuration. It must match the actual fused clock.
 cargo new --bin firmware
 ```
 
-`uvi` is not published on crates.io yet. Until the first release, use the Git
-repository. Once `0.1.0` is published, replace the Git dependency with
-`version = "0.1"`.
-
-Add `uvi` and select one MCU feature:
-
-```toml
-[dependencies]
-uvi = { git = "https://github.com/yuzmh/uvi", features = ["atmega328p"] }
-```
-
-After the first release:
+`uvi` is published on crates.io as `0.1.0`. Add it and select one MCU feature:
 
 ```toml
 [dependencies]

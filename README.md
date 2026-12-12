@@ -2,6 +2,8 @@
 
 [![CI](https://github.com/yuzmh/uvi/actions/workflows/ci.yml/badge.svg)](https://github.com/yuzmh/uvi/actions/workflows/ci.yml)
 [![Docs](https://github.com/yuzmh/uvi/actions/workflows/docs.yml/badge.svg)](https://yuzmh.github.io/uvi/)
+[![crates.io](https://img.shields.io/crates/v/uvi.svg)](https://crates.io/crates/uvi)
+[![docs.rs](https://docs.rs/uvi/badge.svg)](https://docs.rs/uvi)
 
 `uvi` is a minimal embedded Rust framework for AVR microcontrollers. It combines
 a small, direct public API with a zero-cost register layer that is designed to
@@ -20,12 +22,15 @@ suite and Clippy pass with zero warnings, but it has not been validated on
 physical hardware yet. Timing, electrical behaviour, and peripheral edge cases
 remain unverified.
 
-The crates are not published on crates.io yet. Until the first release, depend
-on the repository:
+The workspace is published on crates.io as [`uvi`](https://crates.io/crates/uvi)
+`0.1.0`, with [`uvi-core`](https://crates.io/crates/uvi-core),
+[`uvi-hal`](https://crates.io/crates/uvi-hal),
+[`uvi-macros`](https://crates.io/crates/uvi-macros), and
+[`uvi-build`](https://crates.io/crates/uvi-build):
 
 ```toml
 [dependencies]
-uvi = { git = "https://github.com/yuzmh/uvi", features = ["atmega328p", "uart", "timer"] }
+uvi = { version = "0.1", features = ["atmega328p", "uart", "timer"] }
 ```
 
 ## Design

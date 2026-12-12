@@ -9,8 +9,8 @@ visible, predictable, and zero-cost.
     `uvi` builds for every supported part and passes the host test suite and
     Clippy with zero warnings, but it has not been validated on physical
     hardware. Timing, electrical behaviour, and peripheral edge cases remain
-    unverified. The crates are not published on crates.io yet; use the Git
-    repository until the first release.
+    unverified. The crates are published on crates.io as
+    [`uvi` 0.1.0](https://crates.io/crates/uvi).
 
 ## Supported devices
 
