@@ -1,8 +1,39 @@
-/target
-**/target
+# Rust build output
+target/
 *.elf
 *.hex
 *.bin
 *.map
+*.rlib
+*.rmeta
+*.d
+*.pdb
+*.profraw
 
-/site
+# Cargo local state
+.cargo/registry/
+.cargo/git/
+
+# Documentation output
+site/
+book/
+
+# Editors and IDEs
+.idea/
+*.iml
+*.code-workspace
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+*.swp
+*.swo
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Local environment
+.env
+.env.*
