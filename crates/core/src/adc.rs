@@ -55,6 +55,36 @@ impl Adc {
         hw::read()
     }
 
+    /// Starts a conversion without waiting for the result.
+    ///
+    /// Poll [`Adc::is_ready`] and then call [`Adc::read_started`] to collect the
+    /// sample. This lets the main loop do useful work during the roughly 100 µs
+    /// conversion instead of busy-waiting.
+    #[inline]
+    pub fn start(&mut self) {
+        hw::select(self.channel);
+        hw::start();
+    }
+
+    /// Returns `true` when a conversion started by [`Adc::start`] is finished.
+    #[inline]
+    #[must_use]
+    pub fn is_ready(&self) -> bool {
+        hw::ready()
+    }
+
+    /// Reads the sample of a finished conversion, or `None` while it is busy.
+    ///
+    /// Call [`Adc::start`] first.
+    #[inline]
+    pub fn read_started(&mut self) -> Option<u16> {
+        if hw::ready() {
+            Some(hw::read_now())
+        } else {
+            None
+        }
+    }
+
     /// Returns the resolution of the converter in bits.
     ///
     /// This is always 10 for the integrated AVR converter.

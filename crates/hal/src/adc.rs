@@ -112,6 +112,39 @@ pub fn disable() {
     unsafe { write_byte(adc.adcsra, 0) };
 }
 
+/// Starts one conversion without waiting for the result.
+///
+/// The caller must poll [`ready`] before reading the data register with
+/// [`read_now`]. Starting a conversion while one is already running has no
+/// effect on the in-flight conversion.
+#[inline]
+pub fn start() {
+    let adc = regs();
+    // SAFETY: `ADCSRA` is a valid MMIO register; only the start bit is set.
+    update(adc.adcsra, |bits| bits | ADSC);
+}
+
+/// Returns `true` when no conversion is in progress.
+#[inline]
+#[must_use]
+pub fn ready() -> bool {
+    let adc = regs();
+    // SAFETY: `ADCSRA` is a valid MMIO register.
+    unsafe { read_byte(adc.adcsra) & ADSC == 0 }
+}
+
+/// Reads the last conversion result.
+///
+/// Reading the 16-bit data register in one operation also releases the lock on
+/// `ADCL`. Call only after [`ready`] returned `true`.
+#[inline]
+#[must_use]
+pub fn read_now() -> u16 {
+    let adc = regs();
+    // SAFETY: `adc.data` is the fixed 16-bit result register.
+    unsafe { core::ptr::read_volatile(adc.data as *const u16) }
+}
+
 /// Starts one conversion and returns its right-adjusted 10-bit result.
 ///
 /// The call waits until the hardware clears the start bit, so it does not time
@@ -120,19 +153,11 @@ pub fn disable() {
 #[must_use]
 #[inline]
 pub fn read() -> u16 {
-    let adc = regs();
+    start();
 
-    // SAFETY: `ADCSRA` is a valid MMIO register; only the start bit is set and
-    // the remaining control bits keep their configured values.
-    update(adc.adcsra, |bits| bits | ADSC);
-
-    // SAFETY: `ADCSRA` is a valid MMIO register.
-    while (unsafe { read_byte(adc.adcsra) } & ADSC) != 0 {
+    while !ready() {
         core::hint::spin_loop();
     }
 
-    // Reading the 16-bit data register in one operation also releases the lock
-    // on `ADCL`.
-    // SAFETY: `adc.data` is the fixed 16-bit result register.
-    unsafe { core::ptr::read_volatile(adc.data as *const u16) }
+    read_now()
 }

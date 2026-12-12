@@ -12,10 +12,10 @@ let sample = adc.read();
 
 ## Description
 
-`Adc` is a blocking single-ended analog input. It takes ownership of one
-analog-capable pin, disables its digital input buffer, and configures the
-converter for AVcc reference, right-adjusted 10-bit results, and a /128 clock
-prescaler.
+`Adc` is a single-ended analog input. It takes ownership of one analog-capable
+pin, disables its digital input buffer, and configures the converter for AVcc
+reference, right-adjusted 10-bit results, and a /128 clock prescaler. Both a
+simple blocking read and a start/poll sequence are available.
 
 ## Methods
 
@@ -23,6 +23,9 @@ prescaler.
 | ----------------------------------- | -------------------------------------------------- |
 | `Adc::new(pin: Pin) -> Result<Adc>` | Claims an analog pin and enables the converter.    |
 | `read() -> u16`                     | Starts a conversion and blocks until it completes. |
+| `start()`                           | Starts a conversion and returns immediately.       |
+| `is_ready() -> bool`                | Returns `true` when the conversion is finished.    |
+| `read_started() -> Option<u16>`     | Reads a finished sample, or `None` while busy.     |
 | `resolution() -> u8`                | Returns 10.                                        |
 
 `Adc::new` runs one dummy conversion so the first real read is valid.
@@ -68,6 +71,19 @@ fn read_a0() -> una::Result<u16> {
     Ok(adc.read())
 }
 ```
+
+## Non-blocking reads
+
+```rust
+adc.start();
+
+if let Some(sample) = adc.read_started() {
+    process(sample);
+}
+```
+
+A conversion takes about 100 µs at 16 MHz. Starting it and polling later leaves
+the CPU free for the rest of the control loop.
 
 ## Notes
 

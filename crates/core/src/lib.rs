@@ -34,18 +34,6 @@ mod unit;
 mod arith;
 pub mod units;
 
-#[cfg(any(
-    feature = "atmega328p",
-    feature = "atmega328pb",
-    feature = "atmega32u4",
-    feature = "atmega16u4",
-    feature = "atmega2560",
-    feature = "atmega32u2",
-    feature = "atmega1284p",
-    feature = "attiny85",
-    feature = "attiny84",
-    feature = "attiny88"
-))]
 use una_hal as _;
 
 pub use err::{Error, Result};

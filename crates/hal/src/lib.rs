@@ -7,7 +7,7 @@
 //! framework API.
 //!
 //! Modules are compiled only for the selected architecture and feature set.
-//! Device-specific addresses and pin maps live in [`mcu`], which is compiled
+//! Device-specific addresses and pin maps live in `mcu`, which is compiled
 //! from exactly one chip module selected by Cargo features.
 
 #![no_std]
@@ -19,6 +19,18 @@
 #![deny(unsafe_op_in_unsafe_fn)]
 #![warn(missing_docs)]
 
+#[cfg(any(
+    feature = "atmega328p",
+    feature = "atmega328pb",
+    feature = "atmega32u4",
+    feature = "atmega16u4",
+    feature = "atmega2560",
+    feature = "atmega32u2",
+    feature = "atmega1284p",
+    feature = "attiny85",
+    feature = "attiny84",
+    feature = "attiny88"
+))]
 use avr_device as _;
 
 #[cfg(all(

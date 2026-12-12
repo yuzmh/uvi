@@ -163,11 +163,13 @@ impl<const N: usize> Default for MovingAverage<N> {
 
 /// A median filter over the last `N` samples.
 ///
-/// The window is sorted on every update. Keep `N` small: the cost is
-/// `O(N^2)` in the worst case and no allocation is performed.
+/// The filter keeps a sorted copy of the window, so each update costs `O(N)`
+/// shifts instead of a full sort. It uses `2 * N` samples of storage and never
+/// allocates. Keep `N` small, typically 3 to 9.
 #[derive(Clone, Copy, Debug)]
 pub struct Median<const N: usize> {
     buffer: [i32; N],
+    sorted: [i32; N],
     index: usize,
     count: usize,
 }
@@ -179,6 +181,7 @@ impl<const N: usize> Median<N> {
     pub const fn new() -> Self {
         Self {
             buffer: [0; N],
+            sorted: [0; N],
             index: 0,
             count: 0,
         }
@@ -186,11 +189,41 @@ impl<const N: usize> Median<N> {
 
     /// Feeds a sample and returns the middle value of the window.
     #[inline]
-    pub fn update(&mut self, sample: i32) -> i32 {
+    pub const fn update(&mut self, sample: i32) -> i32 {
         if N == 0 {
             return 0;
         }
 
+        if self.count == N {
+            let oldest = self.buffer[self.index];
+            let mut position = 0;
+
+            while position < self.count && self.sorted[position] != oldest {
+                position += 1;
+            }
+
+            while position + 1 < self.count {
+                self.sorted[position] = self.sorted[position + 1];
+                position += 1;
+            }
+
+            self.count -= 1;
+        }
+
+        let mut position = 0;
+
+        while position < self.count && self.sorted[position] <= sample {
+            position += 1;
+        }
+
+        let mut scan = self.count;
+
+        while scan > position {
+            self.sorted[scan] = self.sorted[scan - 1];
+            scan -= 1;
+        }
+
+        self.sorted[position] = sample;
         self.buffer[self.index] = sample;
         self.index += 1;
 
@@ -198,26 +231,8 @@ impl<const N: usize> Median<N> {
             self.index = 0;
         }
 
-        if self.count < N {
-            self.count += 1;
-        }
-
-        let mut sorted = self.buffer;
-        let len = self.count;
-
-        for position in 1..len {
-            let value = sorted[position];
-            let mut scan = position;
-
-            while scan > 0 && sorted[scan - 1] > value {
-                sorted[scan] = sorted[scan - 1];
-                scan -= 1;
-            }
-
-            sorted[scan] = value;
-        }
-
-        sorted[len / 2]
+        self.count += 1;
+        self.sorted[self.count / 2]
     }
 
     /// Returns the number of samples in the window.
@@ -238,6 +253,7 @@ impl<const N: usize> Median<N> {
     #[inline]
     pub const fn reset(&mut self) {
         self.buffer = [0; N];
+        self.sorted = [0; N];
         self.index = 0;
         self.count = 0;
     }
