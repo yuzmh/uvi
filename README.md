@@ -1,6 +1,6 @@
 # uvi
 
-[![CI](https://github.com/uvi-rs/uvi/actions/workflows/ci.yml/badge.svg)](https://github.com/uvi-rs/uvi/actions/workflows/ci.yml)
+[![CI](https://github.com/yuzmh/uvi/actions/workflows/ci.yml/badge.svg)](https://github.com/yuzmh/uvi/actions/workflows/ci.yml)
 
 `uvi` is a minimal embedded Rust framework for AVR microcontrollers. It combines
 a small, direct public API with a zero-cost register layer that is designed to
@@ -24,7 +24,7 @@ on the repository:
 
 ```toml
 [dependencies]
-uvi = { git = "https://github.com/uvi-rs/uvi", features = ["atmega328p", "uart", "timer"] }
+uvi = { git = "https://github.com/yuzmh/uvi", features = ["atmega328p", "uart", "timer"] }
 ```
 
 ## Design

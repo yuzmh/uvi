@@ -77,7 +77,7 @@ Add `uvi` and select one MCU feature:
 
 ```toml
 [dependencies]
-uvi = { git = "https://github.com/uvi-rs/uvi", features = ["atmega328p"] }
+uvi = { git = "https://github.com/yuzmh/uvi", features = ["atmega328p"] }
 ```
 
 After the first release:

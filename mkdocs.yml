@@ -1,8 +1,8 @@
 site_name: uvi
 site_description: A minimal, direct and fast embedded Rust framework
 site_author: yuzmh
-repo_url: https://github.com/uvi-rs/uvi
-repo_name: uvi-rs/uvi
+repo_url: https://github.com/yuzmh/uvi
+repo_name: yuzmh/uvi
 edit_uri: edit/main/docs/
 use_directory_urls: true
 
