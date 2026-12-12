@@ -3,7 +3,7 @@
 
 use core::panic::PanicInfo;
 
-use uvi::{Mode, Timer, Units, Uart, pin, setup, update};
+use uvi::{Mode, Timer, Uart, Units, pin, setup, update};
 
 struct State {
     uart: Uart,
