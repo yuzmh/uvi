@@ -1,4 +1,5 @@
 site_name: uvi
+site_url: https://yuzmh.github.io/uvi/
 site_description: A minimal, direct and fast embedded Rust framework
 site_author: yuzmh
 repo_url: https://github.com/yuzmh/uvi

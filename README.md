@@ -1,6 +1,7 @@
 # uvi
 
 [![CI](https://github.com/yuzmh/uvi/actions/workflows/ci.yml/badge.svg)](https://github.com/yuzmh/uvi/actions/workflows/ci.yml)
+[![Docs](https://github.com/yuzmh/uvi/actions/workflows/docs.yml/badge.svg)](https://yuzmh.github.io/uvi/)
 
 `uvi` is a minimal embedded Rust framework for AVR microcontrollers. It combines
 a small, direct public API with a zero-cost register layer that is designed to
@@ -138,7 +139,8 @@ Enable the modules a project needs; unused drivers are removed by LTO:
 
 ## Documentation
 
-The user manual is built with MkDocs and the Read the Docs theme:
+The user manual is published at <https://yuzmh.github.io/uvi/>. It is built with
+MkDocs and the Read the Docs theme:
 
 ```sh
 mkdocs serve
