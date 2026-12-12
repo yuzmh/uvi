@@ -139,8 +139,7 @@ Enable the modules a project needs; unused drivers are removed by LTO:
 - `button`: debouncing with press, release, and long-press events.
 - `encoder`: quadrature decoding with lost-sample detection.
 - `stepper`: four-wire unipolar and step/direction drivers.
-- `tone`: blocking square waves, melodies, MIDI note numbers, and a non-blocking
-  PWM tone.
+- `tone`: non-blocking PWM square waves and MIDI note numbers.
 - `servo`: up to eight channels on one 16-bit timer.
 
 ## Documentation

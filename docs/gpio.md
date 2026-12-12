@@ -273,9 +273,9 @@ if button.is_low() {
 
 `InputPin::new` creates a floating input, `InputPin::pullup` enables the
 internal pull-up, and `OutputPin::new` configures a push-pull output driven low.
-Use `into_pin()` to return to the runtime `Pin`, or `into_input()` /
-`into_output()` to switch direction explicitly. Drivers accept the typed pins
-through `impl Into<Pin>`.
+Use `InputPin::into_pin` or `OutputPin::into_pin` to return to the runtime
+`Pin`, or `InputPin::into_output` / `OutputPin::into_input` to switch direction
+explicitly. Drivers accept the typed pins through `impl Into<Pin>`.
 
 ## Compile-time pins
 

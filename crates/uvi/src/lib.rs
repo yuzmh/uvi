@@ -92,7 +92,7 @@ pub use uvi_core::encoder::Encoder;
 pub use uvi_core::stepper::{StepDir, Stepper};
 
 #[cfg(all(feature = "tone", target_arch = "avr"))]
-pub use uvi_core::tone::{Note, PwmTone, Tone, midi};
+pub use uvi_core::tone::{Tone, midi};
 
 #[cfg(all(feature = "servo", target_arch = "avr"))]
 pub use uvi_core::servo::{SERVO_CHANNELS, Servo};

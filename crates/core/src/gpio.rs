@@ -306,37 +306,6 @@ impl Pin {
     pub(crate) const fn hardware(&self) -> gpio::Pin {
         self.hw
     }
-
-    /// Configures the pin as a push-pull output and returns an [`OutputPin`].
-    #[inline]
-    #[must_use]
-    pub fn into_output(mut self) -> OutputPin {
-        self.output();
-        OutputPin { pin: self }
-    }
-
-    /// Configures the pin as a floating input and returns an [`InputPin`].
-    ///
-    /// # Errors
-    ///
-    /// Returns [`Error::UnsupportedMode`] when the input mode cannot be set.
-    #[inline]
-    pub fn into_input(mut self) -> Result<InputPin> {
-        self.mode(Mode::Input)?;
-        Ok(InputPin { pin: self })
-    }
-
-    /// Configures the pin as an input with the internal pull-up and returns an
-    /// [`InputPin`].
-    ///
-    /// # Errors
-    ///
-    /// Returns [`Error::UnsupportedMode`] when the input mode cannot be set.
-    #[inline]
-    pub fn into_input_pullup(mut self) -> Result<InputPin> {
-        self.mode(Mode::InputPullup)?;
-        Ok(InputPin { pin: self })
-    }
 }
 
 #[cfg(feature = "pin-ownership")]
@@ -363,7 +332,9 @@ impl InputPin {
     /// Returns [`Error::UnsupportedMode`] when the input mode cannot be set.
     #[inline]
     pub fn new(pin: impl Into<Pin>) -> Result<Self> {
-        pin.into().into_input()
+        let mut pin = pin.into();
+        pin.mode(Mode::Input)?;
+        Ok(Self { pin })
     }
 
     /// Configures a pin as an input with the internal pull-up.
@@ -373,7 +344,9 @@ impl InputPin {
     /// Returns [`Error::UnsupportedMode`] when the input mode cannot be set.
     #[inline]
     pub fn pullup(pin: impl Into<Pin>) -> Result<Self> {
-        pin.into().into_input_pullup()
+        let mut pin = pin.into();
+        pin.mode(Mode::InputPullup)?;
+        Ok(Self { pin })
     }
 
     /// Reads the pin level.
@@ -401,7 +374,7 @@ impl InputPin {
     #[inline]
     #[must_use]
     pub fn into_output(self) -> OutputPin {
-        self.pin.into_output()
+        OutputPin::new(self.pin)
     }
 
     /// Returns the underlying pin.
@@ -449,7 +422,9 @@ impl OutputPin {
     #[inline]
     #[must_use]
     pub fn new(pin: impl Into<Pin>) -> Self {
-        pin.into().into_output()
+        let mut pin = pin.into();
+        pin.output();
+        Self { pin }
     }
 
     /// Drives the pin high.
@@ -490,7 +465,7 @@ impl OutputPin {
     /// Returns [`Error::UnsupportedMode`] when the input mode cannot be set.
     #[inline]
     pub fn into_input(self) -> Result<InputPin> {
-        self.pin.into_input()
+        InputPin::new(self.pin)
     }
 
     /// Returns the pin as an input with the internal pull-up.
@@ -500,7 +475,7 @@ impl OutputPin {
     /// Returns [`Error::UnsupportedMode`] when the input mode cannot be set.
     #[inline]
     pub fn into_input_pullup(self) -> Result<InputPin> {
-        self.pin.into_input_pullup()
+        InputPin::pullup(self.pin)
     }
 
     /// Returns the underlying pin.

@@ -51,7 +51,7 @@ selected feature; see [Installation](install.md).
 | `button`        | no      | `Button`                                       |
 | `encoder`       | no      | `Encoder`                                      |
 | `stepper`       | no      | `Stepper`, `StepDir`                           |
-| `tone`          | no      | `Tone`, `PwmTone`, `Note`, `midi`              |
+| `tone`          | no      | `Tone`, `midi`                                 |
 | `servo`         | no      | `Servo`                                        |
 | `pin-ownership` | no      | optional runtime pin registry                  |
 
