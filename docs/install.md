@@ -53,11 +53,11 @@ value must match the selected MCU feature; a mismatch stops the build.
 
 ## Clock frequency
 
-The AVR clock is selected by fuses and fixed at run time. `una-hal` reads the
-`UNA_F_CPU` environment variable at build time; the default is 16 MHz.
+The AVR clock is selected by fuses and fixed at run time. `uvi-hal` reads the
+`UVI_F_CPU` environment variable at build time; the default is 16 MHz.
 
 ```sh
-UNA_F_CPU=8000000 cargo build --release
+UVI_F_CPU=8000000 cargo build --release
 ```
 
 The value is used for delays, baud rates, SPI/I2C frequencies, and timer
@@ -69,11 +69,22 @@ configuration. It must match the actual fused clock.
 cargo new --bin firmware
 ```
 
-Add `una` and select one MCU feature:
+`uvi` is not published on crates.io yet. Until the first release, use the Git
+repository. Once `0.1.0` is published, replace the Git dependency with
+`version = "0.1"`.
+
+Add `uvi` and select one MCU feature:
 
 ```toml
 [dependencies]
-una = { version = "0.1", features = ["atmega328p"] }
+uvi = { git = "https://github.com/uvi-rs/uvi", features = ["atmega328p"] }
+```
+
+After the first release:
+
+```toml
+[dependencies]
+uvi = { version = "0.1", features = ["atmega328p"] }
 ```
 
 | Feature       | Device                 | `-C target-cpu`              | `avr-device` PAC |
@@ -102,7 +113,7 @@ compile error:
 
 ```toml
 [dependencies]
-una = { version = "0.1", features = ["attiny84", "timer", "flash"] }
+uvi = { version = "0.1", features = ["attiny84", "timer", "flash"] }
 ```
 
 See [Features and support](features.md) for the per-device availability table.

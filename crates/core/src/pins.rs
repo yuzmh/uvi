@@ -4,28 +4,28 @@
 #[cfg(feature = "adc")]
 #[must_use]
 pub const fn valid_adc(number: u8) -> bool {
-    una_hal::adc::map(number).is_some()
+    uvi_hal::adc::map(number).is_some()
 }
 
 /// Returns `true` when a pin has a PWM channel.
 #[cfg(feature = "pwm")]
 #[must_use]
 pub const fn valid_pwm(number: u8) -> bool {
-    una_hal::pwm::map(number).is_some()
+    uvi_hal::pwm::map(number).is_some()
 }
 
 /// Returns `true` when a UART id exists.
 #[cfg(feature = "uart")]
 #[must_use]
 pub const fn valid_uart(id: u8) -> bool {
-    una_hal::uart::pins(id).is_some()
+    uvi_hal::uart::pins(id).is_some()
 }
 
 /// Returns `(tx, rx)` for a UART id.
 #[cfg(feature = "uart")]
 #[must_use]
 pub const fn uart_pins(id: u8) -> (u8, u8) {
-    match una_hal::uart::pins(id) {
+    match uvi_hal::uart::pins(id) {
         Some(pins) => pins,
         None => (0, 0),
     }
@@ -35,14 +35,14 @@ pub const fn uart_pins(id: u8) -> (u8, u8) {
 #[cfg(feature = "spi")]
 #[must_use]
 pub const fn spi_pins() -> (u8, u8, u8, u8) {
-    una_hal::spi::pins()
+    uvi_hal::spi::pins()
 }
 
 /// Returns `(sda, scl)` for the I2C bus.
 #[cfg(feature = "i2c")]
 #[must_use]
 pub const fn i2c_pins() -> (u8, u8) {
-    una_hal::i2c::pins()
+    uvi_hal::i2c::pins()
 }
 
 /// Creates an [`Adc`](crate::adc::Adc) with a compile-time checked analog pin.
@@ -52,7 +52,7 @@ macro_rules! adc {
     ($pin:expr) => {{
         const _: () = assert!(
             $crate::pins::valid_adc($pin),
-            "una: pin has no ADC channel on the selected MCU"
+            "uvi: pin has no ADC channel on the selected MCU"
         );
 
         let pin = $crate::pin!($pin, $crate::gpio::Mode::Analog);
@@ -71,7 +71,7 @@ macro_rules! pwm {
     ($pin:expr, $freq:expr) => {{
         const _: () = assert!(
             $crate::pins::valid_pwm($pin),
-            "una: pin has no PWM channel on the selected MCU"
+            "uvi: pin has no PWM channel on the selected MCU"
         );
 
         let pin = $crate::pin!($pin, $crate::gpio::Mode::Input);
@@ -90,7 +90,7 @@ macro_rules! uart {
     ($id:expr, $baud:expr) => {{
         const _: () = assert!(
             $crate::pins::valid_uart($id),
-            "una: UART id does not exist on the selected MCU"
+            "uvi: UART id does not exist on the selected MCU"
         );
 
         const PINS: (u8, u8) = $crate::pins::uart_pins($id);

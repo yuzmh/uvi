@@ -1,46 +1,52 @@
 [package]
-name = "una-core"
-description = "Portable high-level API for the una embedded framework"
+name = "uvi-core"
+description = "Portable high-level API for the uvi embedded framework"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
 authors.workspace = true
 repository.workspace = true
+readme.workspace = true
+keywords.workspace = true
+categories.workspace = true
 rust-version.workspace = true
 
 [dependencies]
-una-hal.workspace = true
+uvi-hal.workspace = true
+
+[build-dependencies]
+uvi-build.workspace = true
 
 [features]
 default = []
 pin-ownership = []
 uart-buffers-32 = []
 
-atmega328p = ["una-hal/atmega328p"]
-atmega328pb = ["una-hal/atmega328pb"]
-atmega32u4 = ["una-hal/atmega32u4"]
-atmega16u4 = ["una-hal/atmega16u4"]
-atmega2560 = ["una-hal/atmega2560"]
-atmega32u2 = ["una-hal/atmega32u2"]
-atmega1284p = ["una-hal/atmega1284p"]
-attiny85 = ["una-hal/attiny85"]
-attiny84 = ["una-hal/attiny84"]
-attiny88 = ["una-hal/attiny88"]
+atmega328p = ["uvi-hal/atmega328p"]
+atmega328pb = ["uvi-hal/atmega328pb"]
+atmega32u4 = ["uvi-hal/atmega32u4"]
+atmega16u4 = ["uvi-hal/atmega16u4"]
+atmega2560 = ["uvi-hal/atmega2560"]
+atmega32u2 = ["uvi-hal/atmega32u2"]
+atmega1284p = ["uvi-hal/atmega1284p"]
+attiny85 = ["uvi-hal/attiny85"]
+attiny84 = ["uvi-hal/attiny84"]
+attiny88 = ["uvi-hal/attiny88"]
 
 clock = []
-gpio = ["una-hal/gpio"]
-delay = ["una-hal/delay"]
-timer = ["una-hal/timer"]
+gpio = ["uvi-hal/gpio"]
+delay = ["uvi-hal/delay"]
+timer = ["uvi-hal/timer"]
 
-uart = ["gpio", "una-hal/uart"]
-spi = ["gpio", "una-hal/spi"]
-i2c = ["gpio", "una-hal/i2c"]
-adc = ["gpio", "una-hal/adc"]
-pwm = ["gpio", "una-hal/pwm"]
-eeprom = ["una-hal/eeprom"]
-flash = ["una-hal/flash"]
-watchdog = ["una-hal/watchdog"]
-power = ["una-hal/power"]
+uart = ["gpio", "uvi-hal/uart"]
+spi = ["gpio", "uvi-hal/spi"]
+i2c = ["gpio", "uvi-hal/i2c"]
+adc = ["gpio", "uvi-hal/adc"]
+pwm = ["gpio", "uvi-hal/pwm"]
+eeprom = ["uvi-hal/eeprom"]
+flash = ["uvi-hal/flash"]
+watchdog = ["uvi-hal/watchdog"]
+power = ["uvi-hal/power"]
 
 pid = []
 filter = []
@@ -49,4 +55,4 @@ button = []
 encoder = []
 stepper = ["gpio", "delay"]
 tone = ["gpio", "delay"]
-servo = ["gpio", "una-hal/servo"]
+servo = ["gpio", "uvi-hal/servo"]

@@ -3,7 +3,7 @@
 ## Synopsis
 
 ```rust
-use una::{Mode, Stepper, Units, pins};
+use uvi::{Mode, Stepper, Units, pins};
 
 let (a, b, c, d) = pins![
     (4, Mode::Output),
@@ -64,10 +64,10 @@ enable pin.
 ## Example
 
 ```rust
-use una::{StepDir, Units};
+use uvi::{StepDir, Units};
 
-let step = una::pin!(2, una::Mode::Output);
-let dir = una::pin!(3, una::Mode::Output);
+let step = uvi::pin!(2, uvi::Mode::Output);
+let dir = uvi::pin!(3, uvi::Mode::Output);
 let mut driver = StepDir::new(step, dir);
 
 driver.step_blocking(1_000, 1.ms());

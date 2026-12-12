@@ -1,0 +1,99 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  RUST_BACKTRACE: 1
+
+jobs:
+  host:
+    name: Host
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo fmt --all -- --check
+      - run: cargo clippy --workspace --all-targets --all-features -- -D warnings -W clippy::pedantic -W clippy::nursery
+      - run: cargo test --workspace --all-features
+      - run: cargo doc --workspace --all-features --no-deps
+
+  avr:
+    name: AVR ${{ matrix.mcu }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - mcu: atmega328p
+            features: gpio,delay,clock,timer,uart,spi,i2c,adc,pwm,eeprom,flash,watchdog,power,pin-ownership,pid,filter,ramp,button,encoder,stepper,tone,servo
+          - mcu: atmega328pb
+            features: gpio,delay,clock,timer,uart,spi,i2c,adc,pwm,eeprom,flash,watchdog,power,pin-ownership,pid,filter,ramp,button,encoder,stepper,tone,servo
+          - mcu: atmega2560
+            features: gpio,delay,clock,timer,uart,spi,i2c,adc,pwm,eeprom,flash,watchdog,power,pin-ownership,pid,filter,ramp,button,encoder,stepper,tone,servo
+          - mcu: atmega32u4
+            features: gpio,delay,clock,timer,uart,spi,i2c,adc,pwm,eeprom,flash,watchdog,power,pin-ownership,pid,filter,ramp,button,encoder,stepper,tone,servo
+          - mcu: atmega16u4
+            features: gpio,delay,clock,timer,uart,spi,i2c,adc,pwm,eeprom,flash,watchdog,power,pin-ownership,pid,filter,ramp,button,encoder,stepper,tone,servo
+          - mcu: atmega1284p
+            features: gpio,delay,clock,timer,uart,spi,i2c,adc,pwm,eeprom,flash,watchdog,power,pin-ownership,pid,filter,ramp,button,encoder,stepper,tone,servo
+          - mcu: atmega32u2
+            features: gpio,delay,clock,timer,uart,spi,pwm,eeprom,flash,watchdog,power,pin-ownership,pid,filter,ramp,button,encoder,stepper,tone,servo
+          - mcu: attiny88
+            features: gpio,delay,clock,timer,adc,pwm,eeprom,flash,watchdog,power,pin-ownership,pid,filter,ramp,button,encoder,stepper,tone
+          - mcu: attiny84
+            features: gpio,delay,clock,timer,adc,pwm,eeprom,flash,watchdog,power,pin-ownership,pid,filter,ramp,button,encoder,stepper,tone
+          - mcu: attiny85
+            features: gpio,delay,clock,timer,adc,pwm,eeprom,flash,watchdog,power,pin-ownership,pid,filter,ramp,button,encoder,stepper,tone
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y gcc-avr binutils-avr avr-libc
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo clippy -p uvi --target avr-none --release --no-default-features -F ${{ matrix.mcu }},${{ matrix.features }} -Zbuild-std=core -- -D warnings -W clippy::pedantic -W clippy::nursery
+        env:
+          RUSTFLAGS: -C target-cpu=${{ matrix.mcu }}
+
+  examples:
+    name: Examples
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y gcc-avr binutils-avr avr-libc
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo fmt --manifest-path examples/blink/Cargo.toml -- --check
+      - run: cargo fmt --manifest-path examples/serial/Cargo.toml -- --check
+      - name: Build blink for ATmega328P
+        run: cargo build --release --no-default-features -F atmega328p
+        working-directory: examples/blink
+      - name: Build blink for ATmega2560
+        run: cargo build --release --no-default-features -F atmega2560
+        working-directory: examples/blink
+        env:
+          RUSTFLAGS: -C target-cpu=atmega2560 -C link-arg=-mmcu=atmega2560
+      - name: Build serial for ATmega328P
+        run: cargo build --release --no-default-features -F atmega328p
+        working-directory: examples/serial
+
+  package:
+    name: Package
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo package --workspace --no-verify
+      - run: cargo package -p uvi-build
+
+  docs:
+    name: Docs
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install mkdocs
+      - run: mkdocs build --strict
+      - run: npx --yes prettier@3.4.2 --check README.md "docs/**/*.md"

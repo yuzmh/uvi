@@ -7,7 +7,7 @@
 //!
 //! All transfers are blocking and use no interrupts.
 
-use una_hal::spi as hal;
+use uvi_hal::spi as hal;
 
 use crate::arith::divmod_u32;
 use crate::gpio::{Mode, Pin};
@@ -40,7 +40,7 @@ const fn cpu_hz() -> u32 {
 #[cfg(not(feature = "clock"))]
 #[inline]
 const fn cpu_hz() -> u32 {
-    una_hal::clock::CPU_HZ
+    uvi_hal::clock::CPU_HZ
 }
 
 /// The clock polarity and phase of an SPI bus.

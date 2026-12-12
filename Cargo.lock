@@ -730,38 +730,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "una"
-version = "0.1.0"
-dependencies = [
- "una-core",
- "una-hal",
- "una-macros",
-]
-
-[[package]]
-name = "una-core"
-version = "0.1.0"
-dependencies = [
- "una-hal",
-]
-
-[[package]]
-name = "una-hal"
-version = "0.1.0"
-dependencies = [
- "avr-device",
-]
-
-[[package]]
-name = "una-macros"
-version = "0.1.0"
-dependencies = [
- "proc-macro2",
- "quote",
- "syn 2.0.119",
-]
-
-[[package]]
 name = "unicode-ident"
 version = "1.0.27"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -800,6 +768,46 @@ name = "utf_types"
 version = "1.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3a3b425286980a367278453f3b6d28cdcb134b574e5a35824a6ff5eebad50bb6"
+
+[[package]]
+name = "uvi"
+version = "0.1.0"
+dependencies = [
+ "uvi-build",
+ "uvi-core",
+ "uvi-hal",
+ "uvi-macros",
+]
+
+[[package]]
+name = "uvi-build"
+version = "0.1.0"
+
+[[package]]
+name = "uvi-core"
+version = "0.1.0"
+dependencies = [
+ "uvi-build",
+ "uvi-hal",
+]
+
+[[package]]
+name = "uvi-hal"
+version = "0.1.0"
+dependencies = [
+ "avr-device",
+ "uvi-build",
+]
+
+[[package]]
+name = "uvi-macros"
+version = "0.1.0"
+dependencies = [
+ "proc-macro2",
+ "quote",
+ "syn 2.0.119",
+ "uvi-build",
+]
 
 [[package]]
 name = "vcell"

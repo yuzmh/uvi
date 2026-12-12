@@ -1,6 +1,6 @@
 #![cfg(feature = "pid")]
 
-use una_core::Pid;
+use uvi_core::Pid;
 
 #[test]
 fn proportional_gain_uses_q8() {

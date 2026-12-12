@@ -16,7 +16,7 @@ const PERIOD_MASK: u32 = !(ACTIVE | PERIODIC);
 /// A one-shot or periodic deadline based on a wrapping millisecond clock.
 ///
 /// ```
-/// use una_core::Schedule;
+/// use uvi_core::Schedule;
 ///
 /// let mut schedule = Schedule::every(1_000, 500);
 ///

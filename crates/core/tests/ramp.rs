@@ -1,6 +1,6 @@
 #![cfg(feature = "ramp")]
 
-use una_core::Ramp;
+use uvi_core::Ramp;
 
 #[test]
 fn ramp_moves_by_one_step() {

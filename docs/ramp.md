@@ -3,7 +3,7 @@
 ## Synopsis
 
 ```rust
-use una::Ramp;
+use uvi::Ramp;
 
 let mut ramp = Ramp::new(5);
 
@@ -40,7 +40,7 @@ The module is enabled by the optional `ramp` feature and works on the host.
 ## Example
 
 ```rust
-use una::{Ramp, Units};
+use uvi::{Ramp, Units};
 
 let mut ramp = Ramp::new(10);
 
@@ -49,7 +49,7 @@ loop {
     let output = ramp.update(target);
     set_motor(output);
 
-    una::delay(10.ms());
+    uvi::delay(10.ms());
 }
 ```
 

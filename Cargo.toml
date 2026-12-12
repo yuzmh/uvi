@@ -1,10 +1,11 @@
 [workspace]
 resolver = "3"
 members = [
+    "crates/build",
     "crates/core",
     "crates/hal",
     "crates/macros",
-    "crates/una",
+    "crates/uvi",
 ]
 
 [workspace.package]
@@ -12,13 +13,17 @@ version = "0.1.0"
 edition = "2024"
 license = "MIT"
 authors = ["yuzmh <yuzmh@proton.me>"]
-repository = "https://github.com/una-rs/una"
+repository = "https://github.com/uvi-rs/uvi"
+readme = "README.md"
+keywords = ["avr", "embedded", "no-std", "microcontroller"]
+categories = ["embedded", "no-std", "hardware-support"]
 rust-version = "1.88"
 
 [workspace.dependencies]
-una-core = { path = "crates/core", default-features = false }
-una-hal = { path = "crates/hal", default-features = false }
-una-macros = { path = "crates/macros", default-features = false }
+uvi-build = { path = "crates/build", version = "0.1.0" }
+uvi-core = { path = "crates/core", version = "0.1.0", default-features = false }
+uvi-hal = { path = "crates/hal", version = "0.1.0", default-features = false }
+uvi-macros = { path = "crates/macros", version = "0.1.0", default-features = false }
 
 avr-device = { version = "0.9.0", default-features = false }
 

@@ -1,6 +1,6 @@
 //! Baud divisor for the UART driver.
 
-use una_hal::clock::CPU_HZ;
+use uvi_hal::clock::CPU_HZ;
 
 use crate::arith::divmod_u32;
 use crate::{Baud, Error, Result};

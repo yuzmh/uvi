@@ -3,7 +3,7 @@
 ## Synopsis
 
 ```rust
-use una::{Mode, Pin, I2c, Units};
+use uvi::{Mode, Pin, I2c, Units};
 
 let sda = Pin::new(18, Mode::Input)?;
 let scl = Pin::new(19, Mode::Input)?;
@@ -73,9 +73,9 @@ busy.
 ## Example
 
 ```rust
-use una::{Mode, Pin, I2c, Units};
+use uvi::{Mode, Pin, I2c, Units};
 
-fn read_register(address: u8, register: u8) -> una::Result<u8> {
+fn read_register(address: u8, register: u8) -> uvi::Result<u8> {
     let sda = Pin::new(18, Mode::Input)?;
     let scl = Pin::new(19, Mode::Input)?;
     let mut i2c = I2c::new(sda, scl, 100.khz())?;

@@ -1,8 +1,7 @@
-// Shared build-script check for the selected MCU.
-//
-// Each crate includes this file and calls `check_mcu`. The check keeps the
-// MCU selection in one place instead of duplicating pairwise `compile_error!`
-// guards in every crate.
+//! Build-time MCU selection checks shared by the uvi crates.
+//!
+//! This crate runs on the host as a build dependency. It is not linked into
+//! firmware, so it uses `std` for environment access.
 
 use std::env;
 

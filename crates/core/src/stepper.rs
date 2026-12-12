@@ -5,7 +5,7 @@
 //! A4988 or DRV8825. Both are blocking: the delay per step is passed in, so the
 //! caller controls the speed and can keep the loop responsive.
 
-use una_hal::irq;
+use uvi_hal::irq;
 
 use crate::gpio::Pin;
 use crate::{Time, delay};

@@ -1,4 +1,4 @@
-use una_core::{Bytes, Time, Units};
+use uvi_core::{Bytes, Time, Units};
 
 #[test]
 fn time_units_are_compact_integers() {

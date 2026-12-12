@@ -3,7 +3,7 @@
 ## Synopsis
 
 ```rust
-use una::{Adc, Mode, Pin};
+use uvi::{Adc, Mode, Pin};
 
 let pin = Pin::new(14, Mode::Analog)?;
 let mut adc = Adc::new(pin)?;
@@ -63,9 +63,9 @@ internal reference or gain configuration API.
 ## Example
 
 ```rust
-use una::{Adc, Mode, Pin};
+use uvi::{Adc, Mode, Pin};
 
-fn read_a0() -> una::Result<u16> {
+fn read_a0() -> uvi::Result<u16> {
     let pin = Pin::new(14, Mode::Analog)?;
     let mut adc = Adc::new(pin)?;
     Ok(adc.read())

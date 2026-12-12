@@ -9,7 +9,7 @@
 //! Page sizes are 128 bytes on the `ATmega328P` and 256 bytes on the
 //! `ATmega2560`. Both erase and write operate on a complete page.
 
-use una_hal::flash as hw;
+use uvi_hal::flash as hw;
 
 use crate::{Error, Result};
 

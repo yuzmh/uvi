@@ -3,7 +3,7 @@
 ## Synopsis
 
 ```rust
-use una::{Mode, Pin, Units, Uart};
+use uvi::{Mode, Pin, Units, Uart};
 
 let tx = Pin::new(1, Mode::Input)?;
 let rx = Pin::new(0, Mode::Input)?;
@@ -113,15 +113,15 @@ already buffered.
 ## Example
 
 ```rust
-use una::{Mode, Pin, Units, Uart};
+use uvi::{Mode, Pin, Units, Uart};
 
-fn open_serial() -> una::Result<Uart> {
+fn open_serial() -> uvi::Result<Uart> {
     let tx = Pin::new(1, Mode::Input)?;
     let rx = Pin::new(0, Mode::Input)?;
     Uart::new(0, tx, rx, 9_600.baud())
 }
 
-fn pump(uart: &mut Uart) -> una::Result<()> {
+fn pump(uart: &mut Uart) -> uvi::Result<()> {
     if let Ok(byte) = uart.try_read() {
         uart.write(byte)?;
     }

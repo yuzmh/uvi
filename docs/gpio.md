@@ -3,7 +3,7 @@
 ## Synopsis
 
 ```rust
-use una::{Mode, Pin, Result};
+use uvi::{Mode, Pin, Result};
 
 let mut pin = Pin::new(13, Mode::Output)?;
 pin.high();
@@ -14,7 +14,7 @@ let level = pin.read();
 Constant pin numbers can be checked at compile time:
 
 ```rust
-use una::{Mode, pin};
+use uvi::{Mode, pin};
 
 let led = pin!(13, Mode::Output);
 ```
@@ -24,8 +24,8 @@ let led = pin!(13, Mode::Output);
 `Pin` represents exclusive ownership of one board pin. It is move-only and
 records its mode. Dropping the handle releases the pin for reuse.
 
-The high-level driver is in `una-core::gpio`; raw register operations are in
-`una-hal::gpio`. The facade re-exports `Pin` and `Mode`.
+The high-level driver is in `uvi-core::gpio`; raw register operations are in
+`uvi-hal::gpio`. The facade re-exports `Pin` and `Mode`.
 
 ## Pin numbering
 
@@ -101,7 +101,7 @@ active. `Pin::new` releases the temporary claim when construction fails.
 ## Pin macro
 
 ```rust
-use una::{Mode, pin};
+use uvi::{Mode, pin};
 
 let led = pin!(13, Mode::Output);
 ```
@@ -115,7 +115,7 @@ Multiple pins can be claimed at once with `pins!`. The result is a tuple because
 each pin has its own type:
 
 ```rust
-use una::{Mode, pins};
+use uvi::{Mode, pins};
 
 let (led, button) = pins![
     (13, Mode::Output),
@@ -257,7 +257,7 @@ ports that live in the AVR I/O space, `high()` and `low()` compile to a single
 `sbi`/`cbi` instruction with no critical section:
 
 ```rust
-use una::{Mode, pin};
+use uvi::{Mode, pin};
 
 let mut led = pin!(13, Mode::Output);
 led.high();
@@ -286,10 +286,10 @@ disable it when a driver and a raw `Pin` may address the same pads.
 
 ## Escape hatch
 
-The selected PAC is re-exported as `una::pac`:
+The selected PAC is re-exported as `uvi::pac`:
 
 ```rust
-let port = unsafe { &*una::pac::PORTB::ptr() };
+let port = unsafe { &*uvi::pac::PORTB::ptr() };
 let value = port.portb().read().bits();
 ```
 
@@ -306,7 +306,7 @@ unsafe { led.write_unchecked(true) };
 ## Example
 
 ```rust
-use una::{Mode, Result, pin};
+use uvi::{Mode, Result, pin};
 
 fn blink_once() -> Result<()> {
     let mut led = pin!(13, Mode::Output);

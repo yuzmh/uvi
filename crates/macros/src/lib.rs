@@ -1,6 +1,6 @@
-//! Procedural macros for una.
+//! Procedural macros for uvi.
 //!
-//! The attributes in this crate are re-exported by `una`. They cover the
+//! The attributes in this crate are re-exported by `uvi`. They cover the
 //! firmware entry point (`#[setup]`, `#[update]` and `#[main]`), hardware
 //! interrupts (`#[irq]`), and two attributes that classic AVR cannot support
 //! (`#[trap]` and `#[ram]`).
@@ -39,7 +39,7 @@ fn expand(result: syn::Result<proc_macro2::TokenStream>) -> TokenStream {
 /// `#[update]` stores that value as the state passed to every update
 /// iteration.
 ///
-/// The function is renamed to `__una_setup` and keeps its attributes and body.
+/// The function is renamed to `__uvi_setup` and keeps its attributes and body.
 /// It must be declared in the same module as the `#[update]` function.
 #[proc_macro_attribute]
 pub fn setup(args: TokenStream, input: TokenStream) -> TokenStream {
@@ -63,11 +63,11 @@ pub fn setup(args: TokenStream, input: TokenStream) -> TokenStream {
 /// ```ignore
 /// #[unsafe(export_name = "main")]
 /// #[unsafe(link_section = ".init9")]
-/// pub extern "C" fn __una_main() -> ! {
-///     let mut state = __una_setup();
-///     ::una::irq::enable();
+/// pub extern "C" fn __uvi_main() -> ! {
+///     let mut state = __uvi_setup();
+///     ::uvi::irq::enable();
 ///     loop {
-///         __una_update(&mut state);
+///         __uvi_update(&mut state);
 ///     }
 /// }
 /// ```
@@ -88,7 +88,7 @@ pub fn update(args: TokenStream, input: TokenStream) -> TokenStream {
 /// Exports a manually written entry point.
 ///
 /// The function must be `fn() -> !` or `unsafe fn() -> !`, with no arguments,
-/// generics, `async`, or explicit visibility. It is renamed to `__una_main`
+/// generics, `async`, or explicit visibility. It is renamed to `__uvi_main`
 /// and exported as `main` in `.init9`.
 ///
 /// Unlike `#[update]`, this attribute does not enable interrupts and does not
@@ -108,7 +108,7 @@ pub fn main(args: TokenStream, input: TokenStream) -> TokenStream {
 /// wrapper exported as `__vector_N` with the `avr-interrupt` ABI.
 ///
 /// The macro crate must be built with exactly one of the `atmega328p`,
-/// `atmega32u4` or `atmega2560` features; `una` forwards its MCU feature
+/// `atmega32u4` or `atmega2560` features; `uvi` forwards its MCU feature
 /// automatically. An
 /// unknown name is a compile error that names both the vector and the selected
 /// MCU.

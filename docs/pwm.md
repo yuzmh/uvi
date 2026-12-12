@@ -3,7 +3,7 @@
 ## Synopsis
 
 ```rust
-use una::{Mode, Pin, Pwm, Units};
+use uvi::{Mode, Pin, Pwm, Units};
 
 let pin = Pin::new(9, Mode::Input)?;
 let mut pwm = Pwm::new(pin, 1.khz())?;
@@ -181,9 +181,9 @@ available compare value is used.
 ## Example
 
 ```rust
-use una::{Mode, Pin, Pwm, Units};
+use uvi::{Mode, Pin, Pwm, Units};
 
-fn configure_led() -> una::Result<Pwm> {
+fn configure_led() -> uvi::Result<Pwm> {
     let pin = Pin::new(9, Mode::Input)?;
     let mut pwm = Pwm::new(pin, 1.khz())?;
     pwm.duty(25.percent());

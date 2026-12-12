@@ -1,7 +1,7 @@
 //! Raw TWI register operations.
 //!
 //! The functions implement a blocking TWI master for 7-bit addresses. Pin
-//! ownership, frequency selection, and error mapping live in `una-core`;
+//! ownership, frequency selection, and error mapping live in `uvi-core`;
 //! this layer accepts a precomputed `TWBR` value and prescaler code and
 //! returns the raw TWI status codes.
 //!

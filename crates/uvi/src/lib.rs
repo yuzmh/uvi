@@ -7,97 +7,97 @@
 #![forbid(unsafe_code)]
 #![warn(missing_docs)]
 
-pub use una_core::{
+pub use uvi_core::{
     Baud, Bytes, Current, Error, Frequency, Percent, Power as ElectricPower, Result, Time, Units,
     Voltage,
 };
-pub use una_macros::{irq, main, ram, setup, trap, update};
+pub use uvi_macros::{irq, main, ram, setup, trap, update};
 
 #[cfg(all(feature = "clock", target_arch = "avr"))]
-pub use una_core::clock::Clock;
+pub use uvi_core::clock::Clock;
 
 #[cfg(all(feature = "gpio", target_arch = "avr"))]
-pub use una_core::gpio::{Mode, Pin, StaticPin};
+pub use uvi_core::gpio::{Mode, Pin, StaticPin};
 
 #[cfg(all(feature = "gpio", target_arch = "avr"))]
-pub use una_core::pin;
+pub use uvi_core::pin;
 
 #[cfg(all(feature = "gpio", target_arch = "avr"))]
-pub use una_core::pins;
+pub use uvi_core::pins;
 
 #[cfg(all(feature = "adc", target_arch = "avr"))]
-pub use una_core::adc;
+pub use uvi_core::adc;
 
 #[cfg(all(feature = "pwm", target_arch = "avr"))]
-pub use una_core::pwm;
+pub use uvi_core::pwm;
 
 #[cfg(all(feature = "uart", target_arch = "avr"))]
-pub use una_core::uart;
+pub use uvi_core::uart;
 
 #[cfg(all(feature = "spi", target_arch = "avr"))]
-pub use una_core::spi;
+pub use uvi_core::spi;
 
 #[cfg(all(feature = "i2c", target_arch = "avr"))]
-pub use una_core::i2c;
+pub use uvi_core::i2c;
 
 #[cfg(all(feature = "delay", target_arch = "avr"))]
-pub use una_core::delay::delay;
+pub use uvi_core::delay::delay;
 
 #[cfg(all(feature = "timer", target_arch = "avr"))]
-pub use una_core::timer::{HwTimer, Instant, Timer};
+pub use uvi_core::timer::{HwTimer, Instant, Timer};
 
 #[cfg(all(feature = "uart", target_arch = "avr"))]
-pub use una_core::uart::{RX_CAPACITY, TX_CAPACITY, Uart};
+pub use uvi_core::uart::{RX_CAPACITY, TX_CAPACITY, Uart};
 
 #[cfg(all(feature = "spi", target_arch = "avr"))]
-pub use una_core::spi::{Spi, SpiMode};
+pub use uvi_core::spi::{Spi, SpiMode};
 
 #[cfg(all(feature = "i2c", target_arch = "avr"))]
-pub use una_core::i2c::I2c;
+pub use uvi_core::i2c::I2c;
 
 #[cfg(all(feature = "adc", target_arch = "avr"))]
-pub use una_core::adc::Adc;
+pub use uvi_core::adc::Adc;
 
 #[cfg(all(feature = "pwm", target_arch = "avr"))]
-pub use una_core::pwm::Pwm;
+pub use uvi_core::pwm::Pwm;
 
 #[cfg(all(feature = "eeprom", target_arch = "avr"))]
-pub use una_core::eeprom::Eeprom;
+pub use uvi_core::eeprom::Eeprom;
 
 #[cfg(all(feature = "flash", target_arch = "avr"))]
-pub use una_core::flash::Flash;
+pub use uvi_core::flash::Flash;
 
 #[cfg(all(feature = "watchdog", target_arch = "avr"))]
-pub use una_core::watchdog::Watchdog;
+pub use uvi_core::watchdog::Watchdog;
 
 #[cfg(all(feature = "power", target_arch = "avr"))]
-pub use una_core::power::{Peripheral, Power, SleepMode};
+pub use uvi_core::power::{Peripheral, Power, SleepMode};
 
 #[cfg(feature = "pid")]
-pub use una_core::pid::Pid;
+pub use uvi_core::pid::Pid;
 
 #[cfg(feature = "filter")]
-pub use una_core::filter::{Ema, Hysteresis, Median, MovingAverage};
+pub use uvi_core::filter::{Ema, Hysteresis, Median, MovingAverage};
 
 #[cfg(feature = "ramp")]
-pub use una_core::ramp::Ramp;
+pub use uvi_core::ramp::Ramp;
 
 #[cfg(feature = "button")]
-pub use una_core::button::Button;
+pub use uvi_core::button::Button;
 
 #[cfg(feature = "encoder")]
-pub use una_core::encoder::Encoder;
+pub use uvi_core::encoder::Encoder;
 
 #[cfg(all(feature = "stepper", target_arch = "avr"))]
-pub use una_core::stepper::{StepDir, Stepper};
+pub use uvi_core::stepper::{StepDir, Stepper};
 
 #[cfg(all(feature = "tone", target_arch = "avr"))]
-pub use una_core::tone::{Note, Tone, midi};
+pub use uvi_core::tone::{Note, Tone, midi};
 
 #[cfg(all(feature = "servo", target_arch = "avr"))]
-pub use una_core::servo::{SERVO_CHANNELS, Servo};
+pub use uvi_core::servo::{SERVO_CHANNELS, Servo};
 
 #[cfg(target_arch = "avr")]
-pub use una_hal::irq;
+pub use uvi_hal::irq;
 #[cfg(target_arch = "avr")]
-pub use una_hal::pac::device as pac;
+pub use uvi_hal::pac::device as pac;

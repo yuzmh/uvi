@@ -3,7 +3,7 @@
 ## Synopsis
 
 ```rust
-use una::Clock;
+use uvi::Clock;
 
 let cpu = Clock::cpu();
 let bus = Clock::bus();
@@ -15,7 +15,7 @@ let cycles = Clock::cycles_per_us();
 `Clock` exposes the compile-time CPU and bus frequency. AVR clock sources are
 selected by fuses and are fixed at run time.
 
-The frequency is read from the `UNA_F_CPU` environment variable at build time
+The frequency is read from the `UVI_F_CPU` environment variable at build time
 and defaults to 16 MHz. It is used by delays, baud-rate calculations, SPI/I2C
 divisors, and timer configuration.
 
@@ -32,7 +32,7 @@ On AVR, `bus()` equals `cpu()`.
 ## Build-time configuration
 
 ```sh
-UNA_F_CPU=8000000 cargo build --release
+UVI_F_CPU=8000000 cargo build --release
 ```
 
 The value must match the fused clock. A mismatch invalidates every timing
@@ -41,7 +41,7 @@ calculation in the firmware.
 ## Notes
 
 - There is no runtime clock-tree API.
-- AVR clock prescalers can be changed through `CLKPR`, but `una` does not expose
+- AVR clock prescalers can be changed through `CLKPR`, but `uvi` does not expose
   this because it would invalidate the compile-time frequency used by other
   drivers.
 - The default is 16 MHz, matching the common Arduino Uno, Mega 2560, and

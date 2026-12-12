@@ -3,10 +3,10 @@
 //! The public handle lives in [`crate::servo`]. This module owns the channel
 //! table, the timer claim, and the two interrupt bodies.
 
-use una_hal::clock::CPU_HZ;
-use una_hal::gpio;
-use una_hal::irq;
-use una_hal::timers;
+use uvi_hal::clock::CPU_HZ;
+use uvi_hal::gpio;
+use uvi_hal::irq;
+use uvi_hal::timers;
 
 use crate::{Error, Result};
 
@@ -142,7 +142,7 @@ pub fn add(hw: gpio::Pin) -> Result<u8> {
 
             let slot = u8::try_from(slot).map_err(|_| Error::OutOfRange)?;
 
-            if first && !una_hal::servo::configure(FRAME_TOP) {
+            if first && !uvi_hal::servo::configure(FRAME_TOP) {
                 return Err(Error::Unsupported);
             }
 
@@ -159,7 +159,7 @@ pub fn add(hw: gpio::Pin) -> Result<u8> {
     });
 
     if allocation.is_err() && first {
-        una_hal::servo::stop();
+        uvi_hal::servo::stop();
         timers::release(1);
     }
 
@@ -200,7 +200,7 @@ pub fn remove(slot: u8) {
             ACTIVE = ACTIVE.saturating_sub(1);
 
             if ACTIVE == 0 {
-                una_hal::servo::stop();
+                uvi_hal::servo::stop();
                 timers::release(1);
             }
         }
@@ -225,15 +225,15 @@ pub fn frame_tick() {
                 CURRENT = index;
                 turn_on(index);
                 PULSE_AT = width;
-                una_hal::servo::set_pulse_compare(width);
-                una_hal::servo::enable_pulse(true);
+                uvi_hal::servo::set_pulse_compare(width);
+                uvi_hal::servo::enable_pulse(true);
                 return;
             }
 
             index += 1;
         }
 
-        una_hal::servo::enable_pulse(false);
+        uvi_hal::servo::enable_pulse(false);
     }
 }
 
@@ -268,11 +268,11 @@ pub fn pulse_tick() {
             turn_on(index);
             CURRENT = index;
             PULSE_AT = next;
-            una_hal::servo::set_pulse_compare(next);
+            uvi_hal::servo::set_pulse_compare(next);
             return;
         }
 
-        una_hal::servo::enable_pulse(false);
+        uvi_hal::servo::enable_pulse(false);
     }
 }
 

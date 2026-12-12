@@ -1,8 +1,8 @@
-site_name: una
+site_name: uvi
 site_description: A minimal, direct and fast embedded Rust framework
 site_author: yuzmh
-repo_url: https://github.com/una-rs/una
-repo_name: una-rs/una
+repo_url: https://github.com/uvi-rs/uvi
+repo_name: uvi-rs/uvi
 edit_uri: edit/main/docs/
 use_directory_urls: true
 

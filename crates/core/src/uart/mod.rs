@@ -11,8 +11,8 @@
 //! beyond one ring buffer per USART instance. Baud rates are validated and
 //! converted in this layer; register access lives in the low-level HAL.
 
-use una_hal::irq as interrupts;
-use una_hal::uart as hal;
+use uvi_hal::irq as interrupts;
+use uvi_hal::uart as hal;
 
 mod baud;
 mod irq;
@@ -40,7 +40,7 @@ pub const TX_CAPACITY: usize = CAPACITY;
 const MASK: u8 = if RX_CAPACITY == 16 { 0x0F } else { 0x1F };
 
 /// Number of USART instances on the selected MCU.
-const SLOTS: usize = una_hal::uart::count() as usize;
+const SLOTS: usize = uvi_hal::uart::count() as usize;
 
 /// Receive write index, one per instance.
 static mut RX_HEAD: [u8; SLOTS] = [0; SLOTS];

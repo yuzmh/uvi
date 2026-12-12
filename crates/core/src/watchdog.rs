@@ -16,8 +16,8 @@
 //! interrupt mode (`WDIE`), that bit is preserved when the configuration is
 //! changed.
 
-use una_hal::irq;
-use una_hal::watchdog as hw;
+use uvi_hal::irq;
+use uvi_hal::watchdog as hw;
 
 use crate::{Error, Result, Time};
 

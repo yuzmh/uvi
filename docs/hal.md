@@ -2,9 +2,9 @@
 
 ## Overview
 
-`una-hal` is the raw register layer. Its functions use plain integers, booleans,
+`uvi-hal` is the raw register layer. Its functions use plain integers, booleans,
 and small handles. It performs no ownership policy, unit conversion, or
-error formatting. Drivers in `una-core` build the public API on top of it.
+error formatting. Drivers in `uvi-core` build the public API on top of it.
 
 The HAL is architecture-gated and feature-gated. On AVR, the selected PAC is the
 `avr-device` module for the chosen MCU. The ATmega16U4 uses
@@ -231,8 +231,8 @@ transmit paths do not repeat a device lookup.
 
 ## `pac`
 
-`una_hal::pac::device` is the selected `avr-device` module. The facade exposes
-it as `una::pac`.
+`uvi_hal::pac::device` is the selected `avr-device` module. The facade exposes
+it as `uvi::pac`.
 
 ## Safety
 

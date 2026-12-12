@@ -1,8 +1,8 @@
 //! Monotonic time, software timers, and hardware timers.
 
-use una_hal::clock::CPU_HZ;
-use una_hal::timer as hw;
-use una_hal::timers;
+use uvi_hal::clock::CPU_HZ;
+use uvi_hal::timer as hw;
+use uvi_hal::timers;
 
 use crate::{Error, Frequency, Result};
 use crate::{Schedule, Time};

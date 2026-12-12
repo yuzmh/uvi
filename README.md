@@ -1,6 +1,8 @@
-# una
+# uvi
 
-`una` is a minimal embedded Rust framework for AVR microcontrollers. It combines
+[![CI](https://github.com/uvi-rs/uvi/actions/workflows/ci.yml/badge.svg)](https://github.com/uvi-rs/uvi/actions/workflows/ci.yml)
+
+`uvi` is a minimal embedded Rust framework for AVR microcontrollers. It combines
 a small, direct public API with a zero-cost register layer that is designed to
 be extended to other embedded architectures.
 
@@ -10,11 +12,26 @@ and **ATmega328PB** (Arduino Uno pinout), **ATmega2560** (Arduino Mega 2560),
 **ATmega16U2**, **ATmega1284P**, and the **ATtiny85**, **ATtiny84**, and
 **ATtiny88**.
 
+## Status
+
+`uvi` is **experimental**. It builds for all supported parts, and the host test
+suite and Clippy pass with zero warnings, but it has not been validated on
+physical hardware yet. Timing, electrical behaviour, and peripheral edge cases
+remain unverified.
+
+The crates are not published on crates.io yet. Until the first release, depend
+on the repository:
+
+```toml
+[dependencies]
+uvi = { git = "https://github.com/uvi-rs/uvi", features = ["atmega328p", "uart", "timer"] }
+```
+
 ## Design
 
 - `#![no_std]`, no heap, no `alloc`, no hidden scheduler.
-- Low-level register operations in `una-hal`; ownership, validation, units, and
-  errors in `una-core`.
+- Low-level register operations in `uvi-hal`; ownership, validation, units, and
+  errors in `uvi-core`.
 - Compile-time configuration and static dispatch.
 - Exclusive pin ownership with compile-time pin validation.
 - Direct register access with a deliberate PAC escape hatch.
@@ -28,7 +45,7 @@ and **ATmega328PB** (Arduino Uno pinout), **ATmega2560** (Arduino Mega 2560),
 
 use core::panic::PanicInfo;
 
-use una::{Mode, StaticPin, Timer, Units, pin, setup, update};
+use uvi::{Mode, StaticPin, Timer, Units, pin, setup, update};
 
 struct State {
     led: StaticPin<13>,
@@ -57,16 +74,21 @@ fn panic(_: &PanicInfo) -> ! {
 ```
 
 `pin!(13, Mode::Output)` checks the board pin number at compile time.
-This example also requires the `timer` feature.
+This example also requires the `timer` feature. Complete projects live in
+[`examples/`](examples).
+
+The pinned nightly toolchain, `avr-gcc`, and `build-std = ["core"]` are
+required. See [Installation](docs/install.md).
 
 ## Workspace
 
 | Crate        | Responsibility                                        |
 | ------------ | ----------------------------------------------------- |
-| `una`        | Public facade, MCU selection, feature forwarding      |
-| `una-core`   | High-level drivers, units, errors, scheduling         |
-| `una-hal`    | Low-level zero-cost register operations               |
-| `una-macros` | Entry points, interrupt bindings, compile-time checks |
+| `uvi`        | Public facade, MCU selection, feature forwarding      |
+| `uvi-core`   | High-level drivers, units, errors, scheduling         |
+| `uvi-hal`    | Low-level zero-cost register operations               |
+| `uvi-macros` | Entry points, interrupt bindings, compile-time checks |
+| `uvi-build`  | Build-time MCU selection checks                       |
 
 ## Features
 
@@ -78,7 +100,7 @@ require the boot-loader section, and `servo` reserves Timer1.
 
 ```toml
 [dependencies]
-una = { version = "0.1", features = ["atmega328p", "uart", "timer"] }
+uvi = { version = "0.1", features = ["atmega328p", "uart", "timer"] }
 ```
 
 Exactly one MCU feature must be selected for firmware:
@@ -121,4 +143,4 @@ mkdocs serve
 
 ## License
 
-MIT. See `LICENSE`.
+MIT. See [`LICENSE`](LICENSE).

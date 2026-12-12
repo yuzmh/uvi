@@ -31,7 +31,7 @@ pub fn expand(args: TokenStream, function: &ItemFn) -> syn::Result<TokenStream> 
 
     let cfgs = util::cfg_attrs(&function.attrs);
     let handler = function.sig.ident.clone();
-    let wrapper = syn::Ident::new(&format!("__una_irq_{handler}"), handler.span());
+    let wrapper = syn::Ident::new(&format!("__uvi_irq_{handler}"), handler.span());
     let export_name = LitStr::new(&format!("__vector_{vector}"), name.span());
 
     let call = if function.sig.unsafety.is_some() {

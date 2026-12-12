@@ -3,7 +3,7 @@
 ## Synopsis
 
 ```rust
-use una::{Units, Watchdog};
+use uvi::{Units, Watchdog};
 
 let mut wdt = Watchdog::new(2.s())?;
 wdt.start();
@@ -63,9 +63,9 @@ only when the system is deliberately quiescent or before a planned reset.
 ## Example
 
 ```rust
-use una::{Units, Watchdog};
+use uvi::{Units, Watchdog};
 
-fn run() -> una::Result<()> {
+fn run() -> uvi::Result<()> {
     let mut wdt = Watchdog::new(500.ms())?;
     wdt.start();
 

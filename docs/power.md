@@ -3,7 +3,7 @@
 ## Synopsis
 
 ```rust
-use una::{Peripheral, Power, SleepMode};
+use uvi::{Peripheral, Power, SleepMode};
 
 Power::set(Peripheral::Adc, true);
 Power::sleep(SleepMode::PowerDown);
@@ -68,7 +68,7 @@ enable bit after wake-up. The selected mode remains in `SMCR`.
 ## Example
 
 ```rust
-use una::{Peripheral, Power, SleepMode};
+use uvi::{Peripheral, Power, SleepMode};
 
 fn enter_low_power() {
     Power::set(Peripheral::Adc, true);

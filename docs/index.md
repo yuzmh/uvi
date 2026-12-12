@@ -1,8 +1,16 @@
-# una
+# uvi
 
-`una` is a minimal embedded Rust framework for AVR microcontrollers. It provides
+`uvi` is a minimal embedded Rust framework for AVR microcontrollers. It provides
 a concise high-level API while keeping the underlying hardware operations
 visible, predictable, and zero-cost.
+
+!!! warning "Experimental status"
+
+    `uvi` builds for every supported part and passes the host test suite and
+    Clippy with zero warnings, but it has not been validated on physical
+    hardware. Timing, electrical behaviour, and peripheral edge cases remain
+    unverified. The crates are not published on crates.io yet; use the Git
+    repository until the first release.
 
 ## Supported devices
 
@@ -28,8 +36,8 @@ embedded families can be added without changing the public API.
 ## Design principles
 
 - No heap, `alloc`, background executor, or dynamic dispatch.
-- Low-level register access isolated in `una-hal`.
-- Ownership, validation, units, and errors isolated in `una-core`.
+- Low-level register access isolated in `uvi-hal`.
+- Ownership, validation, units, and errors isolated in `uvi-core`.
 - Compile-time configuration and static dispatch.
 - Exclusive pin and peripheral ownership.
 - Small code and data footprints; unused drivers contribute no firmware.
@@ -42,7 +50,7 @@ embedded families can be added without changing the public API.
 
 use core::panic::PanicInfo;
 
-use una::{Mode, StaticPin, Timer, Units, pin, setup, update};
+use uvi::{Mode, StaticPin, Timer, Units, pin, setup, update};
 
 struct State {
     led: StaticPin<13>,
@@ -77,10 +85,10 @@ selected MCU exposes pin 13.
 
 | Crate        | Role                                       |
 | ------------ | ------------------------------------------ |
-| `una`        | Public facade and re-exports               |
-| `una-core`   | High-level drivers and portable primitives |
-| `una-hal`    | Low-level register operations              |
-| `una-macros` | Procedural entry and interrupt macros      |
+| `uvi`        | Public facade and re-exports               |
+| `uvi-core`   | High-level drivers and portable primitives |
+| `uvi-hal`    | Low-level register operations              |
+| `uvi-macros` | Procedural entry and interrupt macros      |
 
 ## Next steps
 

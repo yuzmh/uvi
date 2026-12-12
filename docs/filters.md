@@ -3,7 +3,7 @@
 ## Synopsis
 
 ```rust
-use una::{Ema, Hysteresis, Median, MovingAverage};
+use uvi::{Ema, Hysteresis, Median, MovingAverage};
 
 let mut ema = Ema::new(3);
 let smoothed = ema.update(sensor_read());

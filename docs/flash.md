@@ -3,7 +3,7 @@
 ## Synopsis
 
 ```rust
-use una::Flash;
+use uvi::Flash;
 
 let flash = Flash::new();
 let byte = flash.read(0)?;
@@ -12,7 +12,7 @@ let byte = flash.read(0)?;
 Writing requires the boot-loader section and is unsafe:
 
 ```rust
-use una::Flash;
+use uvi::Flash;
 
 let mut flash = Flash::new();
 let page = [0xFF; 128];
@@ -86,9 +86,9 @@ and ATmega1284P.
 ## Example
 
 ```rust
-use una::Flash;
+use uvi::Flash;
 
-fn read_signature() -> una::Result<u8> {
+fn read_signature() -> uvi::Result<u8> {
     let flash = Flash::new();
     flash.read(0)
 }

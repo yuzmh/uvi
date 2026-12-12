@@ -3,7 +3,7 @@
 ## Synopsis
 
 ```rust
-use una::Eeprom;
+use uvi::Eeprom;
 
 let mut eeprom = Eeprom::new();
 eeprom.write(0, 0x42)?;
@@ -67,9 +67,9 @@ control writes remain within the required four-cycle window.
 ## Example
 
 ```rust
-use una::Eeprom;
+use uvi::Eeprom;
 
-fn persist_counter(value: u8) -> una::Result<u8> {
+fn persist_counter(value: u8) -> uvi::Result<u8> {
     let mut eeprom = Eeprom::new();
     eeprom.update(0, value)?;
     eeprom.read(0)

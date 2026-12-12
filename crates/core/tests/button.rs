@@ -1,6 +1,6 @@
 #![cfg(feature = "button")]
 
-use una_core::Button;
+use uvi_core::Button;
 
 #[test]
 fn press_is_reported_after_the_debounce_time() {

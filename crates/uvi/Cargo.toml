@@ -1,0 +1,68 @@
+[package]
+name = "uvi"
+description = "A minimal, direct and fast embedded Rust framework"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+readme.workspace = true
+keywords.workspace = true
+categories.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+uvi-core.workspace = true
+uvi-hal.workspace = true
+uvi-macros.workspace = true
+
+[build-dependencies]
+uvi-build.workspace = true
+
+[features]
+default = [
+    "gpio",
+    "delay",
+    "clock",
+    "pwm",
+    "eeprom",
+    "watchdog",
+    "power",
+    "pin-ownership",
+]
+
+atmega328p = ["uvi-core/atmega328p", "uvi-hal/atmega328p", "uvi-macros/atmega328p"]
+atmega328pb = ["uvi-core/atmega328pb", "uvi-hal/atmega328pb", "uvi-macros/atmega328pb"]
+atmega32u4 = ["uvi-core/atmega32u4", "uvi-hal/atmega32u4", "uvi-macros/atmega32u4"]
+atmega16u4 = ["uvi-core/atmega16u4", "uvi-hal/atmega16u4", "uvi-macros/atmega16u4"]
+atmega2560 = ["uvi-core/atmega2560", "uvi-hal/atmega2560", "uvi-macros/atmega2560"]
+atmega32u2 = ["uvi-core/atmega32u2", "uvi-hal/atmega32u2", "uvi-macros/atmega32u2"]
+atmega1284p = ["uvi-core/atmega1284p", "uvi-hal/atmega1284p", "uvi-macros/atmega1284p"]
+attiny85 = ["uvi-core/attiny85", "uvi-hal/attiny85", "uvi-macros/attiny85"]
+attiny84 = ["uvi-core/attiny84", "uvi-hal/attiny84", "uvi-macros/attiny84"]
+attiny88 = ["uvi-core/attiny88", "uvi-hal/attiny88", "uvi-macros/attiny88"]
+
+pin-ownership = ["uvi-core/pin-ownership"]
+uart-buffers-32 = ["uvi-core/uart-buffers-32"]
+clock = ["uvi-core/clock"]
+gpio = ["uvi-core/gpio"]
+delay = ["uvi-core/delay"]
+timer = ["uvi-core/timer"]
+uart = ["gpio", "uvi-core/uart"]
+spi = ["gpio", "uvi-core/spi"]
+i2c = ["gpio", "uvi-core/i2c"]
+adc = ["gpio", "uvi-core/adc"]
+pwm = ["gpio", "uvi-core/pwm"]
+eeprom = ["uvi-core/eeprom"]
+flash = ["uvi-core/flash"]
+watchdog = ["uvi-core/watchdog"]
+power = ["uvi-core/power"]
+
+pid = ["uvi-core/pid"]
+filter = ["uvi-core/filter"]
+ramp = ["uvi-core/ramp"]
+button = ["uvi-core/button"]
+encoder = ["uvi-core/encoder"]
+stepper = ["gpio", "delay", "uvi-core/stepper"]
+tone = ["gpio", "delay", "uvi-core/tone"]
+servo = ["gpio", "uvi-core/servo"]

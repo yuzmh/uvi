@@ -2,20 +2,20 @@
 
 ## Layering
 
-`una` is split into four crates:
+`uvi` is split into four crates:
 
 ```text
-una -> una-core -> una-hal -> avr-device
-una -> una-macros
+uvi -> uvi-core -> uvi-hal -> avr-device
+uvi -> uvi-macros
 ```
 
-- `una-hal` contains low-level register operations. Its APIs use plain integers,
+- `uvi-hal` contains low-level register operations. Its APIs use plain integers,
   booleans, and small handles. It performs no ownership policy.
-- `una-core` contains the public high-level types. It validates arguments,
+- `uvi-core` contains the public high-level types. It validates arguments,
   enforces pin ownership, converts typed units, and maps hardware status to
   `Error`.
-- `una` selects an MCU, forwards features, and re-exports the API.
-- `una-macros` generates entry points, interrupt bindings, and compile-time
+- `uvi` selects an MCU, forwards features, and re-exports the API.
+- `uvi-macros` generates entry points, interrupt bindings, and compile-time
   diagnostics.
 
 ## Ownership
@@ -25,7 +25,7 @@ the handle releases it. Drivers take their pins by value, so a pin remains
 claimed for the driver's lifetime.
 
 ```rust
-use una::{Mode, Pin};
+use uvi::{Mode, Pin};
 
 let mut led = Pin::new(13, Mode::Output)?;
 led.high();
@@ -47,7 +47,7 @@ or panic. Invalid dynamic values return `Result<T, Error>`.
 integer literals:
 
 ```rust
-use una::Units;
+use uvi::Units;
 
 let period = 500.ms();
 let rate = 115_200.baud();
@@ -68,10 +68,10 @@ sub-microsecond input rounds up.
 ## Register access
 
 Drivers use `avr_device` register blocks. The PAC is re-exported as
-`una::pac` for deliberate low-level access:
+`uvi::pac` for deliberate low-level access:
 
 ```rust
-let port = unsafe { &*una::pac::PORTB::ptr() };
+let port = unsafe { &*uvi::pac::PORTB::ptr() };
 ```
 
 This is an escape hatch; bypassing the high-level API also bypasses its

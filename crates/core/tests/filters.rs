@@ -1,6 +1,6 @@
 #![cfg(feature = "filter")]
 
-use una_core::filter::{Ema, Hysteresis, Median, MovingAverage};
+use uvi_core::filter::{Ema, Hysteresis, Median, MovingAverage};
 
 #[test]
 fn ema_converges_toward_the_sample() {

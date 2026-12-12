@@ -3,7 +3,7 @@
 ## Synopsis
 
 ```rust
-use una::{Error, Result};
+use uvi::{Error, Result};
 ```
 
 `Error` is a compact, one-byte enum. `Result<T>` is
@@ -64,7 +64,7 @@ producing an error code.
 ## Example
 
 ```rust
-use una::{Error, Mode, Pin, Result};
+use uvi::{Error, Mode, Pin, Result};
 
 fn configure_led() -> Result<Pin> {
     match Pin::new(13, Mode::Output) {

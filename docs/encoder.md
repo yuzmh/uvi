@@ -3,7 +3,7 @@
 ## Synopsis
 
 ```rust
-use una::{Encoder, Mode, Pin};
+use uvi::{Encoder, Mode, Pin};
 
 let a = Pin::new(2, Mode::InputPullup)?;
 let b = Pin::new(3, Mode::InputPullup)?;
@@ -54,7 +54,7 @@ standard mechanical knob, so `detents()` is usually the value a menu wants.
 ## Example
 
 ```rust
-use una::{Encoder, Mode, Pin};
+use uvi::{Encoder, Mode, Pin};
 
 let a = Pin::new(2, Mode::InputPullup)?;
 let b = Pin::new(3, Mode::InputPullup)?;

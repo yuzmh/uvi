@@ -3,7 +3,7 @@
 ## Synopsis
 
 ```rust
-use una::{Mode, Spi, SpiMode, Units, pin};
+use uvi::{Mode, Spi, SpiMode, Units, pin};
 
 let sck = pin!(13, Mode::Input);
 let miso = pin!(12, Mode::Input);
@@ -81,9 +81,9 @@ the transaction.
 ## Example
 
 ```rust
-use una::{Mode, Spi, Units, pin};
+use uvi::{Mode, Spi, Units, pin};
 
-fn read_register() -> una::Result<u8> {
+fn read_register() -> uvi::Result<u8> {
     let sck = pin!(13, Mode::Input);
     let miso = pin!(12, Mode::Input);
     let mosi = pin!(11, Mode::Input);

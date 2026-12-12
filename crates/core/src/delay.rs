@@ -8,5 +8,5 @@ use crate::Time;
 /// delay. The loop is a busy wait and uses no timers.
 #[inline]
 pub fn delay(time: Time) {
-    una_hal::delay::delay_us(time.as_us());
+    uvi_hal::delay::delay_us(time.as_us());
 }

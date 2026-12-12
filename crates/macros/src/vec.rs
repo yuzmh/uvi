@@ -385,7 +385,7 @@ pub fn lookup(mcu: Mcu, name: &str) -> Option<u8> {
 
 /// Returns the MCU selected through the macro crate's Cargo features.
 ///
-/// The `una` crate forwards its `atmega328p`, `atmega32u4` and `atmega2560`
+/// The `uvi` crate forwards its `atmega328p`, `atmega32u4` and `atmega2560`
 /// features, so the macro crate always sees exactly the feature set of the
 /// firmware.
 pub const fn selected_mcu() -> Result<Mcu, &'static str> {

@@ -2,7 +2,7 @@
 //!
 //! The timer runs in CTC mode with a 20 ms period. Compare match A starts a
 //! frame, compare match B ends the pulse of the current channel and schedules
-//! the next one. The high-level bank in `una-core` owns the channel table and
+//! the next one. The high-level bank in `uvi-core` owns the channel table and
 //! the interrupt entry points.
 
 use crate::irq;

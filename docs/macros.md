@@ -24,7 +24,7 @@ fn setup() -> State {
 
 - no arguments, generics, `async`, `const`, or explicit visibility;
 - may return any type;
-- renamed to `__una_setup`;
+- renamed to `__uvi_setup`;
 - must be in the same module as `#[update]`.
 
 ## `#[update]`
@@ -43,17 +43,17 @@ fn update();
 fn update(state: &mut T);
 ```
 
-The function must return `()`. It is renamed to `__una_update`. The macro emits
+The function must return `()`. It is renamed to `__uvi_update`. The macro emits
 an entry point exported as `main` in `.init9`:
 
 ```rust
 #[unsafe(export_name = "main")]
 #[unsafe(link_section = ".init9")]
-pub extern "C" fn __una_main() -> ! {
-    let mut state = __una_setup();
-    ::una::irq::enable();
+pub extern "C" fn __uvi_main() -> ! {
+    let mut state = __uvi_setup();
+    ::uvi::irq::enable();
     loop {
-        __una_update(&mut state);
+        __uvi_update(&mut state);
     }
 }
 ```
@@ -105,7 +105,7 @@ Always a compile error on classic AVR. General SRAM is not executable.
 ## `pin!`
 
 ```rust
-use una::{Mode, pin};
+use uvi::{Mode, pin};
 
 let led = pin!(13, Mode::Output);
 ```
@@ -117,7 +117,7 @@ already owned. Use `StaticPin::claim` or `Pin::new` when a `Result` is required.
 ## `pins!`
 
 ```rust
-use una::{Mode, pins};
+use uvi::{Mode, pins};
 
 let (led, button) = pins![
     (13, Mode::Output),
@@ -131,7 +131,7 @@ result is a tuple of `StaticPin` values, because each pin has its own type.
 ## `adc!`
 
 ```rust
-use una::adc;
+use uvi::adc;
 
 let mut adc = adc!(14);
 let value = adc.read();
@@ -143,7 +143,7 @@ analog input, and returns `Adc`. Requires the `adc` feature.
 ## `pwm!`
 
 ```rust
-use una::{Units, pwm};
+use uvi::{Units, pwm};
 
 let mut pwm = pwm!(9, 1.khz());
 pwm.duty(50.percent());
@@ -156,7 +156,7 @@ Validates that the pin has a PWM channel at compile time, claims it, and returns
 ## `uart!`
 
 ```rust
-use una::{Units, uart};
+use uvi::{Units, uart};
 
 let mut serial = uart!(0, 115_200.baud());
 serial.write_all(b"hello\r\n")?;
@@ -168,7 +168,7 @@ returns `Uart`. Requires the `uart` feature.
 ## `spi!`
 
 ```rust
-use una::{Units, spi};
+use uvi::{Units, spi};
 
 let mut bus = spi!(4.mhz());
 bus.select(true);
@@ -182,7 +182,7 @@ feature.
 ## `i2c!`
 
 ```rust
-use una::{Units, i2c};
+use uvi::{Units, i2c};
 
 let mut bus = i2c!(100.khz());
 let mut buffer = [0u8; 2];

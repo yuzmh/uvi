@@ -4,7 +4,7 @@
 //! fires. [`Power::set`] gates the clock of unused peripherals to lower the
 //! supply current while the CPU is awake.
 
-use una_hal::power as hw;
+use uvi_hal::power as hw;
 
 /// A sleep mode supported by the selected MCU.
 ///

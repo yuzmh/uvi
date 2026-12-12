@@ -97,7 +97,7 @@ impl Tone {
         let hz = frequency.as_hz();
 
         if hz == 0 {
-            una_hal::delay::delay_us(total);
+            uvi_hal::delay::delay_us(total);
             return;
         }
 
@@ -109,20 +109,20 @@ impl Tone {
 
         for _ in 0..cycles {
             self.pin.high();
-            una_hal::delay::delay_us(half);
+            uvi_hal::delay::delay_us(half);
             self.pin.low();
-            una_hal::delay::delay_us(remainder);
+            uvi_hal::delay::delay_us(remainder);
         }
 
         if tail > 0 {
             let on = tail.min(half);
 
             self.pin.high();
-            una_hal::delay::delay_us(on);
+            uvi_hal::delay::delay_us(on);
             self.pin.low();
 
             if tail > on {
-                una_hal::delay::delay_us(tail - on);
+                uvi_hal::delay::delay_us(tail - on);
             }
         }
     }

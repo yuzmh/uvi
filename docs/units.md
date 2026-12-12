@@ -2,11 +2,11 @@
 
 ## Synopsis
 
-`una` represents physical quantities as compact integer newtypes. No floating
+`uvi` represents physical quantities as compact integer newtypes. No floating
 point is required. All conversions saturate instead of overflowing.
 
 ```rust
-use una::Units;
+use uvi::Units;
 
 let period = 500.ms();
 let rate = 115_200.baud();
@@ -22,7 +22,7 @@ literal or a `u32` value. The resulting types are `Copy`, `Debug`, `Default`,
 
 The facade re-exports `Time`, `Frequency`, `Baud`, `Voltage`, `Current`,
 `ElectricPower`, `Percent`, `Bytes`, and `Units`. The electrical power type is
-renamed to `ElectricPower` in `una` to avoid a collision with the `Power`
+renamed to `ElectricPower` in `uvi` to avoid a collision with the `Power`
 peripheral type.
 
 ## Time
@@ -169,7 +169,7 @@ microseconds, about 71 minutes.
 ## Examples
 
 ```rust
-use una::{Time, Units};
+use uvi::{Time, Units};
 
 assert_eq!(500.ms(), Time::from_ms(500));
 assert_eq!(2.s(), Time::from_secs(2));

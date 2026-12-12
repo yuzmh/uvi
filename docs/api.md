@@ -3,7 +3,7 @@
 ## Facade
 
 ```rust
-use una::{
+use uvi::{
     Adc, Baud, Button, Bytes, Clock, Current, Eeprom,
     ElectricPower, Ema, Encoder, Error, Flash, Frequency,
     HwTimer, Hysteresis, I2c, Instant, Median, Mode, MovingAverage, Note,
@@ -16,7 +16,7 @@ use una::{
 Macros:
 
 ```rust
-use una::{
+use uvi::{
     adc, i2c, irq, main, pin, pins, pwm, ram, setup, spi, trap, update, uart,
 };
 ```
@@ -24,62 +24,62 @@ use una::{
 Modules:
 
 ```rust
-use una::{irq, pac};
+use uvi::{irq, pac};
 ```
 
 ## Core paths
 
 | Type / item                                       | Path                 |
 | ------------------------------------------------- | -------------------- |
-| `Pin`, `Mode`                                     | `una_core::gpio`     |
-| `delay`                                           | `una_core::delay`    |
-| `Clock`                                           | `una_core::clock`    |
-| `Instant`, `Timer`, `HwTimer`                     | `una_core::timer`    |
-| `Uart`, `RX_CAPACITY`, `TX_CAPACITY`              | `una_core::uart`     |
-| `StaticPin`                                       | `una_core::gpio`     |
-| `Spi`, `SpiMode`                                  | `una_core::spi`      |
-| `I2c`                                             | `una_core::i2c`      |
-| `Adc`                                             | `una_core::adc`      |
-| `Pwm`                                             | `una_core::pwm`      |
-| `Eeprom`                                          | `una_core::eeprom`   |
-| `Flash`                                           | `una_core::flash`    |
-| `Watchdog`                                        | `una_core::watchdog` |
-| `Power`, `SleepMode`, `Peripheral`                | `una_core::power`    |
-| `Pid`                                             | `una_core::pid`      |
-| `Ema`, `MovingAverage`, `Median`, `Hysteresis`    | `una_core::filter`   |
-| `Ramp`                                            | `una_core::ramp`     |
-| `Button`                                          | `una_core::button`   |
-| `Encoder`                                         | `una_core::encoder`  |
-| `Stepper`, `StepDir`                              | `una_core::stepper`  |
-| `Tone`, `Note`, `midi`                            | `una_core::tone`     |
-| `Servo`, `SERVO_CHANNELS`                         | `una_core::servo`    |
-| `Time`, `Frequency`, `Baud`                       | `una_core::units`    |
-| `Voltage`, `Current`, `Power`, `Percent`, `Bytes` | `una_core::units`    |
-| `Units`                                           | `una_core::units`    |
-| `Error`, `Result`                                 | `una_core`           |
-| `Schedule`                                        | `una_core`           |
+| `Pin`, `Mode`                                     | `uvi_core::gpio`     |
+| `delay`                                           | `uvi_core::delay`    |
+| `Clock`                                           | `uvi_core::clock`    |
+| `Instant`, `Timer`, `HwTimer`                     | `uvi_core::timer`    |
+| `Uart`, `RX_CAPACITY`, `TX_CAPACITY`              | `uvi_core::uart`     |
+| `StaticPin`                                       | `uvi_core::gpio`     |
+| `Spi`, `SpiMode`                                  | `uvi_core::spi`      |
+| `I2c`                                             | `uvi_core::i2c`      |
+| `Adc`                                             | `uvi_core::adc`      |
+| `Pwm`                                             | `uvi_core::pwm`      |
+| `Eeprom`                                          | `uvi_core::eeprom`   |
+| `Flash`                                           | `uvi_core::flash`    |
+| `Watchdog`                                        | `uvi_core::watchdog` |
+| `Power`, `SleepMode`, `Peripheral`                | `uvi_core::power`    |
+| `Pid`                                             | `uvi_core::pid`      |
+| `Ema`, `MovingAverage`, `Median`, `Hysteresis`    | `uvi_core::filter`   |
+| `Ramp`                                            | `uvi_core::ramp`     |
+| `Button`                                          | `uvi_core::button`   |
+| `Encoder`                                         | `uvi_core::encoder`  |
+| `Stepper`, `StepDir`                              | `uvi_core::stepper`  |
+| `Tone`, `Note`, `midi`                            | `uvi_core::tone`     |
+| `Servo`, `SERVO_CHANNELS`                         | `uvi_core::servo`    |
+| `Time`, `Frequency`, `Baud`                       | `uvi_core::units`    |
+| `Voltage`, `Current`, `Power`, `Percent`, `Bytes` | `uvi_core::units`    |
+| `Units`                                           | `uvi_core::units`    |
+| `Error`, `Result`                                 | `uvi_core`           |
+| `Schedule`                                        | `uvi_core`           |
 
 ## HAL paths
 
 | Module     | Path                   |
 | ---------- | ---------------------- |
-| GPIO       | `una_hal::gpio`        |
-| Clock      | `una_hal::clock`       |
-| Delay      | `una_hal::delay`       |
-| Timer      | `una_hal::timer`       |
-| UART       | `una_hal::uart`        |
-| SPI        | `una_hal::spi`         |
-| I2C        | `una_hal::i2c`         |
-| ADC        | `una_hal::adc`         |
-| PWM        | `una_hal::pwm`         |
-| Servo      | `una_hal::servo`       |
-| Timers     | `una_hal::timers`      |
-| EEPROM     | `una_hal::eeprom`      |
-| Flash      | `una_hal::flash`       |
-| Watchdog   | `una_hal::watchdog`    |
-| Power      | `una_hal::power`       |
-| Interrupts | `una_hal::irq`         |
-| PAC        | `una_hal::pac::device` |
+| GPIO       | `uvi_hal::gpio`        |
+| Clock      | `uvi_hal::clock`       |
+| Delay      | `uvi_hal::delay`       |
+| Timer      | `uvi_hal::timer`       |
+| UART       | `uvi_hal::uart`        |
+| SPI        | `uvi_hal::spi`         |
+| I2C        | `uvi_hal::i2c`         |
+| ADC        | `uvi_hal::adc`         |
+| PWM        | `uvi_hal::pwm`         |
+| Servo      | `uvi_hal::servo`       |
+| Timers     | `uvi_hal::timers`      |
+| EEPROM     | `uvi_hal::eeprom`      |
+| Flash      | `uvi_hal::flash`       |
+| Watchdog   | `uvi_hal::watchdog`    |
+| Power      | `uvi_hal::power`       |
+| Interrupts | `uvi_hal::irq`         |
+| PAC        | `uvi_hal::pac::device` |
 
 ## Feature map
 
@@ -129,8 +129,8 @@ Exactly one is required for firmware. Feature availability differs per part; see
 
 | Macro          | Output                              |
 | -------------- | ----------------------------------- |
-| `#[setup]`     | `__una_setup`                       |
-| `#[update]`    | `__una_update` plus `.init9` `main` |
+| `#[setup]`     | `__uvi_setup`                       |
+| `#[update]`    | `__uvi_update` plus `.init9` `main` |
 | `#[main]`      | `.init9` `main`                     |
 | `#[irq(NAME)]` | `__vector_N` wrapper                |
 | `#[trap]`      | compile error                       |
@@ -145,5 +145,5 @@ The generated crate documentation is the definitive signature reference:
 cargo doc --workspace --no-deps
 ```
 
-Open `target/doc/una/index.html` for the facade and follow the `una-core` and
-`una-hal` links for implementation-level APIs.
+Open `target/doc/uvi/index.html` for the facade and follow the `uvi-core` and
+`uvi-hal` links for implementation-level APIs.

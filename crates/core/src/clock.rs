@@ -11,7 +11,7 @@ impl Clock {
     #[inline]
     #[must_use]
     pub const fn cpu() -> Frequency {
-        Frequency::from_hz(una_hal::clock::CPU_HZ)
+        Frequency::from_hz(uvi_hal::clock::CPU_HZ)
     }
 
     /// Returns the peripheral bus frequency.
@@ -25,6 +25,6 @@ impl Clock {
     #[inline]
     #[must_use]
     pub const fn cycles_per_us() -> u32 {
-        una_hal::clock::cycles_per_us()
+        uvi_hal::clock::cycles_per_us()
     }
 }

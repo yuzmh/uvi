@@ -1,6 +1,6 @@
 //! Blocking analog input with exclusive pin ownership.
 
-use una_hal::adc as hw;
+use uvi_hal::adc as hw;
 
 use crate::gpio::{Mode, Pin};
 use crate::{Error, Result};

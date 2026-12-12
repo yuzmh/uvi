@@ -10,7 +10,7 @@ pub use crate::unit::{Baud, Frequency, Time};
 /// Extension methods that attach units to integer literals.
 ///
 /// ```
-/// use una_core::{Time, Units};
+/// use uvi_core::{Time, Units};
 ///
 /// assert_eq!(500.ms(), Time::from_ms(500));
 /// assert_eq!(2.s(), Time::from_secs(2));

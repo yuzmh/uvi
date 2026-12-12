@@ -10,13 +10,13 @@ use syn::ItemFn;
 
 use crate::util::{self, UpdateKind};
 
-/// Renames the setup function to `__una_setup`.
+/// Renames the setup function to `__uvi_setup`.
 pub fn setup(args: &TokenStream, mut function: ItemFn) -> syn::Result<TokenStream> {
     util::reject_args(args, "setup")?;
     util::check_common_signature(&function, "setup", false)?;
     util::check_no_inputs(&function, "setup")?;
 
-    function.sig.ident = renamed(&function.sig.ident, "__una_setup");
+    function.sig.ident = renamed(&function.sig.ident, "__uvi_setup");
 
     Ok(quote! {
         #[doc(hidden)]
@@ -33,21 +33,21 @@ pub fn update(args: &TokenStream, mut function: ItemFn) -> syn::Result<TokenStre
     let kind = util::update_kind(&function)?;
     let cfgs = util::cfg_attrs(&function.attrs);
 
-    function.sig.ident = renamed(&function.sig.ident, "__una_update");
+    function.sig.ident = renamed(&function.sig.ident, "__uvi_update");
 
     let body = match kind {
         UpdateKind::NoArgs => quote! {
-            __una_setup();
-            ::una::irq::enable();
+            __uvi_setup();
+            ::uvi::irq::enable();
             loop {
-                __una_update();
+                __uvi_update();
             }
         },
         UpdateKind::State => quote! {
-            let mut state = __una_setup();
-            ::una::irq::enable();
+            let mut state = __uvi_setup();
+            ::uvi::irq::enable();
             loop {
-                __una_update(&mut state);
+                __uvi_update(&mut state);
             }
         },
     };
@@ -59,7 +59,7 @@ pub fn update(args: &TokenStream, mut function: ItemFn) -> syn::Result<TokenStre
         #[doc(hidden)]
         #[unsafe(export_name = "main")]
         #[unsafe(link_section = ".init9")]
-        pub extern "C" fn __una_main() -> ! {
+        pub extern "C" fn __uvi_main() -> ! {
             #body
         }
     })
@@ -72,7 +72,7 @@ pub fn main(args: &TokenStream, mut function: ItemFn) -> syn::Result<TokenStream
     util::check_no_inputs(&function, "main")?;
     util::check_never_return(&function, "main")?;
 
-    function.sig.ident = renamed(&function.sig.ident, "__una_main");
+    function.sig.ident = renamed(&function.sig.ident, "__uvi_main");
 
     Ok(quote! {
         #[doc(hidden)]

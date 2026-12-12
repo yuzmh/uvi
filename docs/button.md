@@ -3,7 +3,7 @@
 ## Synopsis
 
 ```rust
-use una::{Button, Instant, Mode, Pin};
+use uvi::{Button, Instant, Mode, Pin};
 
 let button_pin = Pin::new(2, Mode::InputPullup)?;
 let mut button = Button::new();
@@ -52,7 +52,7 @@ timestamp is any millisecond source: `Instant::now().as_millis()` when the
 ## Example
 
 ```rust
-use una::Button;
+use uvi::Button;
 
 let mut button = Button::with_debounce(30);
 button.set_hold_time(1_500);

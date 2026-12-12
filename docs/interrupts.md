@@ -5,7 +5,7 @@
 ```rust
 #![feature(abi_avr_interrupt)]
 
-use una::{irq, setup, update};
+use uvi::{irq, setup, update};
 
 #[irq(TIMER1_COMPA)]
 fn tick() {
@@ -16,7 +16,7 @@ fn tick() {
 ## Global interrupt control
 
 ```rust
-use una::irq;
+use uvi::irq;
 
 irq::enable();
 irq::disable();
@@ -45,7 +45,7 @@ a wrapper:
 
 ```rust
 #[unsafe(export_name = "__vector_N")]
-pub extern "avr-interrupt" fn __una_irq_handler() {
+pub extern "avr-interrupt" fn __uvi_irq_handler() {
     handler();
 }
 ```

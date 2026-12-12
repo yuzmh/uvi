@@ -1,7 +1,7 @@
 //! Raw SPI register operations.
 //!
 //! The functions drive the single SPI peripheral of the selected MCU as an
-//! MSB-first master. Pin ownership and clock selection live in `una-core`;
+//! MSB-first master. Pin ownership and clock selection live in `uvi-core`;
 //! this layer only accepts the already chosen prescaler and mode bits.
 //!
 //! All transfers are blocking: a byte is shifted out completely before the

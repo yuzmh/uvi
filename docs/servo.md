@@ -3,7 +3,7 @@
 ## Synopsis
 
 ```rust
-use una::{Pin, Servo, Mode};
+use uvi::{Pin, Servo, Mode};
 
 let pin = Pin::new(9, Mode::Output)?;
 let mut servo = Servo::new(pin)?;
@@ -68,16 +68,16 @@ servo stops Timer1 and releases it.
 ## Example
 
 ```rust
-use una::{Pin, Servo, Mode, Units};
+use uvi::{Pin, Servo, Mode, Units};
 
 let pin = Pin::new(9, Mode::Output)?;
 let mut servo = Servo::new(pin)?;
 
 loop {
     servo.write_degrees(0);
-    una::delay(1.s());
+    uvi::delay(1.s());
     servo.write_degrees(180);
-    una::delay(1.s());
+    uvi::delay(1.s());
 }
 ```
 

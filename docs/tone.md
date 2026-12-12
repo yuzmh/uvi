@@ -3,9 +3,9 @@
 ## Synopsis
 
 ```rust
-use una::{Note, Pin, Tone, Units};
+use uvi::{Note, Pin, Tone, Units};
 
-let pin = Pin::new(8, una::Mode::Output)?;
+let pin = Pin::new(8, uvi::Mode::Output)?;
 let mut tone = Tone::new(pin);
 
 tone.play(440.hz(), 200.ms());

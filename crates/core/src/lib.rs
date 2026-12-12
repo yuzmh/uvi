@@ -1,9 +1,9 @@
-//! High-level, zero-cost API for the una embedded framework.
+//! High-level, zero-cost API for the uvi embedded framework.
 //!
 //! Pure types (units, errors, scheduling) are always available and can be
 //! tested on the host. Hardware-facing modules are compiled only for a
 //! supported architecture and the selected feature set; they wrap the
-//! low-level register layer in `una-hal`.
+//! low-level register layer in `uvi-hal`.
 
 #![no_std]
 #![cfg_attr(
@@ -34,7 +34,7 @@ mod unit;
 mod arith;
 pub mod units;
 
-use una_hal as _;
+use uvi_hal as _;
 
 pub use err::{Error, Result};
 pub use sched::Schedule;

@@ -1,8 +1,8 @@
-//! Low-level, zero-cost register layer for una.
+//! Low-level, zero-cost register layer for uvi.
 //!
 //! Each module exposes the smallest useful hardware operation and uses plain
 //! integers or small handles in its interface. Board policies, ownership, unit
-//! conversion, and error mapping live in `una-core`, so this layer can grow
+//! conversion, and error mapping live in `uvi-core`, so this layer can grow
 //! implementations for additional architectures without changing the public
 //! framework API.
 //!

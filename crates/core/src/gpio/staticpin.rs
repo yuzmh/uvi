@@ -2,7 +2,7 @@
 
 use core::ops::{Deref, DerefMut};
 
-use una_hal::gpio;
+use uvi_hal::gpio;
 
 use super::{Mode, Pin};
 use crate::Result;
@@ -30,7 +30,7 @@ const fn mask_bit(mask: u8) -> u8 {
 /// critical section. On extended ports the normal [`Pin`] path is used.
 ///
 /// ```ignore
-/// use una::{Mode, StaticPin};
+/// use uvi::{Mode, StaticPin};
 ///
 /// let mut led = StaticPin::<13>::claim(Mode::Output)?;
 /// led.high();
@@ -44,7 +44,7 @@ impl<const N: u8> StaticPin<N> {
     /// Rejects a pin number that the selected MCU does not provide.
     const VALID: () = assert!(
         Pin::is_valid(N),
-        "una: pin number does not exist on the selected MCU"
+        "uvi: pin number does not exist on the selected MCU"
     );
 
     /// Hardware mapping of the pin, resolved at compile time when possible.

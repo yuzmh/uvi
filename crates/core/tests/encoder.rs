@@ -1,6 +1,6 @@
 #![cfg(feature = "encoder")]
 
-use una_core::Encoder;
+use uvi_core::Encoder;
 
 #[test]
 fn forward_quadrature_sequence_counts_four_quarter_steps() {

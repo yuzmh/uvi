@@ -17,7 +17,7 @@ Exactly one MCU feature must be enabled for firmware:
 | `attiny84`    | ATtiny84               |
 | `attiny88`    | ATtiny88               |
 
-The selection is forwarded to `una-core`, `una-hal`, and `una-macros`. Selecting
+The selection is forwarded to `uvi-core`, `uvi-hal`, and `uvi-macros`. Selecting
 more than one MCU feature on AVR is a compile error. Host builds with
 `--all-features` do not compile architecture-specific modules and are used for
 linting and documentation.
@@ -102,7 +102,7 @@ works without changing `default-features`. Add optional peripherals explicitly:
 
 ```toml
 [dependencies]
-una = {
+uvi = {
     version = "0.1",
     features = ["attiny84", "timer", "flash"],
 }
@@ -137,8 +137,8 @@ DMA controller, or CAN controller. Those APIs are not emulated and are absent
 from the compiled framework.
 
 The ATmega32U4, ATmega16U4, ATmega32U2, and ATmega16U2 have a USB device
-controller, but `una` does not provide a USB stack. The controller is reachable
-only through `una::pac`.
+controller, but `uvi` does not provide a USB stack. The controller is reachable
+only through `uvi::pac`.
 
 The ATtiny85 and ATtiny84 provide a Universal Serial Interface (USI) rather than
 SPI and TWI peripherals. The USI is not exposed.

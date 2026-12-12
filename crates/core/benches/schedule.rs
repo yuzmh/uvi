@@ -3,7 +3,7 @@
 extern crate test;
 
 use test::{Bencher, black_box};
-use una_core::{Schedule, Time};
+use uvi_core::{Schedule, Time};
 
 #[bench]
 fn schedule_ready(bench: &mut Bencher) {

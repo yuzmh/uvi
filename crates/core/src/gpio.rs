@@ -1,6 +1,6 @@
 //! General-purpose input and output with exclusive ownership.
 
-use una_hal::gpio;
+use uvi_hal::gpio;
 
 use crate::{Error, Result};
 
@@ -16,8 +16,8 @@ pub use staticpin::StaticPin;
 /// must be constant expressions.
 ///
 /// ```ignore
-/// # use una_core::gpio::Mode;
-/// # use una_core::pins;
+/// # use uvi_core::gpio::Mode;
+/// # use uvi_core::pins;
 /// let (led, button) = pins![
 ///     (13, Mode::Output),
 ///     (2, Mode::InputPullup),
@@ -38,8 +38,8 @@ macro_rules! pins {
 /// required.
 ///
 /// ```ignore
-/// # use una_core::gpio::Mode;
-/// # use una_core::pin;
+/// # use uvi_core::gpio::Mode;
+/// # use uvi_core::pin;
 /// let led = pin!(13, Mode::Output);
 /// # let _ = led;
 /// ```
@@ -322,7 +322,7 @@ fn claim(number: u8) -> bool {
     let byte = number as usize / 8;
     let flag = 1u8 << (number % 8);
 
-    una_hal::irq::free(|| {
+    uvi_hal::irq::free(|| {
         // SAFETY: the bitmap is only accessed inside critical sections.
         unsafe {
             if OWNED[byte] & flag != 0 {
@@ -342,7 +342,7 @@ fn release(number: u8) {
     let byte = number as usize / 8;
     let flag = 1u8 << (number % 8);
 
-    una_hal::irq::free(|| {
+    uvi_hal::irq::free(|| {
         // SAFETY: the bitmap is only accessed inside critical sections.
         unsafe { OWNED[byte] &= !flag }
     });

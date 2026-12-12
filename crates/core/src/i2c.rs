@@ -9,7 +9,7 @@
 //! status is bounded, so a stuck bus produces [`Error::Timeout`] instead of
 //! hanging the program.
 
-use una_hal::i2c as hal;
+use uvi_hal::i2c as hal;
 
 use crate::arith::divmod_u32;
 use crate::gpio::{Mode, Pin};
@@ -35,7 +35,7 @@ const fn cpu_hz() -> u32 {
 #[cfg(not(feature = "clock"))]
 #[inline]
 const fn cpu_hz() -> u32 {
-    una_hal::clock::CPU_HZ
+    uvi_hal::clock::CPU_HZ
 }
 
 /// Validates a 7-bit slave address.

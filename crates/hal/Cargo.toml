@@ -1,15 +1,21 @@
 [package]
-name = "una-hal"
-description = "Low-level, zero-cost AVR register layer for una"
+name = "uvi-hal"
+description = "Low-level, zero-cost AVR register layer for uvi"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
 authors.workspace = true
 repository.workspace = true
+readme.workspace = true
+keywords.workspace = true
+categories.workspace = true
 rust-version.workspace = true
 
 [dependencies]
 avr-device = { workspace = true, optional = true }
+
+[build-dependencies]
+uvi-build.workspace = true
 
 [features]
 default = []

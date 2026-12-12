@@ -3,7 +3,7 @@
 ## Synopsis
 
 ```rust
-use una::Pid;
+use uvi::Pid;
 
 let mut pid = Pid::new(256, 64, 32);
 pid.set_limits(-255, 255);

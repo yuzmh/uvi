@@ -1,4 +1,4 @@
-use una_core::Schedule;
+use uvi_core::Schedule;
 
 #[test]
 fn periodic_schedule_fires_on_deadline() {

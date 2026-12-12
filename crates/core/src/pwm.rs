@@ -18,10 +18,10 @@
 //! high-speed timer with a fixed `TOP` of 1023, so its frequency is
 //! `CPU / (N * 1024)` and its pins are 6 (`OC4D`) and 13 (`OC4A`).
 
-use una_hal::clock::CPU_HZ;
-use una_hal::irq;
-use una_hal::pwm as hw;
-use una_hal::timers;
+use uvi_hal::clock::CPU_HZ;
+use uvi_hal::irq;
+use uvi_hal::pwm as hw;
+use uvi_hal::timers;
 
 use crate::arith::divmod_u32;
 use crate::gpio::{Mode, Pin};
@@ -31,7 +31,7 @@ use crate::{Error, Frequency, Percent, Result};
 const PRESCALERS: [(u32, u8); 5] = [(1, 1), (8, 2), (64, 3), (256, 4), (1024, 5)];
 
 /// Number of timer/counter slots on the selected MCU.
-const TIMER_SLOTS: usize = una_hal::timer_slots();
+const TIMER_SLOTS: usize = uvi_hal::timer_slots();
 
 /// State shared by all live channels of one timer.
 #[derive(Clone, Copy)]

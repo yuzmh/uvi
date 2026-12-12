@@ -1,0 +1,30 @@
+[package]
+name = "blink"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[workspace]
+
+[dependencies]
+uvi = { path = "../../crates/uvi", default-features = false, features = [
+    "gpio",
+    "delay",
+    "timer",
+    "pin-ownership",
+] }
+
+[features]
+default = ["atmega328p"]
+atmega328p = ["uvi/atmega328p"]
+atmega2560 = ["uvi/atmega2560"]
+
+[profile.release]
+opt-level = "z"
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = "symbols"
+debug = false
+debug-assertions = false
+overflow-checks = false

@@ -7,7 +7,7 @@
 //!
 //! Configuration changes require the timed `WDCE`/`WDE` unlock sequence, which
 //! stays in this module. The API works on raw control bits; prescaler encoding
-//! and timeout policy live in `una-core`.
+//! and timeout policy live in `uvi-core`.
 
 use crate::irq;
 use crate::mcu;

@@ -3,7 +3,7 @@
 ## Synopsis
 
 ```rust
-use una::{Instant, Timer, Units, delay};
+use uvi::{Instant, Timer, Units, delay};
 
 delay(500.ms());
 
@@ -28,7 +28,7 @@ millisecond time base and uses Timer1 for `HwTimer` where available.
 | `Instant`  | `timer`            | Wrapping 32-bit millisecond timestamp        |
 | `Timer`    | `timer`            | Periodic or one-shot software timer          |
 | `HwTimer`  | `timer`            | Timer1 counter; 8-bit on ATtiny85            |
-| `Schedule` | always, `una-core` | Low-level deadline scheduler used by `Timer` |
+| `Schedule` | always, `uvi-core` | Low-level deadline scheduler used by `Timer` |
 
 ## Free functions
 
@@ -113,7 +113,7 @@ ticks.
 ## Example
 
 ```rust
-use una::{Timer, Units};
+use uvi::{Timer, Units};
 
 let mut periodic = Timer::every(500.ms());
 let mut one_shot = Timer::after(2.s());
