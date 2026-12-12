@@ -113,22 +113,28 @@ impl<const N: usize> MovingAverage<N> {
             self.count += 1;
         }
 
-        let divisor = i32::try_from(self.count).unwrap_or(1);
-
-        div(self.sum, divisor)
+        self.average()
     }
 
     /// Returns the average of the samples seen so far.
     #[inline]
     #[must_use]
     pub fn value(&self) -> i32 {
+        self.average()
+    }
+
+    /// Computes the average of the current window.
+    #[inline]
+    fn average(&self) -> i32 {
         if self.count == 0 {
             return 0;
         }
 
-        let divisor = i32::try_from(self.count).unwrap_or(1);
-
-        div(self.sum, divisor)
+        if self.count == N {
+            self.sum / i32::try_from(N).unwrap_or(1)
+        } else {
+            div(self.sum, i32::try_from(self.count).unwrap_or(1))
+        }
     }
 
     /// Returns the number of samples in the window.

@@ -26,7 +26,7 @@ pub use una_core::pin;
 pub use una_core::pins;
 
 #[cfg(all(feature = "gpio", target_arch = "avr"))]
-pub use una_core::{pin_alias, try_pin, try_pins};
+pub use una_core::{try_pin, try_pins};
 
 #[cfg(all(feature = "adc", target_arch = "avr"))]
 pub use una_core::adc;

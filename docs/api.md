@@ -17,8 +17,7 @@ Macros:
 
 ```rust
 use una::{
-    adc, i2c, irq, main, pin, pin_alias, pins, pwm, ram, setup, spi, trap,
-    try_pin, try_pins, update, uart,
+    adc, i2c, irq, main, pin, pins, pwm, ram, setup, spi, trap, try_pin, try_pins, update, uart,
 };
 ```
 

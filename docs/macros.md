@@ -146,19 +146,6 @@ let pins = try_pins![
 `Result<Pin>` values. Both still validate the pin number at compile time; only
 ownership and runtime construction remain fallible.
 
-## `pin_alias!`
-
-```rust
-use una::{Mode, pin_alias};
-
-pin_alias!(status_led, 13, Mode::Output);
-
-let led = status_led();
-```
-
-The macro defines a `pub fn` that returns the aliased pin. Use a `snake_case`
-name. Each call claims the pin.
-
 ## `adc!`
 
 ```rust

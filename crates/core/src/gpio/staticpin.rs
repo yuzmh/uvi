@@ -1,5 +1,7 @@
 //! Compile-time resolved GPIO pins.
 
+use core::ops::{Deref, DerefMut};
+
 use una_hal::gpio;
 
 use super::{Mode, Pin};
@@ -125,19 +127,6 @@ impl<const N: u8> StaticPin<N> {
         }
     }
 
-    /// Toggles the pin through the atomic `PINx` register.
-    #[inline]
-    pub fn toggle(&mut self) {
-        self.pin.toggle();
-    }
-
-    /// Reads the pin level.
-    #[inline]
-    #[must_use]
-    pub fn read(&self) -> bool {
-        self.pin.read()
-    }
-
     /// Writes a logic level.
     #[inline]
     pub fn write(&mut self, high: bool) {
@@ -146,23 +135,6 @@ impl<const N: u8> StaticPin<N> {
         } else {
             self.low();
         }
-    }
-
-    /// Applies a mode.
-    ///
-    /// # Errors
-    ///
-    /// See [`Pin::mode`].
-    #[inline]
-    pub fn mode(&mut self, mode: Mode) -> Result<()> {
-        self.pin.mode(mode)
-    }
-
-    /// Returns the board pin number.
-    #[inline]
-    #[must_use]
-    pub const fn number(&self) -> u8 {
-        self.pin.number()
     }
 
     /// Releases the type-level pin as a normal [`Pin`].
@@ -179,5 +151,21 @@ impl<const N: u8> StaticPin<N> {
     #[must_use]
     pub const fn into_pin(self) -> Pin {
         self.pin
+    }
+}
+
+impl<const N: u8> Deref for StaticPin<N> {
+    type Target = Pin;
+
+    #[inline]
+    fn deref(&self) -> &Pin {
+        &self.pin
+    }
+}
+
+impl<const N: u8> DerefMut for StaticPin<N> {
+    #[inline]
+    fn deref_mut(&mut self) -> &mut Pin {
+        &mut self.pin
     }
 }

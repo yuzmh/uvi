@@ -74,18 +74,6 @@ macro_rules! try_pins {
     }};
 }
 
-/// Creates a named function returning a compile-time checked pin.
-#[macro_export]
-macro_rules! pin_alias {
-    ($name:ident, $number:expr, $mode:expr) => {
-        /// Returns the aliased pin.
-        #[must_use]
-        pub fn $name() -> $crate::gpio::Pin {
-            $crate::pin!($number, $mode)
-        }
-    };
-}
-
 /// Creates an [`Adc`](crate::adc::Adc) with a compile-time checked analog pin.
 #[cfg(feature = "adc")]
 #[macro_export]
