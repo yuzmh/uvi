@@ -118,22 +118,24 @@ impl I2c {
     /// pins, [`Error::InvalidFrequency`] when the frequency is zero, above
     /// `400 kHz`, or cannot be reached, and any error reported while
     /// configuring a pin.
-    pub fn new(mut pins: (Pin, Pin), freq: Frequency) -> Result<Self> {
-        let (sda, scl) = PIN_NUMBERS;
+    pub fn new(sda: impl Into<Pin>, scl: impl Into<Pin>, freq: Frequency) -> Result<Self> {
+        let mut sda = sda.into();
+        let mut scl = scl.into();
+        let (sda_number, scl_number) = PIN_NUMBERS;
 
-        if pins.0.number() != sda || pins.1.number() != scl {
+        if sda.number() != sda_number || scl.number() != scl_number {
             return Err(Error::InvalidArgument);
         }
 
         let (twbr, prescaler, actual) = settings(freq)?;
 
-        pins.0.mode(Mode::Input)?;
-        pins.1.mode(Mode::Input)?;
+        sda.mode(Mode::Input)?;
+        scl.mode(Mode::Input)?;
 
         hal::init(twbr, prescaler);
 
         Ok(Self {
-            _pins: pins,
+            _pins: (sda, scl),
             freq: actual,
         })
     }

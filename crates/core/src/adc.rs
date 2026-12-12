@@ -30,9 +30,10 @@ impl Adc {
     ///
     /// Returns [`Error::InvalidPin`] when the pin has no ADC channel on the
     /// selected MCU.
-    pub fn new(pin: Pin) -> Result<Self> {
+    pub fn new(pin: impl Into<Pin>) -> Result<Self> {
+        let mut pin = pin.into();
         let channel = hw::map(pin.number()).ok_or(Error::InvalidPin)?;
-        let mut pin = pin;
+
         pin.mode(Mode::Analog)?;
 
         hw::init();

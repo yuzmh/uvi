@@ -52,7 +52,8 @@ impl Servo {
     /// Returns [`crate::Error::Conflict`] when Timer1 is already owned by another
     /// driver or when all channels are in use, and [`crate::Error::Unsupported`]
     /// when the selected MCU cannot generate the frame period.
-    pub fn new(mut pin: Pin) -> Result<Self> {
+    pub fn new(pin: impl Into<Pin>) -> Result<Self> {
+        let mut pin = pin.into();
         pin.output();
 
         let hw = pin.hardware();

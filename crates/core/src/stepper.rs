@@ -44,7 +44,14 @@ impl Stepper {
     ///
     /// The pin order is the driver order: `IN1`, `IN2`, `IN3`, `IN4`.
     #[must_use]
-    pub fn new(mut pins: [Pin; 4]) -> Self {
+    pub fn new(
+        in1: impl Into<Pin>,
+        in2: impl Into<Pin>,
+        in3: impl Into<Pin>,
+        in4: impl Into<Pin>,
+    ) -> Self {
+        let mut pins = [in1.into(), in2.into(), in3.into(), in4.into()];
+
         for pin in &mut pins {
             pin.output();
         }
@@ -148,7 +155,10 @@ pub struct StepDir {
 impl StepDir {
     /// Configures the step and direction pins as outputs.
     #[must_use]
-    pub fn new(mut step: Pin, mut direction: Pin) -> Self {
+    pub fn new(step: impl Into<Pin>, direction: impl Into<Pin>) -> Self {
+        let mut step = step.into();
+        let mut direction = direction.into();
+
         step.output();
         direction.output();
 

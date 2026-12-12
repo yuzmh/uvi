@@ -3,16 +3,16 @@
 ## Synopsis
 
 ```rust
-use una::{Mode, Pin, Stepper, Units};
+use una::{Mode, Stepper, Units, pins};
 
-let [a, b, c, d] = pins![
+let (a, b, c, d) = pins![
     (4, Mode::Output),
     (5, Mode::Output),
     (6, Mode::Output),
     (7, Mode::Output),
 ];
 
-let mut stepper = Stepper::new([a, b, c, d]);
+let mut stepper = Stepper::new(a, b, c, d);
 stepper.set_half_step(true);
 stepper.step_blocking(200, 2.ms());
 ```
@@ -33,14 +33,14 @@ The module is enabled by the optional `stepper` feature.
 
 ## `Stepper`
 
-| Method                              | Description                              |
-| ----------------------------------- | ---------------------------------------- |
-| `Stepper::new([Pin; 4]) -> Stepper` | Configures `IN1..IN4` and releases them. |
-| `set_half_step(bool)`               | Selects 8-phase half stepping.           |
-| `step(forward)`                     | Energizes the next phase.                |
-| `step_blocking(steps, period)`      | Steps with a delay between phases.       |
-| `release()`                         | Turns all coils off.                     |
-| `position() -> i32`                 | Signed step position.                    |
+| Method                                        | Description                              |
+| --------------------------------------------- | ---------------------------------------- |
+| `Stepper::new(in1, in2, in3, in4) -> Stepper` | Configures `IN1..IN4` and releases them. |
+| `set_half_step(bool)`                         | Selects 8-phase half stepping.           |
+| `step(forward)`                               | Energizes the next phase.                |
+| `step_blocking(steps, period)`                | Steps with a delay between phases.       |
+| `release()`                                   | Turns all coils off.                     |
+| `position() -> i32`                           | Signed step position.                    |
 
 The pin order is the driver order: `IN1`, `IN2`, `IN3`, `IN4`. Full stepping uses
 the two-phase sequence for more torque; half stepping alternates single-phase

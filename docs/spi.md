@@ -3,16 +3,14 @@
 ## Synopsis
 
 ```rust
-use una::{Mode, Pin, Spi, SpiMode, SpiPins, Units};
+use una::{Mode, Spi, SpiMode, Units, pin};
 
-let pins = SpiPins {
-    sck: Pin::new(13, Mode::Input)?,
-    miso: Pin::new(12, Mode::Input)?,
-    mosi: Pin::new(11, Mode::Input)?,
-    cs: Pin::new(10, Mode::Input)?,
-};
+let sck = pin!(13, Mode::Input);
+let miso = pin!(12, Mode::Input);
+let mosi = pin!(11, Mode::Input);
+let cs = pin!(10, Mode::Input);
 
-let mut spi = Spi::new(pins, 4.mhz())?;
+let mut spi = Spi::new(sck, miso, mosi, cs, 4.mhz())?;
 spi.select(true);
 let value = spi.transfer(0x42);
 spi.select(false);
@@ -25,15 +23,6 @@ through 3. Chip select is owned by the driver and driven manually.
 
 ## Types
 
-### `SpiPins`
-
-| Field  | Meaning                       |
-| ------ | ----------------------------- |
-| `sck`  | Serial clock output           |
-| `miso` | Master-in slave-out input     |
-| `mosi` | Master-out slave-in output    |
-| `cs`   | Active-low chip select output |
-
 ### `SpiMode`
 
 | Variant | CPOL | CPHA |
@@ -45,17 +34,17 @@ through 3. Chip select is owned by the driver and driven manually.
 
 ## Methods
 
-| Method                                | Description                                     |
-| ------------------------------------- | ----------------------------------------------- |
-| `Spi::new(pins, freq) -> Result<Spi>` | Configures the bus.                             |
-| `freq(Frequency) -> Result<()>`       | Changes the clock.                              |
-| `get_freq() -> Frequency`             | Returns the actual clock.                       |
-| `mode(SpiMode)`                       | Changes CPOL/CPHA.                              |
-| `get_mode() -> SpiMode`               | Returns the current mode.                       |
-| `select(bool)`                        | Drives CS low (true) or high (false).           |
-| `read() -> u8`                        | Transfers `0xFF` and returns the received byte. |
-| `write(u8)`                           | Sends a byte and discards the response.         |
-| `transfer(u8) -> u8`                  | Full-duplex byte exchange.                      |
+| Method                                               | Description                                     |
+| ---------------------------------------------------- | ----------------------------------------------- |
+| `Spi::new(sck, miso, mosi, cs, freq) -> Result<Spi>` | Configures the bus.                             |
+| `freq(Frequency) -> Result<()>`                      | Changes the clock.                              |
+| `get_freq() -> Frequency`                            | Returns the actual clock.                       |
+| `mode(SpiMode)`                                      | Changes CPOL/CPHA.                              |
+| `get_mode() -> SpiMode`                              | Returns the current mode.                       |
+| `select(bool)`                                       | Drives CS low (true) or high (false).           |
+| `read() -> u8`                                       | Transfers `0xFF` and returns the received byte. |
+| `write(u8)`                                          | Sends a byte and discards the response.         |
+| `transfer(u8) -> u8`                                 | Full-duplex byte exchange.                      |
 
 ## Pin maps
 
@@ -92,17 +81,15 @@ the transaction.
 ## Example
 
 ```rust
-use una::{Mode, Pin, Spi, SpiPins, Units};
+use una::{Mode, Spi, Units, pin};
 
 fn read_register() -> una::Result<u8> {
-    let pins = SpiPins {
-        sck: Pin::new(13, Mode::Input)?,
-        miso: Pin::new(12, Mode::Input)?,
-        mosi: Pin::new(11, Mode::Input)?,
-        cs: Pin::new(10, Mode::Input)?,
-    };
+    let sck = pin!(13, Mode::Input);
+    let miso = pin!(12, Mode::Input);
+    let mosi = pin!(11, Mode::Input);
+    let cs = pin!(10, Mode::Input);
 
-    let mut spi = Spi::new(pins, 1.mhz())?;
+    let mut spi = Spi::new(sck, miso, mosi, cs, 1.mhz())?;
     spi.select(true);
     spi.write(0x80);
     let value = spi.read();

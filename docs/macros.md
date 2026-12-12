@@ -110,41 +110,23 @@ use una::{Mode, pin};
 let led = pin!(13, Mode::Output);
 ```
 
-The number must be a constant expression. The macro emits a const assertion
-against `Pin::is_valid`, then calls `Pin::new`. An invalid pin is a compile
-error; an ownership conflict panics at run time.
-
-Use `Pin::new` when the pin number is dynamic or when a `Result` is required.
+The number must be a constant expression. The macro returns a `StaticPin<13>`,
+checks the pin number at compile time, and panics at run time only if the pin is
+already owned. Use `StaticPin::claim` or `Pin::new` when a `Result` is required.
 
 ## `pins!`
 
 ```rust
 use una::{Mode, pins};
 
-let [led, button] = pins![
+let (led, button) = pins![
     (13, Mode::Output),
     (2, Mode::InputPullup),
 ];
 ```
 
 Each entry is `(number, mode)`. Every number is checked at compile time. The
-result is an array of `Pin` values.
-
-## `try_pin!` and `try_pins!`
-
-```rust
-use una::{Mode, try_pin, try_pins};
-
-let pin = try_pin!(13, Mode::Output)?;
-let pins = try_pins![
-    (13, Mode::Output),
-    (2, Mode::InputPullup),
-];
-```
-
-`try_pin!` returns `Result<Pin>`. `try_pins!` returns an array of
-`Result<Pin>` values. Both still validate the pin number at compile time; only
-ownership and runtime construction remain fallible.
+result is a tuple of `StaticPin` values, because each pin has its own type.
 
 ## `adc!`
 

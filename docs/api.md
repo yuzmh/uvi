@@ -8,7 +8,7 @@ use una::{
     ElectricPower, Ema, Encoder, Error, Flash, Frequency,
     HwTimer, Hysteresis, I2c, Instant, Median, Mode, MovingAverage, Note,
     Percent, Peripheral, Pid, Pin, Power, Pwm, Ramp, Result, Servo,
-    SERVO_CHANNELS, SleepMode, Spi, SpiMode, SpiPins, StepDir, Stepper,
+    SERVO_CHANNELS, SleepMode, Spi, SpiMode, StepDir, Stepper,
     Time, Timer, Tone, Units, Uart, Voltage, Watchdog, midi,
 };
 ```
@@ -17,7 +17,7 @@ Macros:
 
 ```rust
 use una::{
-    adc, i2c, irq, main, pin, pins, pwm, ram, setup, spi, trap, try_pin, try_pins, update, uart,
+    adc, i2c, irq, main, pin, pins, pwm, ram, setup, spi, trap, update, uart,
 };
 ```
 
@@ -37,7 +37,7 @@ use una::{irq, pac};
 | `Instant`, `Timer`, `HwTimer`                     | `una_core::timer`    |
 | `Uart`, `RX_CAPACITY`, `TX_CAPACITY`              | `una_core::uart`     |
 | `StaticPin`                                       | `una_core::gpio`     |
-| `Spi`, `SpiPins`, `SpiMode`                       | `una_core::spi`      |
+| `Spi`, `SpiMode`                                  | `una_core::spi`      |
 | `I2c`                                             | `una_core::i2c`      |
 | `Adc`                                             | `una_core::adc`      |
 | `Pwm`                                             | `una_core::pwm`      |
@@ -85,12 +85,12 @@ use una::{irq, pac};
 
 | Feature    | Enables                                              |
 | ---------- | ---------------------------------------------------- |
-| `gpio`     | `Pin`, `Mode`, `pin!`                                |
+| `gpio`     | `Pin`, `StaticPin`, `Mode`, `pin!`                   |
 | `delay`    | `delay`                                              |
 | `clock`    | `Clock`                                              |
 | `timer`    | `Instant`, `Timer`, `HwTimer` (8-bit on ATtiny85)    |
 | `uart`     | `Uart`, `RX_CAPACITY`, `TX_CAPACITY`, implies `gpio` |
-| `spi`      | `Spi`, `SpiPins`, `SpiMode`, implies `gpio`          |
+| `spi`      | `Spi`, `SpiMode`, implies `gpio`                     |
 | `i2c`      | `I2c`, implies `gpio`                                |
 | `adc`      | `Adc`, implies `gpio`                                |
 | `pwm`      | `Pwm`, implies `gpio`                                |
@@ -135,7 +135,7 @@ Exactly one is required for firmware. Feature availability differs per part; see
 | `#[irq(NAME)]` | `__vector_N` wrapper                |
 | `#[trap]`      | compile error                       |
 | `#[ram]`       | compile error                       |
-| `pin!`         | compile-time checked `Pin`          |
+| `pin!`         | compile-time checked `StaticPin`    |
 
 ## Rustdoc
 

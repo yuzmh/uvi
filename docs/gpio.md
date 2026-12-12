@@ -107,15 +107,17 @@ let led = pin!(13, Mode::Output);
 ```
 
 The number must be a constant expression. An invalid number is a compile error.
-The macro expands to `Pin::new` and panics only if the pin is already owned at
-run time. Use `Pin::new` when a fallible path is required.
+The macro expands to `StaticPin::<N>::claim` and panics only if the pin is
+already owned at run time. Use `StaticPin::claim` or `Pin::new` when a fallible
+path is required.
 
-Multiple pins can be claimed at once with `pins!`:
+Multiple pins can be claimed at once with `pins!`. The result is a tuple because
+each pin has its own type:
 
 ```rust
 use una::{Mode, pins};
 
-let [led, button] = pins![
+let (led, button) = pins![
     (13, Mode::Output),
     (2, Mode::InputPullup),
 ];
@@ -250,28 +252,28 @@ high-impedance:
 
 ## Compile-time pins
 
-`StaticPin<N>` carries the board number in the type. On ports that live in the
-AVR I/O space, `high()` and `low()` compile to a single `sbi`/`cbi`
-instruction with no critical section:
+`pin!` returns a `StaticPin<N>` that carries the board number in its type. On
+ports that live in the AVR I/O space, `high()` and `low()` compile to a single
+`sbi`/`cbi` instruction with no critical section:
 
 ```rust
-use una::{Mode, StaticPin};
+use una::{Mode, pin};
 
-let mut led = StaticPin::<13>::claim(Mode::Output)?;
+let mut led = pin!(13, Mode::Output);
 led.high();
 led.low();
 led.toggle();
 ```
 
-On extended ports (for example `PORTH` on the ATmega2560), the normal pin path
-is used. `StaticPin` still follows the ownership rules and can be converted
-back with `into_pin()`.
+The fallible form is `StaticPin::<13>::claim(Mode::Output)?` when the pin may
+already be owned. On extended ports (for example `PORTH` on the ATmega2560), the
+normal pin path is used. `StaticPin` still follows the ownership rules and can
+be converted back with `into_pin()`.
 
 ## Ownership
 
 ```rust
-let pin = Pin::new(13, Mode::Output)?;
-let uart = Uart::new(0, (tx, rx), 115_200.baud())?;
+let uart = Uart::new(0, tx, rx, 115_200.baud())?;
 ```
 
 Drivers take pins by value, so they remain claimed until the driver is dropped.

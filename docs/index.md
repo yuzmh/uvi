@@ -42,10 +42,10 @@ embedded families can be added without changing the public API.
 
 use core::panic::PanicInfo;
 
-use una::{Mode, Pin, Timer, Units, pin, setup, update};
+use una::{Mode, StaticPin, Timer, Units, pin, setup, update};
 
 struct State {
-    led: Pin,
+    led: StaticPin<13>,
     timer: Timer,
 }
 

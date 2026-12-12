@@ -7,7 +7,7 @@ use una::{Mode, Pin, I2c, Units};
 
 let sda = Pin::new(18, Mode::Input)?;
 let scl = Pin::new(19, Mode::Input)?;
-let mut i2c = I2c::new((sda, scl), 100.khz())?;
+let mut i2c = I2c::new(sda, scl, 100.khz())?;
 
 let mut buffer = [0u8; 4];
 i2c.write_read(0x50, &[0x00], &mut buffer)?;
@@ -22,7 +22,7 @@ combined write-read transactions with a repeated START.
 
 | Method                                                | Description                        |
 | ----------------------------------------------------- | ---------------------------------- |
-| `I2c::new((sda, scl), freq) -> Result<I2c>`           | Configures the bus.                |
+| `I2c::new(sda, scl, freq) -> Result<I2c>`             | Configures the bus.                |
 | `freq(Frequency) -> Result<()>`                       | Changes SCL frequency.             |
 | `get_freq() -> Frequency`                             | Returns the actual SCL frequency.  |
 | `write(address, &[u8]) -> Result<()>`                 | START, address write, data, STOP.  |
@@ -78,7 +78,7 @@ use una::{Mode, Pin, I2c, Units};
 fn read_register(address: u8, register: u8) -> una::Result<u8> {
     let sda = Pin::new(18, Mode::Input)?;
     let scl = Pin::new(19, Mode::Input)?;
-    let mut i2c = I2c::new((sda, scl), 100.khz())?;
+    let mut i2c = I2c::new(sda, scl, 100.khz())?;
 
     let mut value = [0u8; 1];
     i2c.write_read(address, &[register], &mut value)?;

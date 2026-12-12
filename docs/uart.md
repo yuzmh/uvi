@@ -7,7 +7,7 @@ use una::{Mode, Pin, Units, Uart};
 
 let tx = Pin::new(1, Mode::Input)?;
 let rx = Pin::new(0, Mode::Input)?;
-let mut uart = Uart::new(0, (tx, rx), 115_200.baud())?;
+let mut uart = Uart::new(0, tx, rx, 115_200.baud())?;
 
 uart.write_all(b"hello\r\n")?;
 uart.flush();
@@ -45,20 +45,20 @@ pub const TX_CAPACITY: usize = 16;
 
 ## Methods
 
-| Method                                          | Description                                |
-| ----------------------------------------------- | ------------------------------------------ |
-| `Uart::new(id, (tx, rx), baud) -> Result<Uart>` | Configures a USART and starts reception.   |
-| `baud(Baud) -> Result<()>`                      | Changes the divisor.                       |
-| `get_baud() -> Baud`                            | Returns the configured request.            |
-| `rx_capacity() -> usize`                        | Returns the receive buffer size.           |
-| `tx_capacity() -> usize`                        | Returns the transmit buffer size.          |
-| `available() -> bool`                           | True when a received byte is waiting.      |
-| `read() -> Result<u8>`                          | Blocks until a buffered byte is available. |
-| `try_read() -> Result<u8>`                      | Non-blocking read.                         |
-| `write(u8) -> Result<()>`                       | Queues a byte, blocking only when full.    |
-| `try_write(u8) -> Result<()>`                   | Queues a byte or returns `WouldBlock`.     |
-| `write_all(&[u8]) -> Result<()>`                | Queues every byte.                         |
-| `flush()`                                       | Waits for the buffer and the last frame.   |
+| Method                                        | Description                                |
+| --------------------------------------------- | ------------------------------------------ |
+| `Uart::new(id, tx, rx, baud) -> Result<Uart>` | Configures a USART and starts reception.   |
+| `baud(Baud) -> Result<()>`                    | Changes the divisor.                       |
+| `get_baud() -> Baud`                          | Returns the configured request.            |
+| `rx_capacity() -> usize`                      | Returns the receive buffer size.           |
+| `tx_capacity() -> usize`                      | Returns the transmit buffer size.          |
+| `available() -> bool`                         | True when a received byte is waiting.      |
+| `read() -> Result<u8>`                        | Blocks until a buffered byte is available. |
+| `try_read() -> Result<u8>`                    | Non-blocking read.                         |
+| `write(u8) -> Result<()>`                     | Queues a byte, blocking only when full.    |
+| `try_write(u8) -> Result<()>`                 | Queues a byte or returns `WouldBlock`.     |
+| `write_all(&[u8]) -> Result<()>`              | Queues every byte.                         |
+| `flush()`                                     | Waits for the buffer and the last frame.   |
 
 ## UART instances and pins
 
@@ -118,7 +118,7 @@ use una::{Mode, Pin, Units, Uart};
 fn open_serial() -> una::Result<Uart> {
     let tx = Pin::new(1, Mode::Input)?;
     let rx = Pin::new(0, Mode::Input)?;
-    Uart::new(0, (tx, rx), 9_600.baud())
+    Uart::new(0, tx, rx, 9_600.baud())
 }
 
 fn pump(uart: &mut Uart) -> una::Result<()> {

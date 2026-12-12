@@ -169,3 +169,10 @@ impl<const N: u8> DerefMut for StaticPin<N> {
         &mut self.pin
     }
 }
+
+impl<const N: u8> From<StaticPin<N>> for Pin {
+    #[inline]
+    fn from(pin: StaticPin<N>) -> Self {
+        pin.into_pin()
+    }
+}

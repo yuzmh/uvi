@@ -43,18 +43,6 @@ const fn cpu_hz() -> u32 {
     una_hal::clock::CPU_HZ
 }
 
-/// The pins of an SPI bus.
-pub struct SpiPins {
-    /// Serial clock output.
-    pub sck: Pin,
-    /// Master-in slave-out input.
-    pub miso: Pin,
-    /// Master-out slave-in output.
-    pub mosi: Pin,
-    /// Active-low chip select output.
-    pub cs: Pin,
-}
-
 /// The clock polarity and phase of an SPI bus.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum SpiMode {
@@ -70,7 +58,7 @@ pub enum SpiMode {
 
 /// An SPI master.
 pub struct Spi {
-    pins: SpiPins,
+    pins: (Pin, Pin, Pin, Pin),
     freq: Frequency,
     mode: SpiMode,
 }
@@ -78,42 +66,51 @@ pub struct Spi {
 impl Spi {
     /// Creates an SPI master.
     ///
-    /// `pins` must contain the bus pins of the selected MCU: SCK/MISO/MOSI/CS
-    /// are 13/12/11/10 on the `ATmega328P`, 15/14/16/17 on the `ATmega32U4`,
-    /// and 52/50/51/53 on the `ATmega2560`.
-    /// SCK, MOSI and CS become outputs, MISO becomes an input, and CS is
-    /// driven high before the other outputs are enabled. The peripheral is
-    /// enabled in master mode, MSB first, with the fastest clock that does
-    /// not exceed `freq`.
+    /// The pins must be the bus pins of the selected MCU: SCK/MISO/MOSI/CS are
+    /// 13/12/11/10 on the `ATmega328P`, 15/14/16/17 on the `ATmega32U4`, and
+    /// 52/50/51/53 on the `ATmega2560`. SCK, MOSI and CS become outputs, MISO
+    /// becomes an input, and CS is driven high before the other outputs are
+    /// enabled. The peripheral is enabled in master mode, MSB first, with the
+    /// fastest clock that does not exceed `freq`.
     ///
     /// # Errors
     ///
-    /// Returns [`Error::InvalidArgument`] for an unknown id or mismatched
-    /// pins, [`Error::InvalidFrequency`] when the request is zero or slower
-    /// than `CPU_HZ / 128`, and any error reported while configuring a pin.
-    pub fn new(mut pins: SpiPins, freq: Frequency) -> Result<Self> {
-        let (sck, miso, mosi, cs) = PIN_NUMBERS;
+    /// Returns [`Error::InvalidArgument`] for mismatched pins,
+    /// [`Error::InvalidFrequency`] when the request is zero or slower than
+    /// `CPU_HZ / 128`, and any error reported while configuring a pin.
+    pub fn new(
+        sck: impl Into<Pin>,
+        miso: impl Into<Pin>,
+        mosi: impl Into<Pin>,
+        cs: impl Into<Pin>,
+        freq: Frequency,
+    ) -> Result<Self> {
+        let mut sck = sck.into();
+        let mut miso = miso.into();
+        let mut mosi = mosi.into();
+        let mut cs = cs.into();
+        let (sck_number, miso_number, mosi_number, cs_number) = PIN_NUMBERS;
 
-        if pins.sck.number() != sck
-            || pins.miso.number() != miso
-            || pins.mosi.number() != mosi
-            || pins.cs.number() != cs
+        if sck.number() != sck_number
+            || miso.number() != miso_number
+            || mosi.number() != mosi_number
+            || cs.number() != cs_number
         {
             return Err(Error::InvalidArgument);
         }
 
         let (spr, double, actual) = settings(freq)?;
 
-        pins.cs.mode(Mode::Output)?;
-        pins.cs.high();
-        pins.sck.mode(Mode::Output)?;
-        pins.mosi.mode(Mode::Output)?;
-        pins.miso.mode(Mode::Input)?;
+        cs.mode(Mode::Output)?;
+        cs.high();
+        sck.mode(Mode::Output)?;
+        mosi.mode(Mode::Output)?;
+        miso.mode(Mode::Input)?;
 
         hal::init(spr, double);
 
         Ok(Self {
-            pins,
+            pins: (sck, miso, mosi, cs),
             freq: actual,
             mode: SpiMode::Mode0,
         })
@@ -163,7 +160,7 @@ impl Spi {
 
     /// Drives the chip-select line. `true` selects a device (line low).
     pub fn select(&mut self, selected: bool) {
-        self.pins.cs.write(!selected);
+        self.pins.3.write(!selected);
     }
 
     /// Clocks in one byte while sending `0xFF`.
@@ -194,7 +191,7 @@ impl Spi {
 impl Drop for Spi {
     fn drop(&mut self) {
         hal::disable();
-        self.pins.cs.high();
+        self.pins.3.high();
     }
 }
 

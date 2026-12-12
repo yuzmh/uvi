@@ -1,13 +1,5 @@
 //! Compile-time checked pin and peripheral constructor macros.
 
-use crate::gpio::Pin;
-
-/// Returns `true` when a board pin exists.
-#[must_use]
-pub const fn valid_pin(number: u8) -> bool {
-    Pin::is_valid(number)
-}
-
 /// Returns `true` when a pin has an ADC channel.
 #[cfg(feature = "adc")]
 #[must_use]
@@ -51,27 +43,6 @@ pub const fn spi_pins() -> (u8, u8, u8, u8) {
 #[must_use]
 pub const fn i2c_pins() -> (u8, u8) {
     una_hal::i2c::pins()
-}
-
-/// Creates a `Pin` and returns the ownership result.
-#[macro_export]
-macro_rules! try_pin {
-    ($number:expr, $mode:expr) => {{
-        const _: () = assert!(
-            $crate::pins::valid_pin($number),
-            "una: pin number does not exist on the selected MCU"
-        );
-
-        $crate::gpio::Pin::new($number, $mode)
-    }};
-}
-
-/// Creates a group of pins and returns an array of ownership results.
-#[macro_export]
-macro_rules! try_pins {
-    ($(($number:expr, $mode:expr)),+ $(,)?) => {{
-        [$( $crate::try_pin!($number, $mode) ),+]
-    }};
 }
 
 /// Creates an [`Adc`](crate::adc::Adc) with a compile-time checked analog pin.
@@ -126,7 +97,7 @@ macro_rules! uart {
         let tx = $crate::pin!(PINS.0, $crate::gpio::Mode::Input);
         let rx = $crate::pin!(PINS.1, $crate::gpio::Mode::Input);
 
-        match $crate::uart::Uart::new($id, (tx, rx), $baud) {
+        match $crate::uart::Uart::new($id, tx, rx, $baud) {
             ::core::result::Result::Ok(uart) => uart,
             ::core::result::Result::Err(_) => ::core::panic!(),
         }
@@ -139,21 +110,14 @@ macro_rules! uart {
 macro_rules! spi {
     ($freq:expr) => {{
         const PINS: (u8, u8, u8, u8) = $crate::pins::spi_pins();
-        let [sck, miso, mosi, cs] = [
-            $crate::pin!(PINS.0, $crate::gpio::Mode::Input),
-            $crate::pin!(PINS.1, $crate::gpio::Mode::Input),
-            $crate::pin!(PINS.2, $crate::gpio::Mode::Input),
-            $crate::pin!(PINS.3, $crate::gpio::Mode::Input),
+        let (sck, miso, mosi, cs) = $crate::pins![
+            (PINS.0, $crate::gpio::Mode::Input),
+            (PINS.1, $crate::gpio::Mode::Input),
+            (PINS.2, $crate::gpio::Mode::Input),
+            (PINS.3, $crate::gpio::Mode::Input),
         ];
 
-        let pins = $crate::spi::SpiPins {
-            sck,
-            miso,
-            mosi,
-            cs,
-        };
-
-        match $crate::spi::Spi::new(pins, $freq) {
+        match $crate::spi::Spi::new(sck, miso, mosi, cs, $freq) {
             ::core::result::Result::Ok(spi) => spi,
             ::core::result::Result::Err(_) => ::core::panic!(),
         }
@@ -169,7 +133,7 @@ macro_rules! i2c {
         let sda = $crate::pin!(PINS.0, $crate::gpio::Mode::Input);
         let scl = $crate::pin!(PINS.1, $crate::gpio::Mode::Input);
 
-        match $crate::i2c::I2c::new((sda, scl), $freq) {
+        match $crate::i2c::I2c::new(sda, scl, $freq) {
             ::core::result::Result::Ok(i2c) => i2c,
             ::core::result::Result::Err(_) => ::core::panic!(),
         }

@@ -76,7 +76,8 @@ pub struct Tone {
 impl Tone {
     /// Claims the pin and drives it low.
     #[must_use]
-    pub fn new(mut pin: Pin) -> Self {
+    pub fn new(pin: impl Into<Pin>) -> Self {
+        let mut pin = pin.into();
         pin.output();
 
         Self { pin }

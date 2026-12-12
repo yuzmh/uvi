@@ -32,12 +32,12 @@ selected feature; see [Installation](install.md).
 
 | Feature           | Default | Public API                                     |
 | ----------------- | ------- | ---------------------------------------------- |
-| `gpio`            | yes     | `Pin`, `Mode`, `pin!`                          |
+| `gpio`            | yes     | `Pin`, `StaticPin`, `Mode`, `pin!`             |
 | `delay`           | yes     | `delay`                                        |
 | `clock`           | yes     | `Clock`                                        |
 | `timer`           | no      | `Instant`, `Timer`, `HwTimer`                  |
 | `uart`            | no      | `Uart` (interrupt-driven, buffered)            |
-| `spi`             | no      | `Spi`, `SpiPins`, `SpiMode`                    |
+| `spi`             | no      | `Spi`, `SpiMode`                               |
 | `i2c`             | no      | `I2c`                                          |
 | `adc`             | no      | `Adc`                                          |
 | `pwm`             | yes     | `Pwm`                                          |

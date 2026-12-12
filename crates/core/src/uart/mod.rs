@@ -250,9 +250,9 @@ pub struct Uart {
 impl Uart {
     /// Creates a buffered USART instance.
     ///
-    /// `pins` is `(tx, rx)` and must match the board pin numbers of the
-    /// selected USART. The TX pin is configured as an output and the RX pin as
-    /// an input. The receive interrupt is enabled immediately.
+    /// `tx` and `rx` must match the board pin numbers of the selected USART.
+    /// The TX pin is configured as an output and the RX pin as an input. The
+    /// receive interrupt is enabled immediately.
     ///
     /// # Errors
     ///
@@ -260,18 +260,20 @@ impl Uart {
     /// pair that does not match the id, [`Error::InvalidBaud`] when the baud
     /// rate cannot be represented, and any error reported while configuring
     /// the pins.
-    pub fn new(id: u8, mut pins: (Pin, Pin), baud: Baud) -> Result<Self> {
-        let (tx, rx) = hal::pins(id).ok_or(Error::InvalidArgument)?;
+    pub fn new(id: u8, tx: impl Into<Pin>, rx: impl Into<Pin>, baud: Baud) -> Result<Self> {
+        let mut tx = tx.into();
+        let mut rx = rx.into();
+        let (tx_number, rx_number) = hal::pins(id).ok_or(Error::InvalidArgument)?;
 
-        if pins.0.number() != tx || pins.1.number() != rx {
+        if tx.number() != tx_number || rx.number() != rx_number {
             return Err(Error::InvalidArgument);
         }
 
         let ubrr = ubrr_value(baud)?;
         let base = hal::base(id).ok_or(Error::InvalidArgument)?;
 
-        pins.0.mode(Mode::Output)?;
-        pins.1.mode(Mode::Input)?;
+        tx.mode(Mode::Output)?;
+        rx.mode(Mode::Input)?;
 
         if !hal::init(base, ubrr) {
             return Err(Error::InvalidArgument);
@@ -283,7 +285,7 @@ impl Uart {
         Ok(Self {
             id,
             base,
-            _pins: pins,
+            _pins: (tx, rx),
             baud,
         })
     }

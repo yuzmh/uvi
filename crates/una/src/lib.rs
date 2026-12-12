@@ -25,9 +25,6 @@ pub use una_core::pin;
 #[cfg(all(feature = "gpio", target_arch = "avr"))]
 pub use una_core::pins;
 
-#[cfg(all(feature = "gpio", target_arch = "avr"))]
-pub use una_core::{try_pin, try_pins};
-
 #[cfg(all(feature = "adc", target_arch = "avr"))]
 pub use una_core::adc;
 
@@ -53,7 +50,7 @@ pub use una_core::timer::{HwTimer, Instant, Timer};
 pub use una_core::uart::{RX_CAPACITY, TX_CAPACITY, Uart};
 
 #[cfg(all(feature = "spi", target_arch = "avr"))]
-pub use una_core::spi::{Spi, SpiMode, SpiPins};
+pub use una_core::spi::{Spi, SpiMode};
 
 #[cfg(all(feature = "i2c", target_arch = "avr"))]
 pub use una_core::i2c::I2c;

@@ -8,16 +8,17 @@ mod staticpin;
 
 pub use staticpin::StaticPin;
 
-/// Creates a group of [`Pin`](crate::gpio::Pin) values with compile-time
-/// checked board numbers.
+/// Creates a group of [`StaticPin`] values with compile-time checked board
+/// numbers.
 ///
-/// Each entry is `(number, mode)`. The result is an array, so it can be
-/// destructured directly. The pin numbers must be constant expressions.
+/// Each entry is `(number, mode)`. The result is a tuple, so pins with
+/// different types can be grouped and destructured directly. The pin numbers
+/// must be constant expressions.
 ///
 /// ```ignore
 /// # use una_core::gpio::Mode;
 /// # use una_core::pins;
-/// let [led, button] = pins![
+/// let (led, button) = pins![
 ///     (13, Mode::Output),
 ///     (2, Mode::InputPullup),
 /// ];
@@ -25,17 +26,16 @@ pub use staticpin::StaticPin;
 #[cfg(all(feature = "gpio", target_arch = "avr"))]
 #[macro_export]
 macro_rules! pins {
-    ($(($number:expr, $mode:expr)),+ $(,)?) => {{
-        [$( $crate::pin!($number, $mode) ),+]
-    }};
+    ($(($number:expr, $mode:expr)),+ $(,)?) => {
+        ( $( $crate::pin!($number, $mode) ),+ , )
+    };
 }
 
-/// Creates a [`Pin`](crate::gpio::Pin) and rejects an invalid pin number at
-/// compile time.
+/// Creates a [`StaticPin`] and rejects an invalid pin number at compile time.
 ///
-/// The pin number must be a constant expression. The macro expands to
-/// [`Pin::new`](crate::gpio::Pin::new) and panics if the pin is already owned.
-/// Use `Pin::new` directly when a fallible runtime path is required.
+/// The pin number must be a constant expression. The macro panics if the pin
+/// is already owned. Use [`StaticPin::claim`] directly when a fallible path is
+/// required.
 ///
 /// ```ignore
 /// # use una_core::gpio::Mode;
@@ -47,12 +47,7 @@ macro_rules! pins {
 #[macro_export]
 macro_rules! pin {
     ($number:expr, $mode:expr) => {{
-        const _: () = assert!(
-            $crate::gpio::Pin::is_valid($number),
-            "una: pin number does not exist on the selected MCU"
-        );
-
-        match $crate::gpio::Pin::new($number, $mode) {
+        match $crate::gpio::StaticPin::<$number>::claim($mode) {
             ::core::result::Result::Ok(pin) => pin,
             ::core::result::Result::Err(_) => ::core::panic!(),
         }

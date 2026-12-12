@@ -155,7 +155,8 @@ impl Pwm {
     /// [`Error::InvalidFrequency`] when the timer cannot generate the request,
     /// and [`Error::Conflict`] when another channel owns the timer at a
     /// different frequency or when Timer0 is reserved by the `timer` feature.
-    pub fn new(pin: Pin, freq: Frequency) -> Result<Self> {
+    pub fn new(pin: impl Into<Pin>, freq: Frequency) -> Result<Self> {
+        let mut pin = pin.into();
         let (timer, channel) = hw::map(pin.number()).ok_or(Error::InvalidPin)?;
 
         #[cfg(feature = "timer")]
@@ -163,7 +164,6 @@ impl Pwm {
             return Err(Error::Conflict);
         }
 
-        let mut pin = pin;
         pin.mode(Mode::Output)?;
 
         let hz = freq.as_hz();
