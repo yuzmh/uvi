@@ -8,7 +8,7 @@ and ATtiny85/84/88. It is `no_std`, allocation-free, and uses direct registers.
 
 ## Toolchain
 
-- Use the pinned nightly from `rust-toolchain.toml` with `rust-src`, plus `avr-gcc`, `avr-binutils`, and `avr-libc` for linking.
+- Use the pinned nightly from `rust-toolchain.toml` with `rust-src`, `rustfmt`, and `clippy`, plus `avr-gcc`, `avr-binutils`, and `avr-libc` for linking.
 - Build firmware with `target = "avr-none"` and `build-std = ["core"]`.
 
 ## Workspace

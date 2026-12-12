@@ -2,8 +2,8 @@
 
 ## Requirements
 
-- A pinned nightly Rust toolchain with `rust-src`; the repository includes
-  `rust-toolchain.toml`.
+- A pinned nightly Rust toolchain with `rust-src`, `rustfmt`, and `clippy`; the
+  repository includes `rust-toolchain.toml`.
 - AVR GCC, AVR binutils, and avr-libc for linking.
 - The `avr-none` target, built from source with `build-std = ["core"]`.
 
@@ -19,7 +19,7 @@ sudo pacman -S avr-gcc avr-binutils avr-libc
 # rust-toolchain.toml
 [toolchain]
 channel = "nightly-2026-12-06"
-components = ["rust-src"]
+components = ["rust-src", "rustfmt", "clippy"]
 profile = "minimal"
 ```
 
