@@ -17,7 +17,7 @@ pub use uvi_macros::{irq, main, ram, setup, trap, update};
 pub use uvi_core::clock::Clock;
 
 #[cfg(all(feature = "gpio", target_arch = "avr"))]
-pub use uvi_core::gpio::{InputPin, Mode, OutputPin, Pin, StaticPin};
+pub use uvi_core::gpio::{InputPin, Mode, OutputPin, Pin, PinOps, StaticPin};
 
 #[cfg(all(feature = "gpio", target_arch = "avr"))]
 pub use uvi_core::pin;
@@ -34,7 +34,9 @@ pub use uvi_core::pwm;
 #[cfg(all(feature = "uart", target_arch = "avr"))]
 pub use uvi_core::uart;
 #[cfg(all(feature = "uart", target_arch = "avr"))]
-pub use uvi_core::uart::Uart;
+pub use uvi_core::uart::{Uart, UartBuffers};
+#[cfg(all(feature = "uart", target_arch = "avr"))]
+pub use uvi_core::uart_buffers;
 
 #[cfg(all(feature = "spi", target_arch = "avr"))]
 pub use uvi_core::spi;

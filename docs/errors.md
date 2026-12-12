@@ -45,7 +45,7 @@ producing an error code.
 | ------------------------- | ---------------------------------------------------------------- |
 | `Pin::new`                | `InvalidPin`, `UnsupportedMode`, `PinInUse` with `pin-ownership` |
 | `Pin::mode`               | `UnsupportedMode`                                                |
-| `Uart::new`               | `InvalidArgument`, `InvalidBaud`                                 |
+| `Uart::new`               | `InvalidArgument`, `InvalidBaud`, `Conflict`                     |
 | `Uart::baud`              | `InvalidBaud`                                                    |
 | `Uart::read` / `try_read` | `Overrun`, `Framing`, `Parity`, `WouldBlock`                     |
 | `Spi::new` / `freq`       | `InvalidArgument`, `InvalidFrequency`                            |

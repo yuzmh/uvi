@@ -3,10 +3,10 @@
 
 use core::panic::PanicInfo;
 
-use uvi::{Mode, OutputPin, Timer, Units, pin, setup, update};
+use uvi::{Mode, OutputPin, StaticPin, Timer, Units, pin, setup, update};
 
 struct State {
-    led: OutputPin,
+    led: OutputPin<StaticPin<13>>,
     timer: Timer,
 }
 

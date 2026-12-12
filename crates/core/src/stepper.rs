@@ -182,10 +182,20 @@ impl StepDir {
     /// driver.
     #[inline]
     pub fn step(&mut self, forward: bool) {
-        self.direction.write(forward);
-        self.step.high();
+        irq::free(|| {
+            // SAFETY: the driver owns both pins and interrupts are disabled.
+            unsafe {
+                self.direction.write_unchecked(forward);
+                self.step.write_unchecked(true);
+            }
+        });
+
         delay::delay(Time::from_us(2));
-        self.step.low();
+
+        irq::free(|| {
+            // SAFETY: the driver owns the step pin and interrupts are disabled.
+            unsafe { self.step.write_unchecked(false) };
+        });
 
         self.position = if forward {
             self.position.saturating_add(1)

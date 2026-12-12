@@ -41,6 +41,10 @@ rustflags = [
     "target-cpu=atmega328p",
     "-C",
     "link-arg=-mmcu=atmega328p",
+    "-C",
+    "link-arg=-Wl,--gc-sections",
+    "-C",
+    "link-arg=-Wl,--relax",
 ]
 
 [unstable]

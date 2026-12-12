@@ -75,7 +75,7 @@ jobs:
         run: cargo build --release --no-default-features -F atmega2560
         working-directory: examples/blink
         env:
-          RUSTFLAGS: -C target-cpu=atmega2560 -C link-arg=-mmcu=atmega2560
+          RUSTFLAGS: -C target-cpu=atmega2560 -C link-arg=-mmcu=atmega2560 -C link-arg=-Wl,--gc-sections -C link-arg=-Wl,--relax
       - name: Build serial for ATmega328P
         run: cargo build --release --no-default-features -F atmega328p
         working-directory: examples/serial

@@ -273,9 +273,13 @@ if button.is_low() {
 
 `InputPin::new` creates a floating input, `InputPin::pullup` enables the
 internal pull-up, and `OutputPin::new` configures a push-pull output driven low.
-Use `InputPin::into_pin` or `OutputPin::into_pin` to return to the runtime
-`Pin`, or `InputPin::into_output` / `OutputPin::into_input` to switch direction
-explicitly. Drivers accept the typed pins through `impl Into<Pin>`.
+The backend is preserved: `OutputPin<StaticPin<13>>` keeps the single
+`sbi`/`cbi` write path, while `OutputPin` uses the runtime `Pin` path. If you
+need to name the type, write `OutputPin<StaticPin<13>>` or
+`InputPin<StaticPin<2>>`. Use
+`InputPin::into_pin` or `OutputPin::into_pin` to return the backend, or
+`InputPin::into_output` / `OutputPin::into_input` to switch direction explicitly.
+Drivers accept the typed pins through `impl Into<Pin>`.
 
 ## Compile-time pins
 
@@ -297,10 +301,14 @@ already be owned. On extended ports (for example `PORTH` on the ATmega2560), the
 normal pin path is used. `StaticPin` follows the same ownership rules when
 `pin-ownership` is enabled and can be converted back with `into_pin()`.
 
+On I/O-space ports, `toggle()` also uses `sbic` plus `sbi`/`cbi` instead of the
+runtime read-modify-write path.
+
 ## Ownership
 
 ```rust
-let uart = Uart::new(0, tx, rx, 115_200.baud())?;
+uart_buffers!(UART0_BUFFERS, 16);
+let uart = Uart::new(0, tx, rx, 115_200.baud(), &UART0_BUFFERS)?;
 ```
 
 Drivers take pins by value, so a pin stays with the driver until it is dropped.

@@ -3,20 +3,19 @@
 
 use core::panic::PanicInfo;
 
-use uvi::{Mode, Timer, Uart, Units, pin, setup, update};
+use uvi::{Timer, Uart, Units, setup, uart, uart_buffers, update};
+
+uart_buffers!(UART0_BUFFERS, 32);
 
 struct State {
-    uart: Uart<32, 32>,
+    uart: Uart<32>,
     timer: Timer,
 }
 
 #[setup]
 fn setup() -> State {
-    let tx = pin!(1, Mode::Input);
-    let rx = pin!(0, Mode::Input);
-
     State {
-        uart: Uart::<32, 32>::new(0, tx, rx, 115_200.baud()).unwrap(),
+        uart: uart!(0, 115_200.baud(), &UART0_BUFFERS),
         timer: Timer::every(1.s()),
     }
 }

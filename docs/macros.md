@@ -157,14 +157,29 @@ Validates that the pin has a PWM channel at compile time, claims it, and returns
 ## `uart!`
 
 ```rust
-use uvi::{Units, uart};
+use uvi::{Units, uart, uart_buffers};
 
-let mut serial = uart!(0, 115_200.baud());
+uart_buffers!(UART0_BUFFERS, 16);
+
+let mut serial = uart!(0, 115_200.baud(), &UART0_BUFFERS);
 serial.write_all(b"hello\r\n")?;
 ```
 
 Validates the UART id at compile time, claims the standard TX/RX pins, and
-returns `Uart`. Requires the `uart` feature.
+returns `Uart`. The buffer set is supplied by the caller. Requires the `uart`
+feature.
+
+## `uart_buffers!`
+
+```rust
+use uvi::uart_buffers;
+
+uart_buffers!(UART0_BUFFERS, 32);
+```
+
+Declares the static ring buffers for one UART instance. Supported capacities are
+8, 16, 32, and 64 bytes. One buffer set belongs to one live `Uart`, so unused
+USARTs do not reserve RAM.
 
 ## `spi!`
 

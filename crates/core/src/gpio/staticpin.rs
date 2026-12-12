@@ -4,7 +4,7 @@ use core::ops::{Deref, DerefMut};
 
 use uvi_hal::gpio;
 
-use super::{Mode, Pin};
+use super::{Mode, Pin, PinOps};
 use crate::Result;
 
 /// Returns the bit index of a one-hot mask.
@@ -75,6 +75,9 @@ impl<const N: u8> StaticPin<N> {
         0
     };
 
+    /// I/O-space address of `PINx`, or `0` for extended ports.
+    const PIN_IO: u8 = Self::IO.wrapping_sub(2);
+
     /// Claims the pin and configures it as `mode`.
     ///
     /// # Errors
@@ -137,6 +140,37 @@ impl<const N: u8> StaticPin<N> {
         }
     }
 
+    /// Inverts the pin.
+    ///
+    /// On AVR I/O-space ports this uses `sbic` plus `sbi`/`cbi`; on extended
+    /// ports it falls back to the runtime toggle.
+    #[inline]
+    pub fn toggle(&mut self) {
+        if Self::IO_SPACE {
+            uvi_hal::irq::free(|| {
+                // SAFETY: the pin is owned and interrupts are disabled. `sbic`
+                // reads PINx, then `sbi`/`cbi` changes the same bit of PORTx.
+                unsafe {
+                    core::arch::asm!(
+                        "sbic {pin}, {bit}",
+                        "rjmp 1f",
+                        "sbi {port}, {bit}",
+                        "rjmp 2f",
+                        "1:",
+                        "cbi {port}, {bit}",
+                        "2:",
+                        pin = const Self::PIN_IO,
+                        port = const Self::IO,
+                        bit = const Self::BIT,
+                        options(nostack)
+                    );
+                }
+            });
+        } else {
+            self.pin.toggle();
+        }
+    }
+
     /// Releases the type-level pin as a normal [`Pin`].
     #[cfg(feature = "pin-ownership")]
     #[inline]
@@ -174,5 +208,51 @@ impl<const N: u8> From<StaticPin<N>> for Pin {
     #[inline]
     fn from(pin: StaticPin<N>) -> Self {
         pin.into_pin()
+    }
+}
+
+impl<const N: u8> PinOps for StaticPin<N> {
+    #[inline]
+    fn high(&mut self) {
+        self.high();
+    }
+
+    #[inline]
+    fn low(&mut self) {
+        self.low();
+    }
+
+    #[inline]
+    fn toggle(&mut self) {
+        self.toggle();
+    }
+
+    #[inline]
+    fn write(&mut self, high: bool) {
+        self.pin.write(high);
+    }
+
+    #[inline]
+    fn read(&self) -> bool {
+        self.pin.read()
+    }
+
+    #[inline]
+    fn set_output(&mut self) {
+        self.pin.output();
+    }
+
+    #[inline]
+    fn set_input(&mut self, pullup: bool) -> Result<()> {
+        self.pin.mode(if pullup {
+            Mode::InputPullup
+        } else {
+            Mode::Input
+        })
+    }
+
+    #[inline]
+    fn into_pin(self) -> Pin {
+        self.into_pin()
     }
 }
