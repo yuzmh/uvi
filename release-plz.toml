@@ -3,3 +3,4 @@ allow_branch = "main"
 changelog_update = false
 dependencies_update = true
 git_release_enable = true
+semver_check = false
