@@ -22,7 +22,7 @@ producing an error code.
 | Variant            | Meaning                                                   |
 | ------------------ | --------------------------------------------------------- |
 | `InvalidPin`       | The board pin number does not exist on the selected MCU.  |
-| `PinInUse`         | Another handle currently owns the pin.                    |
+| `PinInUse`         | Another handle owns the pin (`pin-ownership` only).       |
 | `UnsupportedMode`  | The requested pin mode is not available on the device.    |
 | `InvalidBaud`      | The baud rate cannot be generated.                        |
 | `InvalidFrequency` | The frequency is zero or outside the peripheral's range.  |
@@ -41,25 +41,25 @@ producing an error code.
 
 ## Error sources
 
-| Operation                 | Possible errors                                                 |
-| ------------------------- | --------------------------------------------------------------- |
-| `Pin::new`                | `InvalidPin`, `PinInUse`, `UnsupportedMode`                     |
-| `Pin::mode`               | `UnsupportedMode`                                               |
-| `Uart::new`               | `InvalidArgument`, `InvalidBaud`                                |
-| `Uart::baud`              | `InvalidBaud`                                                   |
-| `Uart::read` / `try_read` | `Overrun`, `Framing`, `Parity`, `WouldBlock`                    |
-| `Spi::new` / `freq`       | `InvalidArgument`, `InvalidFrequency`                           |
-| `I2c::new` / `freq`       | `InvalidArgument`, `InvalidFrequency`                           |
-| `I2c` transfers           | `InvalidAddress`, `Nack`, `Busy`, `Timeout`                     |
-| `Adc::new`                | `InvalidPin`, `UnsupportedMode`                                 |
-| `Pwm::new`                | `InvalidPin`, `InvalidFrequency`, `Conflict`, `UnsupportedMode` |
-| `Pwm::freq`               | `InvalidFrequency`, `Conflict`                                  |
-| `Eeprom`                  | `OutOfRange`, `Timeout`                                         |
-| `Flash`                   | `OutOfRange`, `InvalidArgument`, `Unsupported`                  |
-| `Watchdog`                | `InvalidArgument`                                               |
-| `HwTimer::new`            | `Conflict`                                                      |
-| `HwTimer::freq`           | `InvalidFrequency`                                              |
-| `Servo::new`              | `Conflict`, `Unsupported`                                       |
+| Operation                 | Possible errors                                                  |
+| ------------------------- | ---------------------------------------------------------------- |
+| `Pin::new`                | `InvalidPin`, `UnsupportedMode`, `PinInUse` with `pin-ownership` |
+| `Pin::mode`               | `UnsupportedMode`                                                |
+| `Uart::new`               | `InvalidArgument`, `InvalidBaud`                                 |
+| `Uart::baud`              | `InvalidBaud`                                                    |
+| `Uart::read` / `try_read` | `Overrun`, `Framing`, `Parity`, `WouldBlock`                     |
+| `Spi::new` / `freq`       | `InvalidArgument`, `InvalidFrequency`                            |
+| `I2c::new` / `freq`       | `InvalidArgument`, `InvalidFrequency`                            |
+| `I2c` transfers           | `InvalidAddress`, `Nack`, `Busy`, `Timeout`                      |
+| `Adc::new`                | `InvalidPin`, `UnsupportedMode`                                  |
+| `Pwm::new`                | `InvalidPin`, `InvalidFrequency`, `Conflict`, `UnsupportedMode`  |
+| `Pwm::freq`               | `InvalidFrequency`, `Conflict`                                   |
+| `Eeprom`                  | `OutOfRange`, `Timeout`                                          |
+| `Flash`                   | `OutOfRange`, `InvalidArgument`, `Unsupported`                   |
+| `Watchdog`                | `InvalidArgument`                                                |
+| `HwTimer::new`            | `Conflict`                                                       |
+| `HwTimer::freq`           | `InvalidFrequency`                                               |
+| `Servo::new`              | `Conflict`, `Unsupported`                                        |
 
 ## Example
 

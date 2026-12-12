@@ -107,9 +107,10 @@ The `atmega32u2` feature covers both the ATmega32U2 and the ATmega16U2. Select
 the matching target CPU so the linker and avr-libc headers use the right part.
 
 The default feature set contains only hardware available on every supported
-MCU, so it is safe on ATtiny and ATmega16U2/32U2 parts. Enable optional
-peripherals explicitly; enabling one that the part does not provide is a
-compile error:
+MCU, so it is safe on ATtiny and ATmega16U2/32U2 parts. The optional
+`pin-ownership` feature adds a runtime check that rejects a duplicate pin claim.
+Enable optional peripherals explicitly; enabling one that the part does not
+provide is a compile error:
 
 ```toml
 [dependencies]

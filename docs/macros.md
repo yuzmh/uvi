@@ -110,9 +110,10 @@ use uvi::{Mode, pin};
 let led = pin!(13, Mode::Output);
 ```
 
-The number must be a constant expression. The macro returns a `StaticPin<13>`,
-checks the pin number at compile time, and panics at run time only if the pin is
-already owned. Use `StaticPin::claim` or `Pin::new` when a `Result` is required.
+The number must be a constant expression. The macro returns a `StaticPin<13>`
+and checks the pin number at compile time. With `pin-ownership` enabled it also
+panics at run time if the pin is already owned. Use `StaticPin::claim` or
+`Pin::new` when a `Result` is required.
 
 ## `pins!`
 
@@ -194,10 +195,10 @@ Claims the standard SDA/SCL pins and returns `I2c`. Requires the `i2c` feature.
 ## Construction failures
 
 The compile-time macros validate pin numbers, ADC/PWM capability, and UART ids
-at compile time. Runtime failures from ownership conflicts, invalid baud rates,
-or unavailable frequencies panic through the firmware's panic handler. Use the
-`try_*` variants or the underlying `Type::new` constructors when a fallible path
-is required.
+at compile time. Runtime failures from invalid baud rates or unavailable
+frequencies panic through the firmware's panic handler. With `pin-ownership`
+enabled, a duplicate claim also panics. Use the underlying `Type::new`
+constructors when a fallible path is required.
 
 ## Entry-point conflicts
 

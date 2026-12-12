@@ -33,7 +33,8 @@ uvi = { git = "https://github.com/yuzmh/uvi", features = ["atmega328p", "uart", 
 - Low-level register operations in `uvi-hal`; ownership, validation, units, and
   errors in `uvi-core`.
 - Compile-time configuration and static dispatch.
-- Exclusive pin ownership with compile-time pin validation.
+- Move-only pins, compile-time pin validation, and an optional runtime
+  ownership registry.
 - Direct register access with a deliberate PAC escape hatch.
 - Small Flash, SRAM, and stack footprints.
 
@@ -92,11 +93,13 @@ required. See [Installation](docs/install.md).
 
 ## Features
 
-Default features are `gpio`, `delay`, `clock`, `pwm`, `eeprom`, `watchdog`,
-`power`, and `pin-ownership`; they exist on every supported MCU. `uart`, `spi`,
-`i2c`, `adc`, `timer`, `flash`, `servo`, and the control helpers are opt-in.
-The `timer` feature reserves Timer0 as the millisecond time base, flash writes
-require the boot-loader section, and `servo` reserves Timer1.
+Default features are `gpio`, `delay`, `clock`, `pwm`, `eeprom`, `watchdog`, and
+`power`; they exist on every supported MCU. `uart`, `spi`, `i2c`, `adc`,
+`timer`, `flash`, `servo`, and the control helpers are opt-in. The
+`pin-ownership` feature is opt-in: it adds a runtime registry that rejects a
+second claim of the same pin. The `timer` feature reserves Timer0 as the
+millisecond time base, flash writes require the boot-loader section, and
+`servo` reserves Timer1.
 
 ```toml
 [dependencies]

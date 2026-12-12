@@ -28,7 +28,6 @@ default = [
     "eeprom",
     "watchdog",
     "power",
-    "pin-ownership",
 ]
 
 atmega328p = ["uvi-core/atmega328p", "uvi-hal/atmega328p", "uvi-macros/atmega328p"]

@@ -11,7 +11,8 @@ All notable changes to this project are documented here. The format follows
 - `uvi` facade, `uvi-core`, `uvi-hal`, `uvi-macros`, and `uvi-build` crates.
 - Support for the ATmega328P/328PB, ATmega2560, ATmega32U4/16U4,
   ATmega32U2/16U2, ATmega1284P, and ATtiny85/84/88.
-- GPIO with exclusive pin ownership and compile-time `pin!`/`pins!` helpers.
+- GPIO with move-only pins, compile-time `pin!`/`pins!` helpers, and an optional
+  `pin-ownership` runtime registry.
 - UART, SPI, I2C, ADC, PWM, EEPROM, flash, watchdog, power, clock, and timer
   drivers.
 - PID, filters, ramping, buttons, encoders, steppers, tone, and servo helpers.

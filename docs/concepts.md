@@ -12,17 +12,19 @@ uvi -> uvi-macros
 - `uvi-hal` contains low-level register operations. Its APIs use plain integers,
   booleans, and small handles. It performs no ownership policy.
 - `uvi-core` contains the public high-level types. It validates arguments,
-  enforces pin ownership, converts typed units, and maps hardware status to
-  `Error`.
+  enforces the optional pin-ownership registry, converts typed units, and maps
+  hardware status to `Error`.
 - `uvi` selects an MCU, forwards features, and re-exports the API.
 - `uvi-macros` generates entry points, interrupt bindings, and compile-time
   diagnostics.
 
 ## Ownership
 
-A `Pin` is move-only. Claiming a pin records it in a compact bitmap; dropping
-the handle releases it. Drivers take their pins by value, so a pin remains
-claimed for the driver's lifetime.
+A `Pin` is move-only, and drivers take their pins by value, so a pin stays with
+the driver for its lifetime. The optional `pin-ownership` feature adds a compact
+runtime bitmap: claiming records the pin, dropping releases it, and a second
+claim returns `Error::PinInUse`. It is off by default; enable it when drivers and
+raw pins may address the same pad.
 
 ```rust
 use uvi::{Mode, Pin};
@@ -32,8 +34,8 @@ led.high();
 ```
 
 Use `pin!(13, Mode::Output)` when the number is a constant and an invalid pin
-should be a compile error. The macro panics only if the pin is already owned at
-run time.
+should be a compile error. With `pin-ownership` enabled, the macro also panics
+at run time if the pin is already owned.
 
 ## Errors
 
@@ -74,5 +76,5 @@ Drivers use `avr_device` register blocks. The PAC is re-exported as
 let port = unsafe { &*uvi::pac::PORTB::ptr() };
 ```
 
-This is an escape hatch; bypassing the high-level API also bypasses its
-ownership checks.
+This is an escape hatch; bypassing the high-level API also bypasses the optional
+pin-ownership registry.

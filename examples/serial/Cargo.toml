@@ -12,7 +12,6 @@ uvi = { path = "../../crates/uvi", default-features = false, features = [
     "delay",
     "timer",
     "uart",
-    "pin-ownership",
 ] }
 
 [features]

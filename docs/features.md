@@ -53,21 +53,21 @@ selected feature; see [Installation](install.md).
 | `stepper`         | no      | `Stepper`, `StepDir`                           |
 | `tone`            | no      | `Tone`, `Note`, `midi`                         |
 | `servo`           | no      | `Servo`                                        |
-| `pin-ownership`   | yes     | `Pin::new` claims the pin                      |
+| `pin-ownership`   | no      | optional runtime pin registry                  |
 | `uart-buffers-32` | no      | 32-byte UART buffers                           |
 
 The default set is intentionally minimal: `gpio`, `delay`, `clock`, `pwm`,
-`eeprom`, `watchdog`, `power`, and `pin-ownership`. The control helpers,
-`pid`, `filter`, `ramp`, `button`, `encoder`, `stepper`, `tone`, and `servo`,
-are opt-in. Unused drivers contribute no firmware because LTO removes
-them, but opting in keeps the documented surface and build times small.
+`eeprom`, `watchdog`, and `power`. The control helpers, `pid`, `filter`,
+`ramp`, `button`, `encoder`, `stepper`, `tone`, and `servo`, are opt-in. Unused
+drivers contribute no firmware because LTO removes them, but opting in keeps the
+documented surface and build times small.
 
 `timer` is opt-in because it reserves Timer0 as the millisecond time base.
 `flash` is opt-in because writes and erases are unsafe and require boot-section
 execution. `servo` is opt-in because it reserves Timer1 and is unavailable on the
-ATtiny85. `pin-ownership` can be disabled to remove the pin bitmap, `Drop`
-implementation and `PinInUse` checks. `uart-buffers-32` doubles the UART
-buffers.
+ATtiny85. `pin-ownership` is opt-in; it adds the pin bitmap, `Drop`
+implementation, and `PinInUse` checks. Enable it when a driver and a raw `Pin`
+may address the same pad. `uart-buffers-32` doubles the UART buffers.
 
 `HwTimer` is part of `timer`. On the ATtiny85 its counter is the 8-bit Timer1,
 so `count()` stays in `0..=255`; on the other parts it is a 16-bit counter.
@@ -83,8 +83,9 @@ scheduling primitives.
 These features are available on all ten MCUs:
 
 `gpio`, `delay`, `clock`, `timer`, `pwm`, `eeprom`, `flash`, `watchdog`,
-`power`, `pid`, `filter`, `ramp`, `button`, `encoder`, `stepper`, and `tone`. The default set is the universal subset listed above; the helpers are
-opt-in but still portable.
+`power`, `pin-ownership`, `pid`, `filter`, `ramp`, `button`, `encoder`,
+`stepper`, and `tone`. The default set is the universal subset listed above; the
+helpers and the runtime pin registry are opt-in but still portable.
 
 The remaining features are restricted:
 

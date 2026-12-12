@@ -21,8 +21,10 @@ let led = pin!(13, Mode::Output);
 
 ## Description
 
-`Pin` represents exclusive ownership of one board pin. It is move-only and
-records its mode. Dropping the handle releases the pin for reuse.
+`Pin` is a move-only handle to one board pin. It records its mode. With the
+optional `pin-ownership` feature, `uvi-core` also records the claim in a bitmap;
+dropping the handle releases it. Without the feature, `Pin` is still move-only,
+but two handles can address the same pad if firmware constructs them twice.
 
 The high-level driver is in `uvi-core::gpio`; raw register operations are in
 `uvi-hal::gpio`. The facade re-exports `Pin` and `Mode`.
@@ -92,11 +94,12 @@ number, and the last applied mode.
 `Pin::new` returns:
 
 - `Error::InvalidPin` for an unknown board pin;
-- `Error::PinInUse` if the pin is already owned;
+- `Error::PinInUse` if the pin is already owned and `pin-ownership` is enabled;
 - `Error::UnsupportedMode` if the mode is unavailable.
 
 `Pin::mode` returns `Error::UnsupportedMode` and leaves the previous mode
-active. `Pin::new` releases the temporary claim when construction fails.
+active. With `pin-ownership`, `Pin::new` releases the temporary claim when
+construction fails.
 
 ## Pin macro
 
@@ -107,9 +110,9 @@ let led = pin!(13, Mode::Output);
 ```
 
 The number must be a constant expression. An invalid number is a compile error.
-The macro expands to `StaticPin::<N>::claim` and panics only if the pin is
-already owned at run time. Use `StaticPin::claim` or `Pin::new` when a fallible
-path is required.
+The macro expands to `StaticPin::<N>::claim`; with `pin-ownership` enabled it
+also panics if the pin is already owned at run time. Use `StaticPin::claim` or
+`Pin::new` when a fallible path is required.
 
 Multiple pins can be claimed at once with `pins!`. The result is a tuple because
 each pin has its own type:
@@ -267,8 +270,8 @@ led.toggle();
 
 The fallible form is `StaticPin::<13>::claim(Mode::Output)?` when the pin may
 already be owned. On extended ports (for example `PORTH` on the ATmega2560), the
-normal pin path is used. `StaticPin` still follows the ownership rules and can
-be converted back with `into_pin()`.
+normal pin path is used. `StaticPin` follows the same ownership rules when
+`pin-ownership` is enabled and can be converted back with `into_pin()`.
 
 ## Ownership
 
@@ -276,13 +279,14 @@ be converted back with `into_pin()`.
 let uart = Uart::new(0, tx, rx, 115_200.baud())?;
 ```
 
-Drivers take pins by value, so they remain claimed until the driver is dropped.
-A second `Pin::new` for the same number returns `Error::PinInUse`.
+Drivers take pins by value, so a pin stays with the driver until it is dropped.
 
-The `pin-ownership` feature is enabled by default. Disabling it removes the
-ownership bitmap, the `Drop` implementation and the `PinInUse` check, which
-saves flash and RAM for firmware where pins are never claimed twice. Do not
-disable it when a driver and a raw `Pin` may address the same pads.
+The `pin-ownership` feature is opt-in. It adds the ownership bitmap, the `Drop`
+implementation, and the `PinInUse` check, so a second `Pin::new` for the same
+number fails instead of silently aliasing. This is useful when a driver and a
+raw `Pin` may address the same pad. Leave it disabled when pins are never
+claimed twice and the bitmap, critical section, and `Drop` overhead are not
+wanted.
 
 ## Escape hatch
 
@@ -293,7 +297,8 @@ let port = unsafe { &*uvi::pac::PORTB::ptr() };
 let value = port.portb().read().bits();
 ```
 
-Direct register access is unsafe and bypasses ownership checks.
+Direct register access is unsafe and bypasses the optional pin-ownership
+registry.
 
 `Pin::write_unchecked` is the same escape hatch for a single pin. It skips the
 critical section and does not change the pin mode, so configure it as an output

@@ -13,14 +13,14 @@ and ATtiny85/84/88. It is `no_std`, allocation-free, and uses direct registers.
 
 ## Workspace
 
-| Path            | Role                                             |
-| --------------- | ------------------------------------------------ |
-| `crates/uvi`    | Public facade, MCU selection, feature forwarding |
-| `crates/core`   | High-level API, units, errors, ownership         |
-| `crates/hal`    | Low-level register operations                    |
-| `crates/macros` | Entry-point and interrupt procedural macros      |
-| `crates/build`  | Build-time MCU checks (`uvi-build`, host only)   |
-| `examples/`     | Standalone firmware examples                     |
+| Path            | Role                                              |
+| --------------- | ------------------------------------------------- |
+| `crates/uvi`    | Public facade, MCU selection, feature forwarding  |
+| `crates/core`   | High-level API, units, errors, optional ownership |
+| `crates/hal`    | Low-level register operations                     |
+| `crates/macros` | Entry-point and interrupt procedural macros       |
+| `crates/build`  | Build-time MCU checks (`uvi-build`, host only)    |
+| `examples/`     | Standalone firmware examples                      |
 
 ## Commands
 
@@ -50,7 +50,8 @@ cd examples/serial && cargo build --release
 
 - Keep the dependency direction `uvi -> uvi-core -> uvi-hal`.
 - `uvi-hal` performs raw register access with plain integers and handles.
-- `uvi-core` owns validation, units, errors, pin ownership, and policies.
+- `uvi-core` owns validation, units, errors, the optional pin registry, and
+  policies.
 - Keep feature names identical to module names.
 - Exactly one MCU feature is selected for AVR firmware.
 - Prefer `avr-device` register blocks and fixed PAC pointer constants.

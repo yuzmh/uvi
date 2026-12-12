@@ -37,9 +37,9 @@ embedded families can be added without changing the public API.
 
 - No heap, `alloc`, background executor, or dynamic dispatch.
 - Low-level register access isolated in `uvi-hal`.
-- Ownership, validation, units, and errors isolated in `uvi-core`.
+- Validation, units, errors, and optional pin ownership isolated in `uvi-core`.
 - Compile-time configuration and static dispatch.
-- Exclusive pin and peripheral ownership.
+- Move-only pins, optional pin ownership, and exclusive peripheral ownership.
 - Small code and data footprints; unused drivers contribute no firmware.
 
 ## A first program

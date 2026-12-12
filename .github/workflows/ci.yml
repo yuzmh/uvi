@@ -17,8 +17,8 @@ jobs:
     name: Host
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: Swatinem/rust-cache@v2
+      - uses: actions/checkout@v7.0.1
+      - uses: Swatinem/rust-cache@v2.9.3
       - run: cargo fmt --all -- --check
       - run: cargo clippy --workspace --all-targets --all-features -- -D warnings -W clippy::pedantic -W clippy::nursery
       - run: cargo test --workspace --all-features
@@ -34,27 +34,27 @@ jobs:
           - mcu: atmega328p
             features: gpio,delay,clock,timer,uart,spi,i2c,adc,pwm,eeprom,flash,watchdog,power,pin-ownership,pid,filter,ramp,button,encoder,stepper,tone,servo
           - mcu: atmega328pb
-            features: gpio,delay,clock,timer,uart,spi,i2c,adc,pwm,eeprom,flash,watchdog,power,pin-ownership,pid,filter,ramp,button,encoder,stepper,tone,servo
+            features: gpio,delay,clock,timer,uart,spi,i2c,adc,pwm,eeprom,flash,watchdog,power,pid,filter,ramp,button,encoder,stepper,tone,servo
           - mcu: atmega2560
-            features: gpio,delay,clock,timer,uart,spi,i2c,adc,pwm,eeprom,flash,watchdog,power,pin-ownership,pid,filter,ramp,button,encoder,stepper,tone,servo
+            features: gpio,delay,clock,timer,uart,spi,i2c,adc,pwm,eeprom,flash,watchdog,power,pid,filter,ramp,button,encoder,stepper,tone,servo
           - mcu: atmega32u4
-            features: gpio,delay,clock,timer,uart,spi,i2c,adc,pwm,eeprom,flash,watchdog,power,pin-ownership,pid,filter,ramp,button,encoder,stepper,tone,servo
+            features: gpio,delay,clock,timer,uart,spi,i2c,adc,pwm,eeprom,flash,watchdog,power,pid,filter,ramp,button,encoder,stepper,tone,servo
           - mcu: atmega16u4
-            features: gpio,delay,clock,timer,uart,spi,i2c,adc,pwm,eeprom,flash,watchdog,power,pin-ownership,pid,filter,ramp,button,encoder,stepper,tone,servo
+            features: gpio,delay,clock,timer,uart,spi,i2c,adc,pwm,eeprom,flash,watchdog,power,pid,filter,ramp,button,encoder,stepper,tone,servo
           - mcu: atmega1284p
-            features: gpio,delay,clock,timer,uart,spi,i2c,adc,pwm,eeprom,flash,watchdog,power,pin-ownership,pid,filter,ramp,button,encoder,stepper,tone,servo
+            features: gpio,delay,clock,timer,uart,spi,i2c,adc,pwm,eeprom,flash,watchdog,power,pid,filter,ramp,button,encoder,stepper,tone,servo
           - mcu: atmega32u2
-            features: gpio,delay,clock,timer,uart,spi,pwm,eeprom,flash,watchdog,power,pin-ownership,pid,filter,ramp,button,encoder,stepper,tone,servo
+            features: gpio,delay,clock,timer,uart,spi,pwm,eeprom,flash,watchdog,power,pid,filter,ramp,button,encoder,stepper,tone,servo
           - mcu: attiny88
-            features: gpio,delay,clock,timer,adc,pwm,eeprom,flash,watchdog,power,pin-ownership,pid,filter,ramp,button,encoder,stepper,tone
+            features: gpio,delay,clock,timer,adc,pwm,eeprom,flash,watchdog,power,pid,filter,ramp,button,encoder,stepper,tone
           - mcu: attiny84
-            features: gpio,delay,clock,timer,adc,pwm,eeprom,flash,watchdog,power,pin-ownership,pid,filter,ramp,button,encoder,stepper,tone
+            features: gpio,delay,clock,timer,adc,pwm,eeprom,flash,watchdog,power,pid,filter,ramp,button,encoder,stepper,tone
           - mcu: attiny85
-            features: gpio,delay,clock,timer,adc,pwm,eeprom,flash,watchdog,power,pin-ownership,pid,filter,ramp,button,encoder,stepper,tone
+            features: gpio,delay,clock,timer,adc,pwm,eeprom,flash,watchdog,power,pid,filter,ramp,button,encoder,stepper,tone
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7.0.1
       - run: sudo apt-get update && sudo apt-get install -y gcc-avr binutils-avr avr-libc
-      - uses: Swatinem/rust-cache@v2
+      - uses: Swatinem/rust-cache@v2.9.3
       - run: cargo clippy -p uvi --target avr-none --release --no-default-features -F ${{ matrix.mcu }},${{ matrix.features }} -Zbuild-std=core -- -D warnings -W clippy::pedantic -W clippy::nursery
         env:
           RUSTFLAGS: -C target-cpu=${{ matrix.mcu }}
@@ -63,9 +63,9 @@ jobs:
     name: Examples
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7.0.1
       - run: sudo apt-get update && sudo apt-get install -y gcc-avr binutils-avr avr-libc
-      - uses: Swatinem/rust-cache@v2
+      - uses: Swatinem/rust-cache@v2.9.3
       - run: cargo fmt --manifest-path examples/blink/Cargo.toml -- --check
       - run: cargo fmt --manifest-path examples/serial/Cargo.toml -- --check
       - name: Build blink for ATmega328P
@@ -84,8 +84,8 @@ jobs:
     name: Package
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: Swatinem/rust-cache@v2
+      - uses: actions/checkout@v7.0.1
+      - uses: Swatinem/rust-cache@v2.9.3
       - run: cargo package --workspace --no-verify
       - run: cargo package -p uvi-build
 
@@ -93,7 +93,10 @@ jobs:
     name: Docs
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - run: pip install mkdocs
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version: "3.x"
+      - run: pip install mkdocs==1.6.1
       - run: mkdocs build --strict
-      - run: npx --yes prettier@3.4.2 --check README.md "docs/**/*.md"
+      - run: npx --yes prettier@3.10.2 --check README.md "docs/**/*.md"
