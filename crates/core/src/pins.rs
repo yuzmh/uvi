@@ -83,12 +83,11 @@ macro_rules! pwm {
     }};
 }
 
-/// Creates a [`Uart`](crate::uart::Uart), claims its standard pins, and uses
-/// the supplied [buffers](crate::uart::UartBuffers).
+/// Creates a [`Uart`](crate::uart::Uart) and claims its standard pins.
 #[cfg(feature = "uart")]
 #[macro_export]
 macro_rules! uart {
-    ($id:expr, $baud:expr, $buffers:expr) => {{
+    ($id:expr, $baud:expr) => {{
         const _: () = assert!(
             $crate::pins::valid_uart($id),
             "uvi: UART id does not exist on the selected MCU"
@@ -98,7 +97,7 @@ macro_rules! uart {
         let tx = $crate::pin!(PINS.0, $crate::gpio::Mode::Input);
         let rx = $crate::pin!(PINS.1, $crate::gpio::Mode::Input);
 
-        match $crate::uart::Uart::new($id, tx, rx, $baud, $buffers) {
+        match $crate::uart::Uart::new($id, tx, rx, $baud) {
             ::core::result::Result::Ok(uart) => uart,
             ::core::result::Result::Err(_) => ::core::panic!(),
         }

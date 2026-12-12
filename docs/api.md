@@ -10,7 +10,7 @@ use uvi::{
     OutputPin, Percent, Peripheral, Pid, Pin, PinOps, Power, Pwm, Ramp, Result,
     Servo,
     SERVO_CHANNELS, SleepMode, Spi, SpiMode, StaticPin, StepDir, Stepper, Time,
-    Timer, Tone, Units, Uart, UartBuffers, Voltage, Watchdog, midi,
+    Timer, Tone, Units, Uart, Voltage, Watchdog, midi,
 };
 ```
 
@@ -18,7 +18,7 @@ Macros:
 
 ```rust
 use uvi::{
-    adc, i2c, irq, main, pin, pins, pwm, ram, setup, spi, trap, update, uart, uart_buffers,
+    adc, i2c, irq, main, pin, pins, pwm, ram, setup, spi, trap, update, uart,
 };
 ```
 
@@ -36,7 +36,7 @@ use uvi::{irq, pac};
 | `delay`                                           | `uvi_core::delay`    |
 | `Clock`                                           | `uvi_core::clock`    |
 | `Instant`, `Timer`, `HwTimer`                     | `uvi_core::timer`    |
-| `Uart<N>`, `UartBuffers<N>`                       | `uvi_core::uart`     |
+| `Uart<N>`                                         | `uvi_core::uart`     |
 | `StaticPin`                                       | `uvi_core::gpio`     |
 | `Spi`, `SpiMode`                                  | `uvi_core::spi`      |
 | `I2c`                                             | `uvi_core::i2c`      |
@@ -84,30 +84,30 @@ use uvi::{irq, pac};
 
 ## Feature map
 
-| Feature         | Enables                                                   |
-| --------------- | --------------------------------------------------------- |
-| `gpio`          | `Pin`, `StaticPin`, `InputPin`, `OutputPin`, `Mode`       |
-| `delay`         | `delay`                                                   |
-| `clock`         | `Clock`                                                   |
-| `timer`         | `Instant`, `Timer`, `HwTimer` (8-bit on ATtiny85)         |
-| `uart`          | `Uart<N>`, `UartBuffers`, `uart_buffers!`, implies `gpio` |
-| `spi`           | `Spi`, `SpiMode`, implies `gpio`                          |
-| `i2c`           | `I2c`, implies `gpio`                                     |
-| `adc`           | `Adc`, implies `gpio`                                     |
-| `pwm`           | `Pwm`, implies `gpio`                                     |
-| `eeprom`        | `Eeprom`                                                  |
-| `flash`         | `Flash`                                                   |
-| `watchdog`      | `Watchdog`                                                |
-| `power`         | `Power`, `SleepMode`, `Peripheral`                        |
-| `pid`           | `Pid`                                                     |
-| `filter`        | `Ema`, `MovingAverage`, `Median`, `Hysteresis`            |
-| `ramp`          | `Ramp`                                                    |
-| `button`        | `Button`                                                  |
-| `encoder`       | `Encoder`                                                 |
-| `stepper`       | `Stepper`, `StepDir` (implies `gpio`, `pwm`)              |
-| `tone`          | `Tone`, `midi` (implies `gpio`, `pwm`)                    |
-| `servo`         | `Servo` (implies `gpio`)                                  |
-| `pin-ownership` | Runtime registry that rejects a duplicate pin claim       |
+| Feature         | Enables                                             |
+| --------------- | --------------------------------------------------- |
+| `gpio`          | `Pin`, `StaticPin`, `InputPin`, `OutputPin`, `Mode` |
+| `delay`         | `delay`                                             |
+| `clock`         | `Clock`                                             |
+| `timer`         | `Instant`, `Timer`, `HwTimer` (8-bit on ATtiny85)   |
+| `uart`          | `Uart<N>`, implies `gpio`                           |
+| `spi`           | `Spi`, `SpiMode`, implies `gpio`                    |
+| `i2c`           | `I2c`, implies `gpio`                               |
+| `adc`           | `Adc`, implies `gpio`                               |
+| `pwm`           | `Pwm`, implies `gpio`                               |
+| `eeprom`        | `Eeprom`                                            |
+| `flash`         | `Flash`                                             |
+| `watchdog`      | `Watchdog`                                          |
+| `power`         | `Power`, `SleepMode`, `Peripheral`                  |
+| `pid`           | `Pid`                                               |
+| `filter`        | `Ema`, `MovingAverage`, `Median`, `Hysteresis`      |
+| `ramp`          | `Ramp`                                              |
+| `button`        | `Button`                                            |
+| `encoder`       | `Encoder`                                           |
+| `stepper`       | `Stepper`, `StepDir` (implies `gpio`, `pwm`)        |
+| `tone`          | `Tone`, `midi` (implies `gpio`, `pwm`)              |
+| `servo`         | `Servo` (implies `gpio`)                            |
+| `pin-ownership` | Runtime registry that rejects a duplicate pin claim |
 
 ## MCU features
 

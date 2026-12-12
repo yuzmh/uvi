@@ -3,13 +3,11 @@
 ## Synopsis
 
 ```rust
-use uvi::{Mode, Pin, Units, Uart, uart_buffers};
-
-uart_buffers!(UART0_BUFFERS, 16);
+use uvi::{Mode, Pin, Units, Uart};
 
 let tx = Pin::new(1, Mode::Input)?;
 let rx = Pin::new(0, Mode::Input)?;
-let mut uart = Uart::<16>::new(0, tx, rx, 115_200.baud(), &UART0_BUFFERS)?;
+let mut uart = Uart::new(0, tx, rx, 115_200.baud())?;
 
 uart.write_all(b"hello\r\n")?;
 uart.flush();
@@ -28,45 +26,41 @@ returns as soon as the buffer has room; the data-register-empty interrupt
 drains it in the background. [`Uart::flush`](uart.md) waits until the last
 frame has left the shift register.
 
-The buffer set is supplied by the caller, so an unused USART does not reserve
-RAM:
+The buffer capacity is a const parameter. Supported capacities are 8, 16, 32,
+and 64 bytes; the default is 16:
 
 ```rust
-uart_buffers!(UART0_BUFFERS, 32);
-let uart = Uart::<32>::new(0, tx, rx, 115_200.baud(), &UART0_BUFFERS)?;
+let uart = Uart::<32>::new(0, tx, rx, 115_200.baud())?;
 ```
-
-Supported capacities are 8, 16, 32, and 64 bytes. Each declared buffer set uses
-roughly `3 * N + 5` bytes of static RAM: receive data, receive status, transmit
-data, and the ring indices.
 
 The driver owns the `USART*_RX` and `USART*_UDRE` vectors of the selected
 device. Do not bind them with `#[irq]` while a `Uart` instance exists.
+
+Each capacity set uses roughly `3 * N + 5` bytes of static RAM per enabled USART
+slot: receive data, receive status, transmit data, and the ring indices.
+`UVI_UART_SLOTS` controls how many slots are compiled in (default 1).
 
 ## Types
 
 ```rust
 pub struct Uart<const N: usize = 16> { /* private */ }
-pub struct UartBuffers<const N: usize> { /* private */ }
-
-uart_buffers!(NAME, CAPACITY);
 ```
 
 ## Methods
 
-| Method                                                     | Description                                |
-| ---------------------------------------------------------- | ------------------------------------------ |
-| `Uart::new(id, tx, rx, baud, &BUFFERS) -> Result<Uart<N>>` | Configures a USART and starts reception.   |
-| `baud(Baud) -> Result<()>`                                 | Changes the divisor.                       |
-| `get_baud() -> Baud`                                       | Returns the configured request.            |
-| `capacity() -> usize`                                      | Returns the ring-buffer size.              |
-| `available() -> bool`                                      | True when a received byte is waiting.      |
-| `read() -> Result<u8>`                                     | Blocks until a buffered byte is available. |
-| `try_read() -> Result<u8>`                                 | Non-blocking read.                         |
-| `write(u8) -> Result<()>`                                  | Queues a byte, blocking only when full.    |
-| `try_write(u8) -> Result<()>`                              | Queues a byte or returns `WouldBlock`.     |
-| `write_all(&[u8]) -> Result<()>`                           | Queues every byte.                         |
-| `flush()`                                                  | Waits for the buffer and the last frame.   |
+| Method                                           | Description                                |
+| ------------------------------------------------ | ------------------------------------------ |
+| `Uart::new(id, tx, rx, baud) -> Result<Uart<N>>` | Configures a USART and starts reception.   |
+| `baud(Baud) -> Result<()>`                       | Changes the divisor.                       |
+| `get_baud() -> Baud`                             | Returns the configured request.            |
+| `capacity() -> usize`                            | Returns the ring-buffer size.              |
+| `available() -> bool`                            | True when a received byte is waiting.      |
+| `read() -> Result<u8>`                           | Blocks until a buffered byte is available. |
+| `try_read() -> Result<u8>`                       | Non-blocking read.                         |
+| `write(u8) -> Result<()>`                        | Queues a byte, blocking only when full.    |
+| `try_write(u8) -> Result<()>`                    | Queues a byte or returns `WouldBlock`.     |
+| `write_all(&[u8]) -> Result<()>`                 | Queues every byte.                         |
+| `flush()`                                        | Waits for the buffer and the last frame.   |
 
 ## UART instances and pins
 
@@ -89,9 +83,11 @@ which is addressed as instance 0. On the ATmega328PB, USART1 uses pin 11 (PB3)
 for TX and pin 12 (PB4) for RX. The ATtiny85, ATtiny84, and ATtiny88 have no
 USART and do not provide the `uart` feature.
 
-The pin pair must match the selected id. Unknown ids or mismatched pins return
-`Error::InvalidArgument`. A USART slot and its buffer set can belong to one live
-UART at a time; a second claim returns `Error::Conflict`.
+The pin pair must match the selected id. Unknown ids, disabled slots, or
+mismatched pins return `Error::InvalidArgument`. `UVI_UART_SLOTS` (1–4, default
+
+1. selects how many USART slots are compiled in. A USART slot can belong to one
+   live UART at a time; a second claim returns `Error::Conflict`.
 
 ## Baud rate
 
@@ -122,14 +118,12 @@ already buffered.
 ## Example
 
 ```rust
-use uvi::{Mode, Pin, Units, Uart, uart_buffers};
-
-uart_buffers!(UART0_BUFFERS, 16);
+use uvi::{Mode, Pin, Units, Uart};
 
 fn open_serial() -> uvi::Result<Uart<16>> {
     let tx = Pin::new(1, Mode::Input)?;
     let rx = Pin::new(0, Mode::Input)?;
-    Uart::new(0, tx, rx, 9_600.baud(), &UART0_BUFFERS)
+    Uart::new(0, tx, rx, 9_600.baud())
 }
 
 fn pump(uart: &mut Uart<16>) -> uvi::Result<()> {

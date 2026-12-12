@@ -34,9 +34,7 @@ pub use uvi_core::pwm;
 #[cfg(all(feature = "uart", target_arch = "avr"))]
 pub use uvi_core::uart;
 #[cfg(all(feature = "uart", target_arch = "avr"))]
-pub use uvi_core::uart::{Uart, UartBuffers};
-#[cfg(all(feature = "uart", target_arch = "avr"))]
-pub use uvi_core::uart_buffers;
+pub use uvi_core::uart::Uart;
 
 #[cfg(all(feature = "spi", target_arch = "avr"))]
 pub use uvi_core::spi;

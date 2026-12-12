@@ -69,6 +69,18 @@ UVI_F_CPU=8000000 cargo build --release
 The value is used for delays, baud rates, SPI/I2C frequencies, and timer
 configuration. It must match the actual fused clock.
 
+## UART slots
+
+`UVI_UART_SLOTS` controls how many USART buffer sets are compiled in. The
+default is `1`; values from `1` to `4` are accepted.
+
+```sh
+UVI_UART_SLOTS=2 cargo build --release
+```
+
+Set it only when the firmware uses more than one UART. Disabled slots are
+rejected by `Uart::new` with `Error::InvalidArgument` and consume no RAM.
+
 ## Create a firmware crate
 
 ```sh

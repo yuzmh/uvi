@@ -307,8 +307,7 @@ runtime read-modify-write path.
 ## Ownership
 
 ```rust
-uart_buffers!(UART0_BUFFERS, 16);
-let uart = Uart::new(0, tx, rx, 115_200.baud(), &UART0_BUFFERS)?;
+let uart = Uart::new(0, tx, rx, 115_200.baud())?;
 ```
 
 Drivers take pins by value, so a pin stays with the driver until it is dropped.

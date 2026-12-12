@@ -3,9 +3,7 @@
 
 use core::panic::PanicInfo;
 
-use uvi::{Timer, Uart, Units, setup, uart, uart_buffers, update};
-
-uart_buffers!(UART0_BUFFERS, 32);
+use uvi::{Timer, Uart, Units, setup, uart, update};
 
 struct State {
     uart: Uart<32>,
@@ -15,7 +13,7 @@ struct State {
 #[setup]
 fn setup() -> State {
     State {
-        uart: uart!(0, 115_200.baud(), &UART0_BUFFERS),
+        uart: uart!(0, 115_200.baud()),
         timer: Timer::every(1.s()),
     }
 }

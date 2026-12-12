@@ -36,7 +36,7 @@ selected feature; see [Installation](install.md).
 | `delay`         | yes     | `delay`                                        |
 | `clock`         | yes     | `Clock`                                        |
 | `timer`         | no      | `Instant`, `Timer`, `HwTimer`                  |
-| `uart`          | no      | `Uart<N>`, `UartBuffers`, `uart_buffers!`      |
+| `uart`          | no      | `Uart<N>` (interrupt-driven, buffered)         |
 | `spi`           | no      | `Spi`, `SpiMode`                               |
 | `i2c`           | no      | `I2c`                                          |
 | `adc`           | no      | `Adc`                                          |
@@ -66,8 +66,9 @@ documented surface and build times small.
 execution. `servo` is opt-in because it reserves Timer1 and is unavailable on the
 ATtiny85. `pin-ownership` is opt-in; it adds the pin bitmap, `Drop`
 implementation, and `PinInUse` checks. Enable it when a driver and a raw `Pin`
-may address the same pad. `Uart<N>` uses a caller-declared `UartBuffers<N>`;
-supported capacities are 8, 16, 32, and 64 bytes, defaulting to 16.
+may address the same pad. `Uart<N>` capacities are 8, 16, 32, and 64 bytes,
+defaulting to 16. `UVI_UART_SLOTS` (1–4, default 1) sets how many USART slots
+are compiled into the firmware.
 
 `HwTimer` is part of `timer`. On the ATtiny85 its counter is the 8-bit Timer1,
 so `count()` stays in `0..=255`; on the other parts it is a 16-bit counter.
