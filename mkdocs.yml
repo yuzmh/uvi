@@ -1,6 +1,6 @@
 site_name: una
 site_description: A minimal, direct and fast embedded Rust framework
-site_author: una contributors
+site_author: yuzmh
 repo_url: https://github.com/una-rs/una
 repo_name: una-rs/una
 edit_uri: edit/main/docs/
@@ -59,4 +59,4 @@ markdown_extensions:
       permalink: true
       toc_depth: 3
 
-copyright: Copyright &copy; 2026 una contributors. MIT licensed.
+copyright: Copyright &copy; 2026 yuzmh. MIT licensed.

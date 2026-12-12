@@ -11,7 +11,7 @@ members = [
 version = "0.1.0"
 edition = "2024"
 license = "MIT"
-authors = ["una contributors"]
+authors = ["yuzmh <yuzmh@proton.me>"]
 repository = "https://github.com/una-rs/una"
 rust-version = "1.88"
 
