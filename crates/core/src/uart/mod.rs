@@ -6,219 +6,90 @@
 //! transmit buffer has room, and [`Uart::read`] blocks until a received byte is
 //! available.
 //!
-//! The driver enables the receive-complete interrupt and, while data is
-//! pending, the data-register-empty interrupt. It enables no global state
-//! beyond one ring buffer per USART instance. Baud rates are validated and
-//! converted in this layer; register access lives in the low-level HAL.
+//! The buffer sizes are const parameters. Supported values are 8, 16, 32, and
+//! 64 bytes:
+//!
+//! ```ignore
+//! let uart = Uart::<32, 32>::new(0, tx, rx, 115_200.baud())?;
+//! ```
+//!
+//! The defaults are 16 bytes for both directions. The driver enables the
+//! receive-complete interrupt and, while data is pending, the
+//! data-register-empty interrupt.
 
 use uvi_hal::irq as interrupts;
 use uvi_hal::uart as hal;
 
 mod baud;
+mod bufs;
 mod irq;
+mod pins;
 
 use self::baud::ubrr_value;
+use self::bufs::Buffers;
 
-use crate::gpio::{Mode, Pin};
 use crate::{Baud, Error, Result};
 
-/// Ring-buffer capacity selectable at compile time.
-#[cfg(feature = "uart-buffers-32")]
-const CAPACITY: usize = 32;
+type Handler = fn(u8, u16);
+type HandlerTable = [Option<Handler>; bufs::SLOTS];
 
-/// Ring-buffer capacity selectable at compile time.
-#[cfg(not(feature = "uart-buffers-32"))]
-const CAPACITY: usize = 16;
+/// Receive-complete handler registered for one USART slot.
+static mut RX_HANDLER: HandlerTable = [None; bufs::SLOTS];
 
-/// Capacity of each receive ring buffer in bytes.
-pub const RX_CAPACITY: usize = CAPACITY;
+/// Data-register-empty handler registered for one USART slot.
+static mut TX_HANDLER: HandlerTable = [None; bufs::SLOTS];
 
-/// Capacity of each transmit ring buffer in bytes.
-pub const TX_CAPACITY: usize = CAPACITY;
-
-/// Mask for the power-of-two ring buffers.
-const MASK: u8 = if RX_CAPACITY == 16 { 0x0F } else { 0x1F };
-
-/// Number of USART instances on the selected MCU.
-const SLOTS: usize = uvi_hal::uart::count() as usize;
-
-/// Receive write index, one per instance.
-static mut RX_HEAD: [u8; SLOTS] = [0; SLOTS];
-
-/// Receive read index, one per instance.
-static mut RX_TAIL: [u8; SLOTS] = [0; SLOTS];
-
-/// Set when a byte arrived with a full receive buffer.
-static mut RX_OVERFLOW: [bool; SLOTS] = [false; SLOTS];
-
-/// Received bytes.
-static mut RX_DATA: [[u8; RX_CAPACITY]; SLOTS] = [[0; RX_CAPACITY]; SLOTS];
-
-/// Status byte captured with each received byte.
-static mut RX_STATUS: [[u8; RX_CAPACITY]; SLOTS] = [[0; RX_CAPACITY]; SLOTS];
-
-/// Transmit write index, one per instance.
-static mut TX_HEAD: [u8; SLOTS] = [0; SLOTS];
-
-/// Transmit read index, one per instance.
-static mut TX_TAIL: [u8; SLOTS] = [0; SLOTS];
-
-/// Queued transmit bytes.
-static mut TX_DATA: [[u8; TX_CAPACITY]; SLOTS] = [[0; TX_CAPACITY]; SLOTS];
-
-/// Returns the instance slot, saturating unknown ids to zero.
-#[inline]
-fn slot(id: u8) -> usize {
-    let index = usize::from(id);
-
-    if index < SLOTS { index } else { 0 }
-}
-
-/// Pushes one received frame, dropping it and setting the overflow flag when
-/// the buffer is full.
-///
-/// # Safety
-///
-/// Runs from the receive interrupt or inside an interrupt-free section.
-#[inline]
-unsafe fn rx_push(id: u8, byte: u8, status: u8) {
-    let index = slot(id);
-    // SAFETY: index is in range and access is serialised by the interrupts.
-    unsafe {
-        let head = (*core::ptr::addr_of_mut!(RX_HEAD))[index];
-        let next = (head + 1) & MASK;
-
-        if next == (*core::ptr::addr_of_mut!(RX_TAIL))[index] {
-            (*core::ptr::addr_of_mut!(RX_OVERFLOW))[index] = true;
-            return;
-        }
-
-        (*core::ptr::addr_of_mut!(RX_DATA))[index][usize::from(head)] = byte;
-        (*core::ptr::addr_of_mut!(RX_STATUS))[index][usize::from(head)] = status;
-        (*core::ptr::addr_of_mut!(RX_HEAD))[index] = next;
-    }
-}
-
-/// Pops one received frame.
-///
-/// # Safety
-///
-/// Runs inside an interrupt-free section.
-#[inline]
-unsafe fn rx_pop(id: u8) -> Option<(u8, u8)> {
-    let index = slot(id);
-
-    // SAFETY: index is in range and access is serialised by the interrupts.
-    unsafe {
-        let tail = (*core::ptr::addr_of_mut!(RX_TAIL))[index];
-        let head = (*core::ptr::addr_of_mut!(RX_HEAD))[index];
-
-        if head == tail {
-            return None;
-        }
-
-        let byte = (*core::ptr::addr_of_mut!(RX_DATA))[index][usize::from(tail)];
-        let status = (*core::ptr::addr_of_mut!(RX_STATUS))[index][usize::from(tail)];
-        (*core::ptr::addr_of_mut!(RX_TAIL))[index] = (tail + 1) & MASK;
-
-        Some((byte, status))
-    }
-}
-
-/// Pushes one byte into the transmit buffer.
-///
-/// # Safety
-///
-/// Runs inside an interrupt-free section.
-#[inline]
-unsafe fn tx_push(id: u8, byte: u8) -> bool {
-    let index = slot(id);
-
-    // SAFETY: index is in range and access is serialised by the interrupts.
-    unsafe {
-        let head = (*core::ptr::addr_of_mut!(TX_HEAD))[index];
-        let next = (head + 1) & MASK;
-
-        if next == (*core::ptr::addr_of_mut!(TX_TAIL))[index] {
-            return false;
-        }
-
-        (*core::ptr::addr_of_mut!(TX_DATA))[index][usize::from(head)] = byte;
-        (*core::ptr::addr_of_mut!(TX_HEAD))[index] = next;
-
-        true
-    }
-}
-
-/// Pops one transmit byte.
-///
-/// # Safety
-///
-/// Runs from the transmit interrupt or inside an interrupt-free section.
-#[inline]
-unsafe fn tx_pop(id: u8) -> Option<u8> {
-    let index = slot(id);
-
-    // SAFETY: index is in range and access is serialised by the interrupts.
-    unsafe {
-        let tail = (*core::ptr::addr_of_mut!(TX_TAIL))[index];
-        let head = (*core::ptr::addr_of_mut!(TX_HEAD))[index];
-
-        if head == tail {
-            return None;
-        }
-
-        let byte = (*core::ptr::addr_of_mut!(TX_DATA))[index][usize::from(tail)];
-        (*core::ptr::addr_of_mut!(TX_TAIL))[index] = (tail + 1) & MASK;
-
-        Some(byte)
-    }
-}
-
-/// Returns `true` when the transmit buffer is empty.
-///
-/// # Safety
-///
-/// Runs inside an interrupt-free section.
-#[inline]
-unsafe fn tx_empty(id: u8) -> bool {
-    let index = slot(id);
-    // SAFETY: index is in range and access is serialised by the interrupts.
-    unsafe {
-        (*core::ptr::addr_of_mut!(TX_HEAD))[index] == (*core::ptr::addr_of_mut!(TX_TAIL))[index]
-    }
-}
-
-/// Resets both buffers of an instance.
-fn reset(id: u8) {
-    let index = slot(id);
+/// Registers the buffer handlers of one instance.
+fn set_handlers<B: Buffers>(id: u8) {
+    let index = bufs::slot(id);
 
     interrupts::free(|| {
-        // SAFETY: index is in range and no interrupt can observe a partial
-        // reset.
+        // SAFETY: the handler table is only written with interrupts disabled
+        // and the slot is in range.
         unsafe {
-            (*core::ptr::addr_of_mut!(RX_HEAD))[index] = 0;
-            (*core::ptr::addr_of_mut!(RX_TAIL))[index] = 0;
-            (*core::ptr::addr_of_mut!(RX_OVERFLOW))[index] = false;
-            (*core::ptr::addr_of_mut!(TX_HEAD))[index] = 0;
-            (*core::ptr::addr_of_mut!(TX_TAIL))[index] = 0;
+            (*core::ptr::addr_of_mut!(RX_HANDLER))[index] = Some(B::rx_isr);
+            (*core::ptr::addr_of_mut!(TX_HANDLER))[index] = Some(B::tx_isr);
         }
     });
 }
 
-/// Receive-complete interrupt body.
+/// Clears the handlers of one instance.
+fn clear_handlers(id: u8) {
+    let index = bufs::slot(id);
+
+    interrupts::free(|| {
+        // SAFETY: the handler table is only written with interrupts disabled
+        // and the slot is in range.
+        unsafe {
+            (*core::ptr::addr_of_mut!(RX_HANDLER))[index] = None;
+            (*core::ptr::addr_of_mut!(TX_HANDLER))[index] = None;
+        }
+    });
+}
+
+/// Receive-complete interrupt entry point.
 pub(crate) fn rx_isr(id: u8, base: u16) {
-    if let Some((byte, status)) = hal::read_frame_now(base) {
-        // SAFETY: the interrupt handler is the only concurrent writer.
-        unsafe { rx_push(id, byte, status) };
+    let index = bufs::slot(id);
+
+    // SAFETY: the table is only read from the interrupt and written with
+    // interrupts disabled for this slot.
+    let handler = unsafe { (*core::ptr::addr_of_mut!(RX_HANDLER))[index] };
+
+    if let Some(handler) = handler {
+        handler(id, base);
     }
 }
 
-/// Data-register-empty interrupt body.
+/// Data-register-empty interrupt entry point.
 pub(crate) fn tx_isr(id: u8, base: u16) {
-    match unsafe { tx_pop(id) } {
-        Some(byte) => hal::write_now(base, byte),
-        None => hal::enable_tx_interrupt(base, false),
+    let index = bufs::slot(id);
+
+    // SAFETY: the table is only read from the interrupt and written with
+    // interrupts disabled for this slot.
+    let handler = unsafe { (*core::ptr::addr_of_mut!(TX_HANDLER))[index] };
+
+    if let Some(handler) = handler {
+        handler(id, base);
     }
 }
 
@@ -240,14 +111,21 @@ const fn frame_result(byte: u8, status: u8) -> Result<u8> {
 }
 
 /// A USART configured for 8N1 asynchronous communication.
-pub struct Uart {
+///
+/// `RX` and `TX` are the receive and transmit buffer capacities. Supported
+/// values are 8, 16, 32, and 64 bytes. The defaults are 16 bytes.
+pub struct Uart<const RX: usize = 16, const TX: usize = 16> {
     id: u8,
     base: u16,
-    _pins: (Pin, Pin),
+    _pins: pins::Pins,
     baud: Baud,
+    reset: fn(u8),
 }
 
-impl Uart {
+impl<const RX: usize, const TX: usize> Uart<RX, TX>
+where
+    Self: Buffers,
+{
     /// Creates a buffered USART instance.
     ///
     /// `tx` and `rx` must match the board pin numbers of the selected USART.
@@ -260,33 +138,30 @@ impl Uart {
     /// pair that does not match the id, [`Error::InvalidBaud`] when the baud
     /// rate cannot be represented, and any error reported while configuring
     /// the pins.
-    pub fn new(id: u8, tx: impl Into<Pin>, rx: impl Into<Pin>, baud: Baud) -> Result<Self> {
-        let mut tx = tx.into();
-        let mut rx = rx.into();
-        let (tx_number, rx_number) = hal::pins(id).ok_or(Error::InvalidArgument)?;
-
-        if tx.number() != tx_number || rx.number() != rx_number {
-            return Err(Error::InvalidArgument);
-        }
-
+    pub fn new(
+        id: u8,
+        tx: impl Into<crate::gpio::Pin>,
+        rx: impl Into<crate::gpio::Pin>,
+        baud: Baud,
+    ) -> Result<Self> {
+        let pins = pins::Pins::new(id, tx, rx)?;
         let ubrr = ubrr_value(baud)?;
         let base = hal::base(id).ok_or(Error::InvalidArgument)?;
-
-        tx.mode(Mode::Output)?;
-        rx.mode(Mode::Input)?;
 
         if !hal::init(base, ubrr) {
             return Err(Error::InvalidArgument);
         }
 
-        reset(id);
+        <Self as Buffers>::reset(id);
+        set_handlers::<Self>(id);
         hal::enable_rx_interrupt(base, true);
 
         Ok(Self {
             id,
             base,
-            _pins: (tx, rx),
+            _pins: pins,
             baud,
+            reset: <Self as Buffers>::reset,
         })
     }
 
@@ -317,29 +192,22 @@ impl Uart {
         self.baud
     }
 
-    /// Returns the capacity of the receive buffer in bytes.
+    /// Returns the receive buffer capacity in bytes.
     #[must_use]
     pub const fn rx_capacity(&self) -> usize {
-        RX_CAPACITY
+        <Self as Buffers>::RX_CAP
     }
 
-    /// Returns the capacity of the transmit buffer in bytes.
+    /// Returns the transmit buffer capacity in bytes.
     #[must_use]
     pub const fn tx_capacity(&self) -> usize {
-        TX_CAPACITY
+        <Self as Buffers>::TX_CAP
     }
 
     /// Returns `true` when a received byte is waiting.
     #[must_use]
     pub fn available(&self) -> bool {
-        let index = slot(self.id);
-
-        // SAFETY: both indices are single bytes, so each load is atomic. The
-        // producer only advances `RX_HEAD`, which makes a stale read
-        // conservative.
-        unsafe {
-            (*core::ptr::addr_of_mut!(RX_HEAD))[index] != (*core::ptr::addr_of_mut!(RX_TAIL))[index]
-        }
+        <Self as Buffers>::available(self.id)
     }
 
     /// Blocks until a byte has been received.
@@ -370,15 +238,11 @@ impl Uart {
     pub fn try_read(&mut self) -> Result<u8> {
         let id = self.id;
         let frame = interrupts::free(|| {
-            // SAFETY: interrupts are disabled and the index is in range.
-            unsafe {
-                if (*core::ptr::addr_of_mut!(RX_OVERFLOW))[slot(id)] {
-                    (*core::ptr::addr_of_mut!(RX_OVERFLOW))[slot(id)] = false;
-                    return Err(Error::Overrun);
-                }
-
-                rx_pop(id).ok_or(Error::WouldBlock)
+            if <Self as Buffers>::take_overrun(id) {
+                return Err(Error::Overrun);
             }
+
+            <Self as Buffers>::rx_pop(id).ok_or(Error::WouldBlock)
         })?;
 
         frame_result(frame.0, frame.1)
@@ -415,16 +279,12 @@ impl Uart {
         // Fast path: nothing is queued and the hardware can take the byte
         // immediately. This avoids a critical section and one interrupt for
         // the common single-byte case.
-        // SAFETY: `tx_empty` only reads single-byte indices.
-        if unsafe { tx_empty(id) } && hal::tx_ready(base) {
+        if <Self as Buffers>::tx_empty(id) && hal::tx_ready(base) {
             hal::write_now(base, byte);
             return Ok(());
         }
 
-        let queued = interrupts::free(|| {
-            // SAFETY: interrupts are disabled and the index is in range.
-            unsafe { tx_push(id, byte) }
-        });
+        let queued = interrupts::free(|| <Self as Buffers>::tx_push(id, byte));
 
         if queued {
             hal::enable_tx_interrupt(base, true);
@@ -452,9 +312,7 @@ impl Uart {
     pub fn flush(&mut self) {
         let id = self.id;
 
-        // SAFETY: the head is stable while `flush` runs and the tail only
-        // advances, so polling both single-byte indices is safe.
-        while !unsafe { tx_empty(id) } {
+        while !<Self as Buffers>::tx_empty(id) {
             core::hint::spin_loop();
         }
 
@@ -462,11 +320,12 @@ impl Uart {
     }
 }
 
-impl Drop for Uart {
+impl<const RX: usize, const TX: usize> Drop for Uart<RX, TX> {
     fn drop(&mut self) {
         hal::enable_rx_interrupt(self.base, false);
         hal::enable_tx_interrupt(self.base, false);
         hal::disable(self.base);
-        reset(self.id);
+        clear_handlers(self.id);
+        (self.reset)(self.id);
     }
 }

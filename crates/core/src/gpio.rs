@@ -306,12 +306,231 @@ impl Pin {
     pub(crate) const fn hardware(&self) -> gpio::Pin {
         self.hw
     }
+
+    /// Configures the pin as a push-pull output and returns an [`OutputPin`].
+    #[inline]
+    #[must_use]
+    pub fn into_output(mut self) -> OutputPin {
+        self.output();
+        OutputPin { pin: self }
+    }
+
+    /// Configures the pin as a floating input and returns an [`InputPin`].
+    ///
+    /// # Errors
+    ///
+    /// Returns [`Error::UnsupportedMode`] when the input mode cannot be set.
+    #[inline]
+    pub fn into_input(mut self) -> Result<InputPin> {
+        self.mode(Mode::Input)?;
+        Ok(InputPin { pin: self })
+    }
+
+    /// Configures the pin as an input with the internal pull-up and returns an
+    /// [`InputPin`].
+    ///
+    /// # Errors
+    ///
+    /// Returns [`Error::UnsupportedMode`] when the input mode cannot be set.
+    #[inline]
+    pub fn into_input_pullup(mut self) -> Result<InputPin> {
+        self.mode(Mode::InputPullup)?;
+        Ok(InputPin { pin: self })
+    }
 }
 
 #[cfg(feature = "pin-ownership")]
 impl Drop for Pin {
     fn drop(&mut self) {
         release(self.hw.number);
+    }
+}
+
+/// A pin constrained to input mode.
+///
+/// The type prevents accidentally driving an input. Convert it back with
+/// [`InputPin::into_pin`] when another mode is needed.
+#[derive(Debug)]
+pub struct InputPin {
+    pin: Pin,
+}
+
+impl InputPin {
+    /// Configures a pin as a floating input.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`Error::UnsupportedMode`] when the input mode cannot be set.
+    #[inline]
+    pub fn new(pin: impl Into<Pin>) -> Result<Self> {
+        pin.into().into_input()
+    }
+
+    /// Configures a pin as an input with the internal pull-up.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`Error::UnsupportedMode`] when the input mode cannot be set.
+    #[inline]
+    pub fn pullup(pin: impl Into<Pin>) -> Result<Self> {
+        pin.into().into_input_pullup()
+    }
+
+    /// Reads the pin level.
+    #[inline]
+    #[must_use]
+    pub fn read(&self) -> bool {
+        self.pin.read()
+    }
+
+    /// Returns `true` when the pin is high.
+    #[inline]
+    #[must_use]
+    pub fn is_high(&self) -> bool {
+        self.read()
+    }
+
+    /// Returns `true` when the pin is low.
+    #[inline]
+    #[must_use]
+    pub fn is_low(&self) -> bool {
+        !self.read()
+    }
+
+    /// Returns the pin as a push-pull output.
+    #[inline]
+    #[must_use]
+    pub fn into_output(self) -> OutputPin {
+        self.pin.into_output()
+    }
+
+    /// Returns the underlying pin.
+    #[cfg(feature = "pin-ownership")]
+    #[inline]
+    #[must_use]
+    pub fn into_pin(self) -> Pin {
+        self.pin
+    }
+
+    /// Returns the underlying pin.
+    #[cfg(not(feature = "pin-ownership"))]
+    #[inline]
+    #[must_use]
+    pub const fn into_pin(self) -> Pin {
+        self.pin
+    }
+}
+
+impl AsRef<Pin> for InputPin {
+    #[inline]
+    fn as_ref(&self) -> &Pin {
+        &self.pin
+    }
+}
+
+impl From<InputPin> for Pin {
+    #[inline]
+    fn from(pin: InputPin) -> Self {
+        pin.pin
+    }
+}
+
+/// A pin constrained to push-pull output mode.
+///
+/// The type prevents changing the direction accidentally. Convert it back with
+/// [`OutputPin::into_pin`] when another mode is needed.
+#[derive(Debug)]
+pub struct OutputPin {
+    pin: Pin,
+}
+
+impl OutputPin {
+    /// Configures a pin as a push-pull output driven low.
+    #[inline]
+    #[must_use]
+    pub fn new(pin: impl Into<Pin>) -> Self {
+        pin.into().into_output()
+    }
+
+    /// Drives the pin high.
+    #[inline]
+    pub fn high(&mut self) {
+        self.pin.high();
+    }
+
+    /// Drives the pin low.
+    #[inline]
+    pub fn low(&mut self) {
+        self.pin.low();
+    }
+
+    /// Writes a logic level.
+    #[inline]
+    pub fn write(&mut self, high: bool) {
+        self.pin.write(high);
+    }
+
+    /// Inverts the pin.
+    #[inline]
+    pub fn toggle(&mut self) {
+        self.pin.toggle();
+    }
+
+    /// Reads the pin level.
+    #[inline]
+    #[must_use]
+    pub fn read(&self) -> bool {
+        self.pin.read()
+    }
+
+    /// Returns the pin as a floating input.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`Error::UnsupportedMode`] when the input mode cannot be set.
+    #[inline]
+    pub fn into_input(self) -> Result<InputPin> {
+        self.pin.into_input()
+    }
+
+    /// Returns the pin as an input with the internal pull-up.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`Error::UnsupportedMode`] when the input mode cannot be set.
+    #[inline]
+    pub fn into_input_pullup(self) -> Result<InputPin> {
+        self.pin.into_input_pullup()
+    }
+
+    /// Returns the underlying pin.
+    #[cfg(feature = "pin-ownership")]
+    #[inline]
+    #[must_use]
+    pub fn into_pin(self) -> Pin {
+        self.pin
+    }
+
+    /// Returns the underlying pin.
+    #[cfg(not(feature = "pin-ownership"))]
+    #[inline]
+    #[must_use]
+    pub const fn into_pin(self) -> Pin {
+        self.pin
+    }
+}
+
+impl AsRef<Pin> for OutputPin {
+    #[inline]
+    fn as_ref(&self) -> &Pin {
+        &self.pin
+    }
+}
+
+impl From<OutputPin> for Pin {
+    #[inline]
+    fn from(pin: OutputPin) -> Self {
+        pin.pin
     }
 }
 

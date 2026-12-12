@@ -1,0 +1,34 @@
+[advisories]
+version = 2
+yanked = "deny"
+ignore = [
+    { id = "RUSTSEC-2026-0194", reason = "Build-time only: atdf2svd -> svdtools -> quick-xml, not linked into firmware", expiry = "2027-06-30" },
+    { id = "RUSTSEC-2026-0195", reason = "Build-time only: atdf2svd -> svdtools -> quick-xml, not linked into firmware", expiry = "2027-06-30" },
+]
+
+[licenses]
+version = 2
+allow = [
+    "MIT",
+    "Apache-2.0",
+    "BSD-3-Clause",
+    "Zlib",
+    "Unicode-3.0",
+]
+confidence-threshold = 0.8
+
+# atdf2svd is a build-time AVR ATDF/SVD generator; it is not linked into firmware.
+[[licenses.exceptions]]
+name = "atdf2svd"
+allow = ["GPL-3.0-only"]
+
+[bans]
+multiple-versions = "warn"
+wildcards = "deny"
+highlight = "all"
+deny = []
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]

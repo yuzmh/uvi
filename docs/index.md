@@ -39,7 +39,7 @@ embedded families can be added without changing the public API.
 - Low-level register access isolated in `uvi-hal`.
 - Validation, units, errors, and optional pin ownership isolated in `uvi-core`.
 - Compile-time configuration and static dispatch.
-- Move-only pins, optional pin ownership, and exclusive peripheral ownership.
+- Move-only pins, typed input/output pins, optional pin ownership, and exclusive peripheral ownership.
 - Small code and data footprints; unused drivers contribute no firmware.
 
 ## A first program

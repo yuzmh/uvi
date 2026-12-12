@@ -1,5 +1,7 @@
 # Installation
 
+The complete manual is published at <https://yuzmh.github.io/uvi/>.
+
 ## Requirements
 
 - A pinned nightly Rust toolchain with `rust-src`, `rustfmt`, and `clippy`; the

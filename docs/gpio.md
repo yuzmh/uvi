@@ -253,6 +253,30 @@ high-impedance:
 
 `toggle` switches between released and driven-low by reading the direction bit.
 
+## Typed pins
+
+`InputPin` and `OutputPin` encode the direction in the type. They prevent
+driving an input or reading a pin whose direction was changed by mistake:
+
+```rust
+use uvi::{InputPin, OutputPin, pin};
+
+let mut led = OutputPin::new(pin!(13, uvi::Mode::Output));
+let button = InputPin::pullup(pin!(2, uvi::Mode::InputPullup))?;
+
+led.high();
+led.low();
+if button.is_low() {
+    // pressed
+}
+```
+
+`InputPin::new` creates a floating input, `InputPin::pullup` enables the
+internal pull-up, and `OutputPin::new` configures a push-pull output driven low.
+Use `into_pin()` to return to the runtime `Pin`, or `into_input()` /
+`into_output()` to switch direction explicitly. Drivers accept the typed pins
+through `impl Into<Pin>`.
+
 ## Compile-time pins
 
 `pin!` returns a `StaticPin<N>` that carries the board number in its type. On

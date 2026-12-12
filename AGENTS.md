@@ -29,6 +29,7 @@ cargo fmt --all -- --check
 cargo test -p uvi-core
 cargo clippy --workspace --all-targets --all-features -- \
   -D warnings -W clippy::pedantic -W clippy::nursery
+cargo deny --all-features check
 mkdocs build --strict
 ```
 

@@ -30,31 +30,30 @@ selected feature; see [Installation](install.md).
 
 ## Feature set
 
-| Feature           | Default | Public API                                     |
-| ----------------- | ------- | ---------------------------------------------- |
-| `gpio`            | yes     | `Pin`, `StaticPin`, `Mode`, `pin!`             |
-| `delay`           | yes     | `delay`                                        |
-| `clock`           | yes     | `Clock`                                        |
-| `timer`           | no      | `Instant`, `Timer`, `HwTimer`                  |
-| `uart`            | no      | `Uart` (interrupt-driven, buffered)            |
-| `spi`             | no      | `Spi`, `SpiMode`                               |
-| `i2c`             | no      | `I2c`                                          |
-| `adc`             | no      | `Adc`                                          |
-| `pwm`             | yes     | `Pwm`                                          |
-| `eeprom`          | yes     | `Eeprom`                                       |
-| `flash`           | no      | `Flash`                                        |
-| `watchdog`        | yes     | `Watchdog`                                     |
-| `power`           | yes     | `Power`, `SleepMode`, `Peripheral`             |
-| `pid`             | no      | `Pid`                                          |
-| `filter`          | no      | `Ema`, `MovingAverage`, `Median`, `Hysteresis` |
-| `ramp`            | no      | `Ramp`                                         |
-| `button`          | no      | `Button`                                       |
-| `encoder`         | no      | `Encoder`                                      |
-| `stepper`         | no      | `Stepper`, `StepDir`                           |
-| `tone`            | no      | `Tone`, `Note`, `midi`                         |
-| `servo`           | no      | `Servo`                                        |
-| `pin-ownership`   | no      | optional runtime pin registry                  |
-| `uart-buffers-32` | no      | 32-byte UART buffers                           |
+| Feature         | Default | Public API                                     |
+| --------------- | ------- | ---------------------------------------------- |
+| `gpio`          | yes     | `Pin`, `StaticPin`, `InputPin`, `OutputPin`    |
+| `delay`         | yes     | `delay`                                        |
+| `clock`         | yes     | `Clock`                                        |
+| `timer`         | no      | `Instant`, `Timer`, `HwTimer`                  |
+| `uart`          | no      | `Uart<RX, TX>` (interrupt-driven, buffered)    |
+| `spi`           | no      | `Spi`, `SpiMode`                               |
+| `i2c`           | no      | `I2c`                                          |
+| `adc`           | no      | `Adc`                                          |
+| `pwm`           | yes     | `Pwm`                                          |
+| `eeprom`        | yes     | `Eeprom`                                       |
+| `flash`         | no      | `Flash`                                        |
+| `watchdog`      | yes     | `Watchdog`                                     |
+| `power`         | yes     | `Power`, `SleepMode`, `Peripheral`             |
+| `pid`           | no      | `Pid`                                          |
+| `filter`        | no      | `Ema`, `MovingAverage`, `Median`, `Hysteresis` |
+| `ramp`          | no      | `Ramp`                                         |
+| `button`        | no      | `Button`                                       |
+| `encoder`       | no      | `Encoder`                                      |
+| `stepper`       | no      | `Stepper`, `StepDir`                           |
+| `tone`          | no      | `Tone`, `PwmTone`, `Note`, `midi`              |
+| `servo`         | no      | `Servo`                                        |
+| `pin-ownership` | no      | optional runtime pin registry                  |
 
 The default set is intentionally minimal: `gpio`, `delay`, `clock`, `pwm`,
 `eeprom`, `watchdog`, and `power`. The control helpers, `pid`, `filter`,
@@ -67,7 +66,8 @@ documented surface and build times small.
 execution. `servo` is opt-in because it reserves Timer1 and is unavailable on the
 ATtiny85. `pin-ownership` is opt-in; it adds the pin bitmap, `Drop`
 implementation, and `PinInUse` checks. Enable it when a driver and a raw `Pin`
-may address the same pad. `uart-buffers-32` doubles the UART buffers.
+may address the same pad. `Uart<RX, TX>` buffer sizes are const parameters;
+supported capacities are 8, 16, 32, and 64 bytes, defaulting to 16.
 
 `HwTimer` is part of `timer`. On the ATtiny85 its counter is the 8-bit Timer1,
 so `count()` stays in `0..=255`; on the other parts it is a 16-bit counter.

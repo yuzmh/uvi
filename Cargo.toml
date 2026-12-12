@@ -11,9 +11,10 @@ members = [
 [workspace.package]
 version = "0.1.0"
 edition = "2024"
-license = "MIT"
+license = "MIT OR Apache-2.0"
 authors = ["yuzmh <yuzmh@proton.me>"]
 repository = "https://github.com/yuzmh/uvi"
+documentation = "https://yuzmh.github.io/uvi/"
 readme = "README.md"
 keywords = ["avr", "embedded", "no-std", "microcontroller"]
 categories = ["embedded", "no-std", "hardware-support"]

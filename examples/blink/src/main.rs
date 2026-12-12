@@ -3,17 +3,17 @@
 
 use core::panic::PanicInfo;
 
-use uvi::{Mode, StaticPin, Timer, Units, pin, setup, update};
+use uvi::{Mode, OutputPin, Timer, Units, pin, setup, update};
 
 struct State {
-    led: StaticPin<13>,
+    led: OutputPin,
     timer: Timer,
 }
 
 #[setup]
 fn setup() -> State {
     State {
-        led: pin!(13, Mode::Output),
+        led: OutputPin::new(pin!(13, Mode::Output)),
         timer: Timer::every(500.ms()),
     }
 }

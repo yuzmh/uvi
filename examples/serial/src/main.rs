@@ -6,7 +6,7 @@ use core::panic::PanicInfo;
 use uvi::{Mode, Timer, Uart, Units, pin, setup, update};
 
 struct State {
-    uart: Uart,
+    uart: Uart<32, 32>,
     timer: Timer,
 }
 
@@ -16,7 +16,7 @@ fn setup() -> State {
     let rx = pin!(0, Mode::Input);
 
     State {
-        uart: Uart::new(0, tx, rx, 115_200.baud()).unwrap(),
+        uart: Uart::<32, 32>::new(0, tx, rx, 115_200.baud()).unwrap(),
         timer: Timer::every(1.s()),
     }
 }

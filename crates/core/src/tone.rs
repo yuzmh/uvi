@@ -6,7 +6,7 @@
 //! [`Tone::play`] blocks for the duration of the note.
 
 use crate::gpio::Pin;
-use crate::{Frequency, Time};
+use crate::{Frequency, Percent, Result, Time};
 
 /// Semitone frequencies of the fourth octave, from C4 to B4.
 const SEMITONES: [u16; 12] = [262, 277, 294, 311, 330, 349, 370, 392, 415, 440, 466, 494];
@@ -160,5 +160,63 @@ impl Tone {
     #[must_use]
     pub const fn into_pin(self) -> Pin {
         self.pin
+    }
+}
+
+/// A non-blocking square-wave generator driven by a PWM timer channel.
+///
+/// The pin must be a PWM-capable output. The first tone on a timer claims the
+/// timer at the requested frequency; another channel on the same timer must use
+/// the same frequency. Use [`PwmTone::stop`] to silence the output without
+/// releasing the timer.
+#[cfg(feature = "pwm")]
+#[derive(Debug)]
+pub struct PwmTone {
+    pwm: crate::pwm::Pwm,
+}
+
+#[cfg(feature = "pwm")]
+impl PwmTone {
+    /// Claims a PWM-capable pin and starts a 50% duty cycle square wave.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`crate::Error::InvalidPin`] when the pin has no PWM channel,
+    /// [`crate::Error::InvalidFrequency`] when the timer cannot generate the
+    /// frequency, and [`crate::Error::Conflict`] when another channel owns the
+    /// timer at a different frequency.
+    pub fn new(pin: impl Into<Pin>, frequency: Frequency) -> Result<Self> {
+        let mut pwm = crate::pwm::Pwm::new(pin, frequency)?;
+        pwm.duty(Percent::new(50));
+        pwm.start();
+
+        Ok(Self { pwm })
+    }
+
+    /// Changes the output frequency.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`crate::Error::Conflict`] when another live channel shares the
+    /// timer, and [`crate::Error::InvalidFrequency`] when the request is out of
+    /// range. The previous frequency stays active on error.
+    pub fn frequency(&mut self, frequency: Frequency) -> Result<()> {
+        self.pwm.freq(frequency)
+    }
+
+    /// Returns the actual timer frequency.
+    #[must_use]
+    pub const fn get_freq(&self) -> Frequency {
+        self.pwm.get_freq()
+    }
+
+    /// Starts or resumes the output.
+    pub fn start(&mut self) {
+        self.pwm.start();
+    }
+
+    /// Stops the output without releasing the timer.
+    pub fn stop(&mut self) {
+        self.pwm.stop();
     }
 }

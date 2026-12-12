@@ -60,4 +60,4 @@ markdown_extensions:
       permalink: true
       toc_depth: 3
 
-copyright: Copyright &copy; 2026 yuzmh. MIT licensed.
+copyright: Copyright &copy; 2026 yuzmh. MIT OR Apache-2.0 licensed.

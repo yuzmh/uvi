@@ -17,7 +17,7 @@ pub use uvi_macros::{irq, main, ram, setup, trap, update};
 pub use uvi_core::clock::Clock;
 
 #[cfg(all(feature = "gpio", target_arch = "avr"))]
-pub use uvi_core::gpio::{Mode, Pin, StaticPin};
+pub use uvi_core::gpio::{InputPin, Mode, OutputPin, Pin, StaticPin};
 
 #[cfg(all(feature = "gpio", target_arch = "avr"))]
 pub use uvi_core::pin;
@@ -33,6 +33,8 @@ pub use uvi_core::pwm;
 
 #[cfg(all(feature = "uart", target_arch = "avr"))]
 pub use uvi_core::uart;
+#[cfg(all(feature = "uart", target_arch = "avr"))]
+pub use uvi_core::uart::Uart;
 
 #[cfg(all(feature = "spi", target_arch = "avr"))]
 pub use uvi_core::spi;
@@ -47,8 +49,6 @@ pub use uvi_core::delay::delay;
 pub use uvi_core::timer::{HwTimer, Instant, Timer};
 
 #[cfg(all(feature = "uart", target_arch = "avr"))]
-pub use uvi_core::uart::{RX_CAPACITY, TX_CAPACITY, Uart};
-
 #[cfg(all(feature = "spi", target_arch = "avr"))]
 pub use uvi_core::spi::{Spi, SpiMode};
 
@@ -92,7 +92,7 @@ pub use uvi_core::encoder::Encoder;
 pub use uvi_core::stepper::{StepDir, Stepper};
 
 #[cfg(all(feature = "tone", target_arch = "avr"))]
-pub use uvi_core::tone::{Note, Tone, midi};
+pub use uvi_core::tone::{Note, PwmTone, Tone, midi};
 
 #[cfg(all(feature = "servo", target_arch = "avr"))]
 pub use uvi_core::servo::{SERVO_CHANNELS, Servo};

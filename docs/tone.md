@@ -30,6 +30,18 @@ enabled, so serial reception and the millisecond counter keep working.
 
 The module is enabled by the optional `tone` feature.
 
+For a non-blocking output, `PwmTone` uses a PWM timer channel at 50% duty. The
+pin must be PWM-capable, and the timer is shared with other PWM channels at the
+same frequency:
+
+```rust
+use uvi::{Mode, PwmTone, Units, pin};
+
+let mut tone = PwmTone::new(pin!(9, Mode::Output), 440.hz())?;
+tone.frequency(880.hz())?;
+tone.stop();
+```
+
 ## API
 
 | Method                   | Description                       |
@@ -42,7 +54,17 @@ The module is enabled by the optional `tone` feature.
 | `into_pin() -> Pin`      | Releases the buzzer pin.          |
 
 A frequency of zero is a rest. Frequencies above 20 kHz are clamped to 20 kHz.
-The tone leaves the pin low when the note ends.
+The blocking tone leaves the pin low when the note ends.
+
+## `PwmTone`
+
+| Method                                    | Description                               |
+| ----------------------------------------- | ----------------------------------------- |
+| `PwmTone::new(pin, freq) -> Result<Self>` | Starts a 50% duty cycle on a PWM channel. |
+| `frequency(Frequency) -> Result<()>`      | Changes the output frequency.             |
+| `get_freq() -> Frequency`                 | Returns the actual timer frequency.       |
+| `start()`                                 | Starts or resumes the output.             |
+| `stop()`                                  | Stops the output without releasing it.    |
 
 ## Notes
 

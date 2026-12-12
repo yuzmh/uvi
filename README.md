@@ -39,8 +39,8 @@ uvi = { version = "0.1", features = ["atmega328p", "uart", "timer"] }
 - Low-level register operations in `uvi-hal`; ownership, validation, units, and
   errors in `uvi-core`.
 - Compile-time configuration and static dispatch.
-- Move-only pins, compile-time pin validation, and an optional runtime
-  ownership registry.
+- Move-only pins, typed input/output pins, compile-time pin validation, and an
+  optional runtime ownership registry.
 - Direct register access with a deliberate PAC escape hatch.
 - Small Flash, SRAM, and stack footprints.
 
@@ -82,10 +82,10 @@ fn panic(_: &PanicInfo) -> ! {
 
 `pin!(13, Mode::Output)` checks the board pin number at compile time.
 This example also requires the `timer` feature. Complete projects live in
-[`examples/`](examples).
+[`examples/`](https://github.com/yuzmh/uvi/tree/main/examples).
 
 The pinned nightly toolchain, `avr-gcc`, and `build-std = ["core"]` are
-required. See [Installation](docs/install.md).
+required. See [Installation](https://github.com/yuzmh/uvi/blob/main/docs/install.md).
 
 ## Workspace
 
@@ -139,7 +139,8 @@ Enable the modules a project needs; unused drivers are removed by LTO:
 - `button`: debouncing with press, release, and long-press events.
 - `encoder`: quadrature decoding with lost-sample detection.
 - `stepper`: four-wire unipolar and step/direction drivers.
-- `tone`: blocking square waves, melodies, and MIDI note numbers.
+- `tone`: blocking square waves, melodies, MIDI note numbers, and a non-blocking
+  PWM tone.
 - `servo`: up to eight channels on one 16-bit timer.
 
 ## Documentation
@@ -153,4 +154,6 @@ mkdocs serve
 
 ## License
 
-MIT. See [`LICENSE`](LICENSE).
+Licensed under either of
+[Apache-2.0](https://github.com/yuzmh/uvi/blob/main/LICENSE-APACHE) or
+[MIT](https://github.com/yuzmh/uvi/blob/main/LICENSE-MIT) at your option.

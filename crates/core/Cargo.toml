@@ -6,6 +6,7 @@ edition.workspace = true
 license.workspace = true
 authors.workspace = true
 repository.workspace = true
+documentation.workspace = true
 readme.workspace = true
 keywords.workspace = true
 categories.workspace = true
@@ -20,7 +21,6 @@ uvi-build.workspace = true
 [features]
 default = []
 pin-ownership = []
-uart-buffers-32 = []
 
 atmega328p = ["uvi-hal/atmega328p"]
 atmega328pb = ["uvi-hal/atmega328pb"]
@@ -54,5 +54,5 @@ ramp = []
 button = []
 encoder = []
 stepper = ["gpio", "delay"]
-tone = ["gpio", "delay"]
+tone = ["gpio", "delay", "pwm"]
 servo = ["gpio", "uvi-hal/servo"]
